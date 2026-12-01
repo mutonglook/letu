@@ -36,10 +36,10 @@ from .icons import glyph_icon, swatch_icon
 FRAME = 1
 EDGE = 10               # 窗口四周留给「描边 + 阴影」的透明像素
 
-# 高级灰黑图标：常态是低饱和银灰，选中态提亮，不使用蓝/红等强调色
-GLYPH = "#c8ccd2"
-GLYPH_ACTIVE = "#ffffff"
-GLYPH_QUIET = "#9aa0a8"
+# 白色工具条上的深墨图标：常态墨灰、选中冷蓝、禁用浅灰（工业极简）
+GLYPH = "#5b6167"
+GLYPH_ACTIVE = "#0a84e0"
+GLYPH_QUIET = "#b4b8bc"
 
 # --------------------------------------------------------------------------- 屏幕取像
 class ScreenGrabber:
@@ -217,10 +217,10 @@ def list_windows() -> list[tuple[int, str, QRect]]:
 
 
 # --------------------------------------------------------------------------- 绘制小工具
-def draw_dim(p: QPainter, full: QRect, hole: QRect | None, alpha=110) -> None:
+def draw_dim(p: QPainter, full: QRect, hole: QRect | None, alpha=125) -> None:
     p.save()
     p.setPen(Qt.PenStyle.NoPen)
-    p.setBrush(QColor(0, 0, 0, alpha))
+    p.setBrush(QColor(7, 42, 70, alpha))
     if hole is None or hole.isEmpty():
         p.drawRect(full)
     else:
@@ -388,19 +388,25 @@ class CaptureOverlay(QWidget):
         draw_dim(p, target, hole, 120)
 
         if self._sel.isValid():
-            p.setPen(QPen(QColor("#4cc2ff"), 1.5))
+            p.setPen(QPen(QColor("#ffffff"), 1))
             p.setBrush(Qt.BrushStyle.NoBrush)
             p.drawRect(self._sel.adjusted(0, 0, -1, -1))
-            # 四角手柄
-            p.setBrush(QColor("#ffffff"))
-            for pt in (self._sel.topLeft(), self._sel.topRight(),
-                       self._sel.bottomLeft(), self._sel.bottomRight()):
+            # 八个手柄：四角 + 四边中点（白底蓝描边，参考设计稿）
+            hs = self._sel
+            cx = hs.left() + hs.width() // 2
+            cy = hs.top() + hs.height() // 2
+            anchors = (hs.topLeft(), QPoint(cx, hs.top()), hs.topRight(),
+                       QPoint(hs.left(), cy), QPoint(hs.right(), cy),
+                       hs.bottomLeft(), QPoint(cx, hs.bottom()), hs.bottomRight())
+            for pt in anchors:
+                p.setPen(QPen(QColor("#0a84e0"), 1))
+                p.setBrush(QColor("#ffffff"))
                 p.drawRect(QRect(pt.x() - 3, pt.y() - 3, 6, 6))
             text = f"{int(self._sel.width() * self.dpr)} × {int(self._sel.height() * self.dpr)}"
             draw_size_badge(p, self._sel, text)
         elif self._hover_win and self.mode == "window":
-            p.setPen(QPen(QColor("#4cc2ff"), 2))
-            p.setBrush(QColor(76, 194, 255, 42))
+            p.setPen(QPen(QColor("#4a9eff"), 2))
+            p.setBrush(QColor(74, 158, 255, 42))
             p.drawRect(self._hover_win.adjusted(1, 1, -1, -1))
             draw_size_badge(p, self._hover_win,
                             f"{int(self._hover_win.width() * self.dpr)} × "
@@ -444,7 +450,7 @@ class CaptureOverlay(QWidget):
         p.drawRect(QRect(mx, my, side, side))
         # 中心像素高亮
         c = self._bg_image.pixelColor(int(pos.x() * self.dpr), int(pos.y() * self.dpr))
-        p.setPen(QPen(QColor("#4cc2ff"), 2))
+        p.setPen(QPen(QColor("#4a9eff"), 2))
         p.drawRect(QRect(mx + (zoom // 2) * cell, my + (zoom // 2) * cell, cell, cell))
 
         info = f"#{c.red():02X}{c.green():02X}{c.blue():02X}   {pos.x()},{pos.y()}"
@@ -1484,7 +1490,7 @@ class Ruler(QWidget):
         p.setOpacity(1.0)
         if self._a and self._b:
             p.setRenderHint(QPainter.RenderHint.Antialiasing)
-            p.setPen(QPen(QColor("#4cc2ff"), 2))
+            p.setPen(QPen(QColor("#4a9eff"), 2))
             p.drawLine(self._a, self._b)
             for pt in (self._a, self._b):
                 p.setBrush(QColor("#ffffff"))

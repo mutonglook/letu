@@ -1,4 +1,7 @@
-"""乐图 LeTu — 主题（浅色 / 深色两套皮肤，对齐 Microsoft Fluent Design）。
+"""乐图 LeTu — 主题（浅色 / 深色两套皮肤；深色为「工业极简」设计语言。
+
+v2.8.0 设计语言：近黑 #1c1c1d 底、冷蓝 #4a9eff 单点强调、3px 硬朗圆角、
+层级靠 1px 细线与色阶、图标统一细线笔触。取景框是全软件的记忆元素。
 
 Fluent 的四条硬规则，这里逐条落地：
 
@@ -22,8 +25,8 @@ from string import Template
 from .icons import check_mark_png
 
 # 全局圆角：只此一档（微型控件用 RADIUS_SM）
-RADIUS = 8
-RADIUS_SM = 4
+RADIUS = 3
+RADIUS_SM = 2
 
 
 @dataclass(frozen=True)
@@ -92,19 +95,19 @@ LIGHT = Token(
 # Fluent 深色：Layer0 #202020 / Layer1 #2b2b2b / 描边 8% 白
 DARK = Token(
     mode="dark",
-    window="#202020", panel="#2b2b2b", canvas="#1a1a1a", toolbar="#2b2b2b",
+    window="#1c1c1d", panel="#232325", canvas="#161617", toolbar="#232325",
     border="rgba(255, 255, 255, 0.10)", border_soft="rgba(255, 255, 255, 0.065)",
-    text="#ffffff", text_dim="#c5c5c5", text_mute="#9a9a9a",
-    accent="#4cc2ff", accent_hover="#63cbff", accent_text="#062b3d",
-    hover="rgba(255, 255, 255, 0.058)", press="rgba(255, 255, 255, 0.041)",
-    select="rgba(76, 194, 255, 0.16)", danger="#ff99a4",
+    text="#ececee", text_dim="#9a9a9e", text_mute="#6e6e73",
+    accent="#4a9eff", accent_hover="#6fb2ff", accent_text="#0d1a26",
+    hover="rgba(255, 255, 255, 0.055)", press="rgba(255, 255, 255, 0.04)",
+    select="rgba(74, 158, 255, 0.14)", danger="#ff6b5e",
     shadow="rgba(0, 0, 0, 150)",
-    overlay="rgba(43, 43, 43, 0.86)",
-    glass="rgba(32, 32, 32, 0.82)",
-    glass_strong="rgba(43, 43, 43, 0.94)",
-    glass_bar="rgba(38, 38, 38, 0.78)",
-    glass_border="rgba(255, 255, 255, 0.14)",
-    glass_hi="rgba(255, 255, 255, 0.10)",
+    overlay="rgba(35, 35, 37, 0.88)",
+    glass="rgba(28, 28, 29, 0.86)",
+    glass_strong="rgba(35, 35, 37, 0.96)",
+    glass_bar="rgba(30, 30, 31, 0.82)",
+    glass_border="rgba(255, 255, 255, 0.12)",
+    glass_hi="rgba(255, 255, 255, 0.06)",
     canvas_alpha=0.72,
     float_bg="rgba(38, 39, 42, 0.94)", float_border="rgba(255, 255, 255, 0.16)",
     float_text="#f2f2f2", float_dim="#aab0b8", float_hover="rgba(255, 255, 255, 0.075)",
@@ -171,7 +174,7 @@ QMainWindow, QDialog { background: transparent; }
    整窗 alpha 合成。现在边框清晰、不发光，磨玻璃开关只管内部控件色阶。 */
 #panel {
     background: $panel;
-    border: 1px solid $frame_border; border-radius: 8px;
+    border: 1px solid $frame_border; border-radius: 3px;
 }
 #panel[flat="true"] { border-radius: 0px; border: none; }
 QLabel { background: transparent; }
@@ -188,7 +191,7 @@ QAbstractScrollArea::corner { background: transparent; }
 #titleText { color: $text; font-size: 9.5pt; }
 #titleDim  { color: $text_mute; font-size: 9pt; }
 #winBtn {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $text; padding: 0px;
 }
 #winBtn:hover { background: $hover; }
@@ -213,7 +216,7 @@ QAbstractScrollArea::corner { background: transparent; }
 #pillBtn[role="accent"]:hover { background: $hover; }
 #pillBtn[role="accent"]:pressed { background: $press; }
 #zoomBtn {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $text_dim; font-size: 9pt; padding: 3px 8px;
 }
 #zoomBtn:hover { background: $hover; color: $text; }
@@ -221,7 +224,7 @@ QAbstractScrollArea::corner { background: transparent; }
 
 /* 图片左右两侧的翻页钮：浮在画布上，所以用带透明度的底 */
 #navBtn {
-    background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px;
     padding: 0px;
 }
 #navBtn:hover { background: $overlay; border-color: $glass_border; }
@@ -230,10 +233,10 @@ QAbstractScrollArea::corner { background: transparent; }
 
 /* ---------- 悬浮胶囊工具条（看图主界面底部） ---------- */
 #pill {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
 }
 #pillBtn {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $text; padding: 5px;
 }
 #pillBtn:hover { background: $hover; }
@@ -241,7 +244,7 @@ QAbstractScrollArea::corner { background: transparent; }
 #pillBtn:checked { background: $select; }
 #pillBtn:disabled { color: $text_mute; }
 #pillText {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $text; padding: 5px 10px; font-size: 9.5pt;
 }
 #pillText:hover { background: $hover; }
@@ -253,30 +256,36 @@ QAbstractScrollArea::corner { background: transparent; }
 /* 提示条：看图窗里的轻提示（复制成功 / 取字结果…） */
 #toast {
     background: $glass_strong; color: $text; border: 1px solid $glass_border;
-    border-radius: 8px; padding: 7px 12px; font-size: 9.5pt;
+    border-radius: 3px; padding: 7px 12px; font-size: 9.5pt;
 }
 
 /* ---------- 侧栏（文件列表 / 缩略图） ---------- */
 #side { background: $glass_bar; border-right: 1px solid $glass_border; }
 #sideTitle { color: $text_mute; font-size: 8.5pt; padding: 8px 12px 4px 12px; }
 #sideList { background: transparent; border: none; outline: none; }
-#sideList::item { padding: 7px 10px; border-radius: 8px; color: $text; }
+#sideList::item { padding: 7px 10px; border-radius: 3px; color: $text; }
 #sideList::item:hover { background: $hover; }
 #sideList::item:selected { background: $select; color: $text; }
 
-/* ---------- 空状态 ---------- */
+/* ---------- 空状态（工业极简：取景框记忆元素） ---------- */
 #emptyStage { background: transparent; }
-#emptyLogo { background: transparent; border-radius: 8px; }
-#emptyTitle { color: $text; font-size: 14pt; font-weight: 600; }
+#emptyLogo { background: transparent; border-radius: 3px; }
+/* 取景框：1px 细线方框，冷蓝直角由 FinderFrame 自绘 */
+#finder {
+    background: transparent; border: 1px solid $border;
+    border-radius: 6px;
+}
+#emptyTitle { color: $text; font-size: 14.5pt; font-weight: 600; letter-spacing: 0.5px; }
+#emptySub { color: $text_dim; font-size: 9pt; }
 QPushButton#secondary { background: transparent; border: 1px solid $border;
-    color: $text; }
-QPushButton#secondary:hover { background: $hover; }
+    color: $text; padding: 5px 18px; }
+QPushButton#secondary:hover { background: $hover; border-color: $text_mute; }
 #emptySearch { color: $text_dim; background: transparent; border: none; }
 #emptySearch:hover { color: $accent; }
 
 /* ---------- v2.6 更新提示卡（右下角非模态） ---------- */
 #updateCard { background: $glass_strong; border: 1px solid $glass_border;
-    border-radius: 8px; }
+    border-radius: 6px; }
 #updateTitle { color: $text; font-size: 10.5pt; font-weight: 600; }
 #updateDetail { color: $text_dim; font-size: 9pt; }
 #updateChangelog { color: $text_mute; font-size: 8.5pt; }
@@ -286,7 +295,7 @@ QPushButton#secondary:hover { background: $hover; }
 /* ---------- 普通控件（Fluent：32px 高、4px 圆角、叠加态） ---------- */
 QPushButton {
     background: $glass_strong; color: $text; border: 1px solid $glass_border;
-    border-radius: 8px; padding: 5px 14px; min-height: 20px;
+    border-radius: 3px; padding: 5px 14px; min-height: 20px;
 }
 QPushButton:hover { background: $hover; }
 QPushButton:pressed { background: $press; color: $text_dim; }
@@ -305,7 +314,7 @@ QPushButton#link {
 QPushButton#link:hover { text-decoration: underline; }
 
 QLineEdit, QTextEdit, QTextBrowser, QPlainTextEdit, QComboBox, QSpinBox {
-    background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px;
     padding: 5px 8px; selection-background-color: $accent;
     selection-color: $accent_text;
 }
@@ -316,39 +325,39 @@ QSpinBox:focus { border: 1px solid $accent; }
 QLineEdit[readOnly="true"] { color: $text_dim; font-family: Consolas, monospace; }
 QComboBox::drop-down { border: none; width: 20px; }
 QComboBox QAbstractItemView {
-    background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px;
     outline: none; padding: 3px;
     selection-background-color: $select; selection-color: $text;
 }
 
 QListWidget, QTreeWidget, QTableWidget {
-    background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px;
     outline: none; alternate-background-color: $window;
 }
-QListWidget::item { border-radius: 8px; }
+QListWidget::item { border-radius: 3px; }
 QListWidget::item:hover { background: $hover; }
 QListWidget::item:selected { background: $select; color: $text; }
 QHeaderView::section {
     background: $window; color: $text_dim; border: none;
     padding: 6px; border-bottom: 1px solid $border_soft;
 }
-QTabWidget::pane { border: 1px solid $border_soft; border-radius: 8px; top: -1px; }
+QTabWidget::pane { border: 1px solid $border_soft; border-radius: 3px; top: -1px; }
 QTabBar::tab {
     background: transparent; color: $text_dim; padding: 7px 14px; margin-right: 2px;
-    border-radius: 8px;
+    border-radius: 3px;
 }
 QTabBar::tab:hover { background: $hover; }
 QTabBar::tab:selected { background: $select; color: $text; }
 
 QScrollBar:vertical { background: transparent; width: 10px; margin: 0px; }
 QScrollBar::handle:vertical {
-    background: rgba(128, 128, 128, 0.42); border-radius: 8px; min-height: 30px;
+    background: rgba(128, 128, 128, 0.42); border-radius: 3px; min-height: 30px;
     margin: 2px 3px;
 }
 QScrollBar::handle:vertical:hover { background: rgba(128, 128, 128, 0.72); }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 0px; }
 QScrollBar::handle:horizontal {
-    background: rgba(128, 128, 128, 0.42); border-radius: 8px; min-width: 30px;
+    background: rgba(128, 128, 128, 0.42); border-radius: 3px; min-width: 30px;
     margin: 3px 2px;
 }
 QScrollBar::handle:horizontal:hover { background: rgba(128, 128, 128, 0.72); }
@@ -365,7 +374,7 @@ QCheckBox::indicator:checked {
 }
 QRadioButton::indicator {
     width: 15px; height: 15px; border: 1px solid $text_mute;
-    border-radius: 8px; background: $panel;
+    border-radius: 3px; background: $panel;
 }
 QRadioButton::indicator:hover { border-color: $accent; }
 QRadioButton::indicator:checked {
@@ -373,7 +382,7 @@ QRadioButton::indicator:checked {
 }
 
 QGroupBox {
-    border: 1px solid $border_soft; border-radius: 8px;
+    border: 1px solid $border_soft; border-radius: 3px;
     margin-top: 16px; padding: 14px 12px 12px 12px;
 }
 QGroupBox::title {
@@ -391,13 +400,13 @@ QSlider::handle:horizontal:hover { border-color: $accent; }
 
 QToolTip {
     background: $glass_strong; color: $text; border: 1px solid $glass_border;
-    border-radius: 8px; padding: 5px 8px;
+    border-radius: 3px; padding: 5px 8px;
 }
 QMenu {
-    background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_strong; border: 1px solid $glass_border; border-radius: 6px;
     padding: 4px;
 }
-QMenu::item { padding: 6px 26px 6px 12px; border-radius: 8px; }
+QMenu::item { padding: 6px 26px 6px 12px; border-radius: 3px; }
 QMenu::item:selected { background: $hover; }
 QMenu::item:disabled { color: $text_mute; }
 QMenu::separator { height: 1px; background: $border_soft; margin: 5px 8px; }
@@ -405,25 +414,49 @@ QMenu::separator { height: 1px; background: $border_soft; margin: 5px 8px; }
 QStatusBar { background: $window; color: $text_mute; border-top: 1px solid $border_soft; }
 QStatusBar::item { border: none; }
 
-/* ---------- 文字化设置页 ---------- */
+/* ---------- 文字化设置页（工业极简：档案编号分组 + 冷蓝竖条导航） ---------- */
 #navList { background: transparent; border: none; outline: none; }
-#navList::item { padding: 9px 14px; border-radius: 8px; color: $text; }
-#navList::item:hover { background: $hover; }
-#navList::item:selected { background: $select; color: $text; font-weight: 600; }
-#settingGroup { color: $text_dim; font-size: 9pt; padding: 16px 2px 6px 2px; }
+#navList::item {
+    padding: 8px 12px; border-radius: 3px; color: $text_dim;
+    border-left: 2px solid transparent;
+}
+#navList::item:hover { background: $hover; color: $text; }
+#navList::item:selected {
+    background: $hover; color: $text; font-weight: 600;
+    border-left: 2px solid $accent;
+}
+/* 左栏搜索框 */
+#settingsSearch {
+    background: $panel; border: 1px solid $border; border-radius: 3px;
+    padding: 5px 10px; font-size: 9.5pt; color: $text;
+}
+#settingsSearch:focus { border-color: $accent; }
+/* 页标题 + 一句话描述 */
+#pageHeading { color: $text; font-size: 13pt; font-weight: 600; letter-spacing: 0.5px; }
+#pageDesc { color: $text_mute; font-size: 8.5pt; padding-bottom: 4px; }
+/* 分组标签：等宽大写字距 —— 档案编号语言 */
+#settingGroup {
+    color: $text_mute; font-size: 8pt; letter-spacing: 2.5px;
+    font-family: Consolas, "Microsoft YaHei UI", monospace;
+    padding: 18px 2px 6px 2px;
+}
 #aboutTitle { color: $text; font-size: 20pt; font-weight: 600; padding: 8px 2px 0px 2px; }
 #settingLabel { color: $text; font-size: 9.5pt; }
 #settingHint { color: $text_mute; font-size: 8.5pt; }
 #settingSep { background: $border_soft; max-height: 1px; border: none; }
-#card { background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px; }
+#card { background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px; }
 #panelTitle { color: $text; font-weight: 600; }
 #mono { color: $text_dim; font-family: Consolas, monospace; }
 
-/* ---------- 截图标注工具条（Fluent 深色浮层：8px 圆角、叠加态） ---------- */
-/* v2.5 三模式浮层共用一套壳：截图 / 录屏 / 滚动截图 / 取字提示都走这里 */
-#shotBar, #floatBar {
+/* ---------- 截图标注工具条（白色浮层：任意壁纸可读，参考图4） ---------- */
+/* 截图工具条独立成白色壳；录屏 / 滚动截图 / 取字提示仍走深色 float 系 */
+#shotBar {
+    background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.10);
+    border-radius: 6px;
+}
+#floatBar {
     background: $float_bg; border: 1px solid $float_border;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 #floatLabel {
     color: $float_text; font-size: 9pt; background: transparent;
@@ -433,62 +466,62 @@ QStatusBar::item { border: none; }
 #floatDot { color: $float_danger; font-size: 14pt; background: transparent; }
 #floatToast {
     background: $float_bg; color: $float_text;
-    border: 1px solid $float_border; border-radius: 8px;
+    border: 1px solid $float_border; border-radius: 3px;
     padding: 6px 12px; font-size: 9pt;
 }
 #shotBtn {
-    background: transparent; border: none; border-radius: 8px;
-    color: $float_dim; padding: 0px; font-size: 9pt;
+    background: transparent; border: none; border-radius: 3px;
+    color: #5b6167; padding: 0px; font-size: 9pt;
 }
-#shotBtn:hover { background: $float_hover; color: $float_text; }
-#shotBtn:pressed { background: $float_hover; }
-#shotBtn:checked { background: $float_hover; color: $float_text; }
-#shotBtn:disabled { color: $float_dim; }
-#shotHint { color: $float_dim; font-size: 8.5pt; padding: 0 1px; }
-#shotSep { background: rgba(255, 255, 255, 0.08); max-width: 1px; border: none; }
+#shotBtn:hover { background: #eef0f2; color: #24272a; }
+#shotBtn:pressed { background: #eef0f2; }
+#shotBtn:checked { background: #e3f0fc; color: #0a84e0; }
+#shotBtn:disabled { color: #b4b8bc; }
+#shotHint { color: #5b6167; font-size: 8.5pt; padding: 0 1px; }
+#shotSep { background: #e2e4e7; max-width: 1px; border: none; }
 #shotOk {
-    background: $float_btn; border: none; border-radius: 8px;
-    color: $float_btn_text; padding: 5px 14px; font-weight: 600; font-size: 9pt;
+    background: #1a9c46; border: none; border-radius: 3px;
+    color: #ffffff; padding: 5px 14px; font-weight: 600; font-size: 9pt;
 }
-#shotOk:hover { background: #ffffff; }
-#shotOk:pressed { background: #bfc4ca; }
+#shotOk:hover { background: #22b354; }
+#shotOk:pressed { background: #158238; }
 #shotCancel {
-    background: transparent; border: none; border-radius: 8px;
-    color: $float_dim; padding: 5px 10px; font-size: 9pt;
+    background: transparent; border: none; border-radius: 3px;
+    color: #5b6167; padding: 5px 10px; font-size: 9pt;
 }
-#shotCancel:hover { background: $float_hover; color: $float_text; }
+#shotCancel:hover { background: #eef0f2; color: #24272a; }
 
 /* 颜色 / 线宽的折叠面板 */
 #shotPanel {
-    background: $float_bg; border: 1px solid $float_border; border-radius: 8px;
+    background: #ffffff; border: 1px solid rgba(0, 0, 0, 0.10); border-radius: 6px;
 }
-#shotPanelTitle { color: $float_dim; font-size: 8.5pt; padding: 0px 2px 4px 2px; }
-#shotSwatch { background: transparent; border: none; border-radius: 8px; padding: 2px; }
-#shotSwatch:hover { background: rgba(255, 255, 255, 0.09); }
-#shotSwatch:checked { background: $float_hover; }
+#shotPanelTitle { color: #5b6167; font-size: 8.5pt; padding: 0px 2px 4px 2px; }
+#shotSwatch { background: transparent; border: none; border-radius: 3px; padding: 2px; }
+#shotSwatch:hover { background: rgba(0, 0, 0, 0.07); }
+#shotSwatch:checked { background: #eef0f2; }
 #shotSeg {
-    background: transparent; border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 8px; color: $float_text; padding: 4px 8px; font-size: 9pt;
+    background: transparent; border: 1px solid rgba(0, 0, 0, 0.18);
+    border-radius: 3px; color: #24272a; padding: 4px 8px; font-size: 9pt;
 }
-#shotSeg:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.26); color: $float_text; }
+#shotSeg:hover { background: rgba(0, 0, 0, 0.05); border-color: rgba(0, 0, 0, 0.30); color: #24272a; }
 #shotSeg:checked {
-    background: $float_hover; border-color: rgba(255, 255, 255, 0.28);
-    color: $float_text;
+    background: #e3f0fc; border-color: #0a84e0;
+    color: #0a84e0;
 }
 
 /* ---------- 取字浮层 ---------- */
 #pickHint {
-    background: $float_bg; color: $float_text; border-radius: 8px;
+    background: $float_bg; color: $float_text; border-radius: 3px;
     border: 1px solid $float_border;
     padding: 7px 12px; font-size: 9.5pt;
 }
 
 /* ---------- 图片编辑器：标记工具条 ---------- */
 #editToolBar {
-    background: $glass_bar; border: 1px solid $glass_border; border-radius: 8px;
+    background: $glass_bar; border: 1px solid $glass_border; border-radius: 3px;
 }
 #editTool {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $text; padding: 0px;
 }
 #editTool:hover { background: $hover; }
@@ -496,7 +529,7 @@ QStatusBar::item { border: none; }
 #editTool:checked { background: $select; }
 #editTool:disabled { color: $text_mute; }
 #editSwatch {
-    background: transparent; border: 2px solid transparent; border-radius: 8px;
+    background: transparent; border: 2px solid transparent; border-radius: 3px;
     padding: 0px;
 }
 #editSwatch:hover { background: $hover; }
@@ -505,10 +538,10 @@ QStatusBar::item { border: none; }
 #editSep { background: $glass_border; max-width: 1px; border: none; }
 
 /* ---------- 划词浮窗 ---------- */
-#popup { background: $glass_strong; border: 1px solid $glass_border; border-radius: 8px; }
+#popup { background: $glass_strong; border: 1px solid $glass_border; border-radius: 3px; }
 #popupText { color: $text; font-size: 9.5pt; }
 #popupBtn {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     color: $accent; padding: 4px 9px; font-size: 9pt;
 }
 #popupBtn:hover { background: $hover; }
@@ -516,16 +549,16 @@ QStatusBar::item { border: none; }
 /* ---------- v2.5 Ctrl+K 命令面板 ---------- */
 #cmdPanel {
     background: $glass_strong; border: 1px solid $glass_border;
-    border-radius: 8px;
+    border-radius: 6px;
 }
 #cmdSearch { background: transparent; border-bottom: 1px solid $border_soft; }
 #cmdInput {
-    background: transparent; border: none; border-radius: 8px;
+    background: transparent; border: none; border-radius: 3px;
     font-size: 12pt; padding: 4px 2px; selection-background-color: $accent;
 }
 #cmdInput:hover, #cmdInput:focus { background: transparent; border: none; }
 #cmdList { background: transparent; border: none; outline: none; }
-#cmdList::item { border-radius: 8px; margin: 1px 6px; }
+#cmdList::item { border-radius: 3px; margin: 1px 6px; }
 #cmdList::item:selected { background: $select; }
 #cmdList::item:hover { background: $hover; }
 #cmdRow { background: transparent; border: none; }

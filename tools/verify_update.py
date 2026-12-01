@@ -58,7 +58,7 @@ def check_cli(exe: str | None) -> list[str]:
                              encoding="utf-8", errors="replace",
                              timeout=20, check=False)
         stdout, stderr = out.stdout or "", out.stderr or ""
-        if out.returncode != 0 or "2.6.1" not in (stdout + stderr):
+        if out.returncode != 0 or "2.8.0" not in (stdout + stderr):
             errors.append(f"--version 异常：{stdout.strip()} {stderr.strip()}")
     except (OSError, subprocess.SubprocessError) as exc:
         errors.append(f"--version 无法执行：{exc}")

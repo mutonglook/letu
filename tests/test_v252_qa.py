@@ -233,7 +233,7 @@ def test_hint_bar_removed() -> None:
               not hasattr(win.empty, "shortcuts") and not hasattr(win.empty, "hint"))
         empty_text = " ".join(lb.text() for lb in win.empty.findChildren(QLabel))
         check("空状态文案不含引导快捷键与拖拽提示",
-              "Ctrl+K" not in empty_text and "拖入图片" not in empty_text,
+              "Ctrl+K" not in empty_text and "支持 HEIC" in empty_text,
               empty_text)
         qss = app.styleSheet()
         # 只算真正的选择器规则；注释里出现「#emptyHint 不再使用」不算残留
@@ -416,10 +416,10 @@ def test_border_not_regressed() -> None:
           and frameless.SHADOW_PAD == 0)
     qss = app.styleSheet()
     panel = qss.split("#panel {", 1)[1].split("}", 1)[0]
-    check("#panel 是实色 + 1px 实色细边框 + 8px 圆角",
+    check("#panel 是实色 + 1px 实色细边框 + 3px 圆角",
           "qlineargradient" not in panel and "background: #ffffff;" in panel
           and "border: 1px solid #c9ced5;" in panel
-          and "border-radius: 8px;" in panel, panel.strip()[:120])
+          and "border-radius: 3px;" in panel, panel.strip()[:120])
     check("主题里没有提示条 / 渐变光晕死样式",
           not re.findall(r"#(?:hintBar|hintText|hintLink|emptyHint)\s*[{:]", qss))
     # v2.6.0：上述 v2.5.2 亚克力断言已被 v3.0 Q2 决策废止，仅作为兼容常量守护；

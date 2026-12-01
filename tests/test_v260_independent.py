@@ -97,7 +97,7 @@ def sec_version() -> None:
           and compare("2.6.0-rc2", "2.6.0") == -1)
     check("降级不触发更新", not Version.parse("2.5.2").is_newer_than("2.6.0"))
     check("同版本不触发更新", not Version.parse("2.6.0").is_newer_than("2.6.0"))
-    check("更高版本触发更新", Version.parse("2.6.1").is_newer_than("2.6.0"))
+    check("更高版本触发更新", Version.parse("2.8.0").is_newer_than("2.6.0"))
 
     bad = ["", "abc", "2", "2.6.0.1", "2.x.0", "2.6.0-beta!", "-1.0.0", None, 260]
     leaked: list[str] = []
@@ -448,7 +448,7 @@ def sec_backup() -> None:
     try:
         keep_mgr.create(keep_install, [{"path": "settings.json",
                                         "sha256": "e" * 64, "size": 1}],
-                        "2.5.2", "2.7.0")
+                        "2.5.2", "2.9.0")
         check("F3：失败备份应抛错", False)
     except BackupError:
         pass
@@ -708,33 +708,33 @@ def sec_controller(app) -> None:                    # noqa: ANN001
     prompts, statuses = [], []
     ctl.prompt.connect(lambda k, i: prompts.append((k, i)))
     ctl.status.connect(statuses.append)
-    _feed(ctl, _man("2.6.2"))
+    _feed(ctl, _man("2.8.1"))
     check("新版本：发 available 提示且状态为 Available",
           len(prompts) == 1 and prompts[0][0] == "available"
           and ctl.state is UpdateState.Available, str(prompts[:1]))
     check("新版本：提示里带当前版本/新版本/包大小/日期",
           prompts and all(k in prompts[0][1] for k in
                           ("current", "version", "size", "published_at", "changelog")))
-    check("新版本：状态文案只更新文字，不弹模态", statuses[-1] == "发现新版本 2.6.2")
+    check("新版本：状态文案只更新文字，不弹模态", statuses[-1] == "发现新版本 2.8.1")
 
     # 稍后提醒
     ctl.choose("later")
     _pump(app, lambda: ctl.state is UpdateState.Idle)
     check("稍后提醒：本次会话标记为 Deferred 后回 Idle",
           ctl._deferred is True and ctl.state is UpdateState.Idle
-          and "2.6.2" in ctl._deferred_versions)
+          and "2.8.1" in ctl._deferred_versions)
     check("稍后提醒：不进下载状态", len(prompts) == 1)
 
     # F2 回归：稍后提醒过的版本，即使手动强制检查也不再弹卡
     before = len(prompts)
-    _feed(ctl, _man("2.6.2"))
+    _feed(ctl, _man("2.8.1"))
     _pump(app, lambda: ctl.state is UpdateState.Idle)
     check("稍后提醒后再次检查同一版本：不重复弹卡",
           len(prompts) == before and any("不再弹出" in s for s in statuses),
           statuses[-1:] if statuses else "")
-    _feed(ctl, _man("2.7.0"))
+    _feed(ctl, _man("2.9.0"))
     check("稍后提醒只作用于该版本：更高版本照样提示",
-          len(prompts) == before + 1 and prompts[-1][1]["version"] == "2.7.0",
+          len(prompts) == before + 1 and prompts[-1][1]["version"] == "2.9.0",
           str(prompts[-1:]))
     ctl.shutdown()
 
@@ -745,26 +745,26 @@ def sec_controller(app) -> None:                    # noqa: ANN001
     prompts, statuses = [], []
     ctl.prompt.connect(lambda k, i: prompts.append((k, i)))
     ctl.status.connect(statuses.append)
-    _feed(ctl, _man("2.6.2"))
+    _feed(ctl, _man("2.8.1"))
     check("跳过此版本：先要处于 Available 才能选", ctl.state is UpdateState.Available)
     ctl.choose("skip")
     _pump(app, lambda: ctl.state is UpdateState.Idle)
     check("跳过此版本：持久化 skip_version",
-          settings.update.get("skip_version") == "2.6.2",
+          settings.update.get("skip_version") == "2.8.1",
           str(settings.update.get("skip_version")))
     prompts.clear()
-    _feed(ctl, _man("2.6.2"))
+    _feed(ctl, _man("2.8.1"))
     check("跳过此版本：同版本不再提示", not prompts)
     _pump(app, lambda: ctl.state is UpdateState.Idle)
-    _feed(ctl, _man("2.7.0"))
+    _feed(ctl, _man("2.9.0"))
     check("跳过此版本：更高版本仍提示",
-          len(prompts) == 1 and prompts[0][1]["version"] == "2.7.0", str(prompts))
+          len(prompts) == 1 and prompts[0][1]["version"] == "2.9.0", str(prompts))
     settings.update = dict(settings.update, skip_version="")
     ctl.shutdown()
 
     # 只有"立即更新"才进 Applying
     ctl = UpdateController(install_dir=_SANDBOX / "ctl_install")
-    _feed(ctl, _man("2.6.2"))
+    _feed(ctl, _man("2.8.1"))
     ctl.choose("later")
     _pump(app, lambda: ctl.state is UpdateState.Idle)
     check("稍后提醒后不会自己开始下载",
@@ -911,7 +911,7 @@ def sec_controller_apply(app) -> None:               # noqa: ANN001
     zip_bytes, files = _make_pkg(case, "pkg", {"letu/app.exe": b"NEW-FROM-ZIP"})
     package = case / "letu-2.6.0.zip"
     package.write_bytes(zip_bytes)
-    man = parse(_manifest_dict("2.6.2", hashlib.sha256(zip_bytes).hexdigest(),
+    man = parse(_manifest_dict("2.8.1", hashlib.sha256(zip_bytes).hexdigest(),
                                len(zip_bytes), files))
 
     real_subprocess = cmod.subprocess
@@ -954,7 +954,7 @@ def sec_controller_apply(app) -> None:               # noqa: ANN001
         ctl = UpdateController(install_dir=install)
         launched.clear()
         man_evil = parse(_manifest_dict(
-            "2.6.2", hashlib.sha256(evil.read_bytes()).hexdigest(),
+            "2.8.1", hashlib.sha256(evil.read_bytes()).hexdigest(),
             evil.stat().st_size, files))
         ctl.transition("Checking")
         ctl.on_checked(man_evil)
@@ -974,7 +974,7 @@ def sec_controller_apply(app) -> None:               # noqa: ANN001
         with zipfile.ZipFile(bad, "w") as zf:
             zf.writestr("letu/app.exe", b"ACTUAL")
         man_bad = parse(_manifest_dict(
-            "2.6.3", hashlib.sha256(bad.read_bytes()).hexdigest(), bad.stat().st_size,
+            "2.8.2", hashlib.sha256(bad.read_bytes()).hexdigest(), bad.stat().st_size,
             [{"path": "letu/app.exe", "sha256": "0" * 64, "size": 6}]))
         ctl = UpdateController(install_dir=install)
         launched.clear()
@@ -1006,7 +1006,7 @@ def APPLY_PLAN_OK(case: Path) -> bool:               # noqa: ANN001
         return False
     plan = json.loads(APPLY_PLAN.read_text("utf-8"))
     return (plan.get("action") == "apply" and plan.get("parent_pid") == os.getpid()
-            and plan.get("target_version") == "2.6.2"
+            and plan.get("target_version") == "2.8.1"
             and Path(plan.get("install_dir", "")) == (case / "install"))
 
 
@@ -1069,7 +1069,7 @@ def sec_ui(app) -> None:                             # noqa: ANN001
         kbd = [b.text() for b in empty.findChildren(QToolButton) if b.objectName() == "kbd"]
         label_texts = [lb.text() for lb in empty.findChildren(QLabel)]
         check("空状态四要素：52px 图标 + 标题 + 打开按钮 + 区域截图",
-              empty.logo.width() == 52 and empty.title.text() == "还没有打开图片"
+              empty.finder.width() == 58 and empty.title.text() == "拖入图片到这里"
               and empty.btn_open.text() == "打开图片"
               and empty.btn_capture.text() == "区域截图")
         check("快捷键提示仍在，但载体是键帽按钮而不是 QLabel",
@@ -1168,8 +1168,8 @@ def sec_packaging() -> None:
 
     out = subprocess.run([sys.executable, str(ROOT / "main.py"), "--version"],
                          capture_output=True, text=True, timeout=60)
-    check("python main.py --version → 乐图 2.6.1",
-          out.returncode == 0 and "乐图 2.6.1" in (out.stdout + out.stderr),
+    check("python main.py --version → 乐图 2.8.0",
+          out.returncode == 0 and "乐图 2.8.0" in (out.stdout + out.stderr),
           (out.stdout + out.stderr).strip())
 
     tool = subprocess.run([sys.executable, str(ROOT / "tools" / "verify_update.py")],
@@ -1267,7 +1267,7 @@ def sec_f1_requests(app) -> None:                    # noqa: ANN001
             pkg_path.write_bytes(pkg_bytes)
             # 端口要等服务器起来才知道，先用占位符，srv2 起来后再替换
             mraw = json.dumps(_manifest_dict(
-                "2.6.2", hashlib.sha256(pkg_bytes).hexdigest(), len(pkg_bytes), files2,
+                "2.8.1", hashlib.sha256(pkg_bytes).hexdigest(), len(pkg_bytes), files2,
                 url="PKGURL_PLACEHOLDER")).encode("utf-8")
             routes = {"/update.json": mraw, "/pkg.zip": pkg_bytes}
 
@@ -1380,13 +1380,13 @@ def sec_bugfix_v261() -> None:
         appfile.write_bytes(b"OLD-APP")
         import hashlib
         sha = hashlib.sha256(b"OLD-APP").hexdigest()
-        bm = BackupManifest("2.5.2", "2.6.1", "2026-01-01T00:00:00Z",
+        bm = BackupManifest("2.5.2", "2.8.0", "2026-01-01T00:00:00Z",
                             [BackupEntry("app.exe", sha, 7, "copy", "app.exe")])
         bm.write(snap / "backup_manifest.json")
         # 模拟升级后安装目录的新文件
         (install / "app.exe").write_bytes(b"NEW-APP")
         # 用 controller 的真实写法构造 plan（package_path 传快照目录）
-        plan = ApplyPlan(target_version="2.6.1", package_path=str(snap),
+        plan = ApplyPlan(target_version="2.8.0", package_path=str(snap),
                          install_dir=str(install), backup_dir=str(backup_root),
                          parent_pid=0, old_version="2.5.2", action="rollback")
         plan_path = base / "plan.json"

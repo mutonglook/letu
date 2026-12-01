@@ -16,7 +16,7 @@ from pathlib import Path
 
 APP_NAME = "乐图"
 APP_ID = "LeTu"
-APP_VERSION = "2.6.1"
+APP_VERSION = "2.8.0"
 APP_SLOGAN = "看得清每一张图，截图与翻译随手就来"
 
 

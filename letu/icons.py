@@ -78,6 +78,28 @@ def _draw(name: str, p: QPainter, size: int, color: str) -> None:
 
     if name in ("prev", "chevron_left"):
         pen.poly([(14.6, 5.4), (8.6, 12), (14.6, 18.6)])
+    elif name == "image":
+        # 细线图片：矩形 + 圆点 + 山形（空状态 / 导航共用）
+        pen.rect(3.5, 5.0, 17.0, 14.0, r=2.0)
+        pen.dot(8.6, 9.6, 1.6)
+        pen.poly([(5.2, 17.0), (10.0, 12.6), (13.0, 15.4), (16.6, 11.4), (18.8, 13.7)])
+    elif name == "zap":
+        # 闪电：性能页
+        pen.poly([(13.2, 3.5), (6.0, 13.2), (11.0, 13.2), (10.0, 20.5), (17.8, 10.2),
+                  (12.8, 10.2), (13.2, 3.5)])
+    elif name == "keyboard":
+        # 键盘：圆角矩形 + 两排键点 + 空格条
+        pen.rect(3.0, 6.5, 18.0, 11.0, r=1.8)
+        for gx in (6.4, 9.2, 12.0, 14.8, 17.6):
+            pen.dot(gx, 10.0, 0.55)
+        pen.line(7.5, 14.2, 16.5, 14.2)
+    elif name == "palette":
+        # 调色盘：外观页
+        pen.ellipse(12.0, 12.0, 8.2)
+        pen.dot(9.0, 9.4, 1.0)
+        pen.dot(14.6, 8.8, 1.0)
+        pen.dot(16.4, 12.6, 1.0)
+        pen.poly([(9.4, 13.6), (7.4, 16.4), (11.0, 16.8), (10.6, 14.0)], close=True)
     elif name in ("next", "chevron_right"):
         pen.poly([(9.4, 5.4), (15.4, 12), (9.4, 18.6)])
     elif name == "search":

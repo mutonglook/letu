@@ -154,7 +154,7 @@ def main() -> int:
     dark_canvas = win.view.backgroundBrush().color().name()
     check("深色皮肤换画布底色", light_canvas != dark_canvas,
           f"{light_canvas} → {dark_canvas}")
-    check("深色 QSS 已应用", theme.mode() == "dark" and "#202020" in app.styleSheet())
+    check("深色 QSS 已应用", theme.mode() == "dark" and "#1c1c1d" in app.styleSheet())
     win.apply_theme("light")
     app.processEvents()
     check("切回浅色", theme.mode() == "light"
@@ -164,7 +164,8 @@ def main() -> int:
     dlg = SettingsDialog()
     dlg.show()
     app.processEvents()
-    check("设置窗 5 个文字导航页", dlg.nav.count() == 5,
+    check("设置窗 11 项图标导航", dlg.nav.count() == 11
+          and dlg.ed_search is not None,
           "、".join(dlg.nav.item(i).text() for i in range(dlg.nav.count())))
     check("设置页按任务分组列出全部命令",
           dlg.cmd_list.count() > 20 and dlg.cmd_filter is not None,
@@ -551,7 +552,7 @@ def main() -> int:
     check("窗口面板是实色，且不再有白色高光渐变",
           "qlineargradient" not in qss_now
           and "background: #ffffff;" in qss_now
-          and "border: 1px solid #c9ced5; border-radius: 8px;" in qss_now)
+          and "border: 1px solid #c9ced5; border-radius: 3px;" in qss_now)
     theme.apply(app, "light", False)
     check("关闭半透明色阶后内部控件回落实色",
           "qlineargradient" not in app.styleSheet()
@@ -674,8 +675,9 @@ def main() -> int:
     win._palette.hide()
     cfg.recent_commands = old_recent
 
-    check("三套浮层共用一套 Token 壳",
-          "#shotBar, #floatBar" in app.styleSheet()
+    check("浮层壳规则齐备（截图白壳 / 其余深色 Token 壳）",
+          "#shotBar {" in app.styleSheet()
+          and "#floatBar {" in app.styleSheet()
           and "#floatToast" in app.styleSheet() and "#cmdPanel" in app.styleSheet())
     check("浮层色阶已进入 QSS（不再是各自硬编码）",
           "rgba(38, 39, 42, 0.94)" in app.styleSheet()
@@ -734,9 +736,9 @@ def main() -> int:
           f"{win.titlebar.height()} / {win.bar.height()}")
     check("图标按钮命中区 30×28", ICON_HIT == (30, 28)
           and (win.titlebar.btn_close.width(), win.titlebar.btn_close.height()) == ICON_HIT)
-    check("空状态 v3.0 四要素齐备",
-          win.empty.logo.width() == 52
-          and win.empty.title.text() == "还没有打开图片"
+    check("空状态 v2.8 四要素齐备",
+          win.empty.finder.width() == 58
+          and win.empty.title.text() == "拖入图片到这里"
           and win.empty.btn_open.text() == "打开图片"
           and any(b.text() == "Ctrl+K" for b in win.empty.findChildren(QToolButton)))
     check("GlassPolicy 三态：开 / 关 / 最大化收平",

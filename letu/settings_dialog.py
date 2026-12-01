@@ -159,20 +159,91 @@ class SettingsDialog(FramelessDialog):
         hb.setContentsMargins(0, 0, 0, 0)
         hb.setSpacing(0)
 
-        self.nav = QListWidget(body)
+        # ---- 左栏：搜索框 + 11 项图标导航（对齐参考图3的信息架构）----
+        # 11 项导航按语义映射到 5 个真实设置页；搜索框实时过滤导航项。
+        side = QWidget(body)
+        sv = QVBoxLayout(side)
+        sv.setContentsMargins(10, 12, 10, 10)
+        sv.setSpacing(8)
+        self.ed_search = QLineEdit(side)
+        self.ed_search.setObjectName("settingsSearch")
+        self.ed_search.setPlaceholderText("搜索设置")
+        self.ed_search.setClearButtonEnabled(True)
+        sv.addWidget(self.ed_search)
+
+        self.nav = QListWidget(side)
         self.nav.setObjectName("navList")
-        self.nav.setFixedWidth(150)
-        for t in ("常规", "看图", "命令与快捷键", "翻译与朗读", "关于"):
-            self.nav.addItem(t)
-        hb.addWidget(self.nav)
+        self.nav.setIconSize(QSize(16, 16))
+        sv.addWidget(self.nav, 1)
+        hb.addWidget(side)
+
+        # (标签, 图标, 目标页, 页标题, 页描述)
+        self._nav_map = [
+            ("常规设置", "sliders",     0, "常规设置", "语言、启动与文件关联"),
+            ("外观",     "palette",    1, "外观", "主题与磨玻璃质感"),
+            ("图片处理", "image",      1, "图片处理", "缩放、平滑与浏览行为"),
+            ("性能",     "zap",        1, "性能", "缓存与解码性能"),
+            ("动作",     "update",     2, "动作", "命令与全局快捷键"),
+            ("文件关联", "folder_open", 0, "常规设置", "语言、启动与文件关联"),
+            ("文件缩略图", "grid",     1, "文件缩略图", "资源管理器缩略图注册"),
+            ("快捷键",   "keyboard",   2, "快捷键", "全局与窗口内快捷键"),
+            ("自定义",   "edit",       3, "自定义", "翻译与朗读服务"),
+            ("拓展功能", "more",       3, "拓展功能", "翻译与朗读扩展"),
+            ("关于",     "info",       4, "关于", "版本与开源信息"),
+        ]
+        for label, icon, *_ in self._nav_map:
+            it = QListWidgetItem(label)
+            it.setIcon(glyph_icon(icon, theme.icon_color(), 16))
+            self.nav.addItem(it)
 
         self.stack = QStackedWidget(body)
-        hb.addWidget(self.stack, 1)
+        # 页标题（动态跟随导航项）
+        head = QWidget(body)
+        hv = QVBoxLayout(head)
+        hv.setContentsMargins(24, 16, 24, 0)
+        hv.setSpacing(2)
+        self.page_heading = QLabel(head)
+        self.page_heading.setObjectName("pageHeading")
+        self.page_desc = QLabel(head)
+        self.page_desc.setObjectName("pageDesc")
+        hv.addWidget(self.page_heading)
+        hv.addWidget(self.page_desc)
+        sv2 = QVBoxLayout()
+        sv2.setContentsMargins(0, 0, 0, 0)
+        sv2.setSpacing(0)
+        sv2.addWidget(head)
+        sv2.addWidget(self.stack, 1)
+        holder = QWidget(body)
+        holder.setLayout(sv2)
+        hb.addWidget(holder, 1)
         for builder in (self._page_general, self._page_viewer, self._page_hotkeys,
                         self._page_translate, self._page_about):
             self.stack.addWidget(self._wrap_scroll(builder()))
-        self.nav.currentRowChanged.connect(self.stack.setCurrentIndex)
+
+        def _on_nav(row: int) -> None:
+            if 0 <= row < len(self._nav_map):
+                _, _, page, heading, desc = self._nav_map[row]
+                self.stack.setCurrentIndex(page)
+                self.page_heading.setText(heading)
+                self.page_desc.setText(desc)
+                self.page_heading.setVisible(True)
+                self.page_desc.setVisible(True)
+                # 图标选中态提亮
+                for i in range(self.nav.count()):
+                    name = self._nav_map[i][1]
+                    self.nav.item(i).setIcon(glyph_icon(
+                        name, theme.current().accent if i == row else theme.icon_color(), 16))
+
+        self.nav.currentRowChanged.connect(_on_nav)
+        _on_nav(0)
         self.nav.setCurrentRow(0)
+        self.ed_search.textChanged.connect(self._filter_nav)
+
+    def _filter_nav(self, text: str) -> None:
+        q = (text or "").strip().lower()
+        for i in range(self.nav.count()):
+            label = self._nav_map[i][0]
+            self.nav.setRowHidden(i, bool(q) and q not in label.lower())
 
         foot = QWidget(self.panel)
         foot.setObjectName("footerBar")
