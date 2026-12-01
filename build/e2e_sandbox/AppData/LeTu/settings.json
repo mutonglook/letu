@@ -1,0 +1,14 @@
+{
+  "theme": "light",
+  "glass": true,
+  "update": {
+    "enabled": true,
+    "url": "http://127.0.0.1:18765/update.json",
+    "last_check": "",
+    "skip_version": "",
+    "defer_until": "",
+    "timeout": 8,
+    "check_interval_hours": 24,
+    "startup_delay_seconds": 1
+  }
+}

@@ -1,0 +1,23 @@
+# 乐图 LeTu — 运行依赖（Windows 10/11 x64，Python 3.10+）
+# 安装：python -m pip install -r requirements.txt
+
+PySide6>=6.6,<7            # Qt6 界面 / 截图 / 看图 / SVG 渲染
+Pillow>=10.0               # 位图解码主力
+pillow-heif>=0.13          # HEIC/HEIF（iPhone 照片）
+rawpy>=0.19                # 相机 RAW（CR3/NEF/ARW/DNG…）
+psd-tools>=1.9             # PSD/PSB 图层合成
+ezdxf>=1.1                 # DXF 解析 + 渲染（CAD）
+PyMuPDF>=1.24              # PDF / AI(PDF兼容) / 矢量栅格化
+opencv-python>=4.8         # 长截图模板匹配、HDR/EXR、MP4 编码
+numpy>=1.26                # 图像运算
+imageio>=2.31              # GIF 编码
+# imageio-ffmpeg           # 可选：只在你想让 imageio 支持视频时安装，GIF 用 Pillow 即可
+rapidocr-onnxruntime>=1.3  # 离线 OCR（中英混排，无需联网）
+python-docx>=1.0           # Word 文档翻译
+python-pptx>=0.6           # PPT 文档翻译
+
+# ---- 可选组件（不装也能启动，只是对应功能禁用）----
+edge-tts>=7.0            # 神经网络语音（晓晓/云希等，真人感；需联网，断网自动回落系统语音）
+# argostranslate>=1.9      # 离线翻译引擎 + 语言包
+# SpeechRecognition>=3.10  # 语音输入（还需 pyaudio）
+# pyinstaller>=6.0         # 打包 exe

@@ -1,0 +1,7 @@
+# build artifacts
+*.pyc
+__pycache__/
+build/work_*/
+*.log
+dist/
+dist_v*/

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "version": "2.9.9",
+  "changelog": "端到端演练",
+  "published_at": "2026-11-30T04:02:26Z",
+  "library_schema": 1,
+  "packages": [
+    {
+      "platform": "win32",
+      "arch": "x86_64",
+      "url": "http://127.0.0.1:18765/letu-2.9.9-win64.zip",
+      "sha256": "4b9c96884858a9d55b052b517216482a89bef360926a381df3a4ac6c57f05353",
+      "size": 246,
+      "files": [
+        {
+          "path": "_internal/a.dll",
+          "sha256": "4f697873f010319efbb6c45bde526246101627bf0896a06fe35bfc9993206072",
+          "size": 9
+        },
+        {
+          "path": "乐图.exe",
+          "sha256": "9a42d9e2c95e6916da3ddc7688d75883eb13e8d40fac965069b4c9b2f12953aa",
+          "size": 9
+        }
+      ]
+    }
+  ]
+}
