@@ -1,0 +1,53 @@
+2026-12-02 14:15:09 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:15:09 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:15:09 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:15:10 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:15:10 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:15:10 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:15:10 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:15:10 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[4376:6764:1202/141510.213:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4376:6764:1202/141510.213:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[4376:6764:1202/141510.310:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4376:6764:1202/141510.310:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[4376:6764:1202/141510.310:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4376:6764:1202/141510.310:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=1.5 ok=True
+2026-12-02 14:15:10 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.3 ok=True
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.1 ok=True
+2026-12-02 14:15:10 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.0 ok=True
+2026-12-02 14:15:10 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:15:10 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=6.0 ok=True
+2026-12-02 14:15:11 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
+2026-12-02 14:15:13 INFO  letu.bridge [bridge] AppBridge.windowControl bytes=27 ms=4.9 ok=True
+2026-12-02 14:15:14 INFO  letu.bridge [bridge] AppBridge.windowControl bytes=27 ms=2.6 ok=True
+2026-12-02 14:15:15 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.3 ok=True
+[geom] settings clamp RouteGeometry(x=600, y=270, w=720, h=500, maximized=False) viewer clamp RouteGeometry(x=530, y=240, w=860, h=560, maximized=False)
+[max] dblclick sideFoot -> True
+[zoom] 最大化后 btnMax 标题: '向下还原' (期望 '向下还原') OK
+[max] dblclick again -> False
+[zoom] 初始 zoom: 1.0 (期望 1.0) OK
+2026-12-02 14:15:15 ERROR letu.crash uncaught exception: Traceback (most recent call last):
+  File "C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\settings_zoom_case.py", line 191, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\settings_zoom_case.py", line 134, in main
+    check(f"setPageZoom({factor}) 返回", got.get("factor"), expected)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\settings_zoom_case.py", line 97, in check
+    ok = bool(actual == expected) if not isinstance(expected, float) else abs(float(actual) - expected) < 0.01
+                                                                              ~~~~~^^^^^^^^
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.266:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.269:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.269:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[4376:1252:1202/141515.269:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/command_buffer/service/shared_image/shared_image_manager.cc:521] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.

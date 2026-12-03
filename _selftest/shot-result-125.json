@@ -1,0 +1,227 @@
+{
+  "results": {
+    "hotkey": {
+      "combo": "Ctrl+Shift+S",
+      "registeredIds": [
+        41216
+      ],
+      "count": 1,
+      "posted": true
+    },
+    "session": {
+      "scale": 1.25,
+      "ready": true,
+      "imgW": 1920,
+      "imgH": 1080,
+      "dpr": 1.25,
+      "winW": 1536,
+      "winH": 864,
+      "imgSrc": "file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796131963522.png",
+      "imgLoaded": true,
+      "mainHidden": true
+    },
+    "created": {
+      "sel": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "dims": "500 × 375",
+      "bar": {
+        "x": 368,
+        "y": 464,
+        "w": 251.60000610351562,
+        "h": 40
+      },
+      "radius": "999px",
+      "theme": "dark",
+      "handles": 4,
+      "mid": 0,
+      "keys": 4,
+      "primaries": [
+        "copy"
+      ],
+      "winW": 1536,
+      "winH": 864
+    },
+    "moveResize": {
+      "before": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "afterMove": {
+        "x": 280,
+        "y": 190,
+        "w": 400,
+        "h": 300
+      },
+      "afterResize": {
+        "x": 280,
+        "y": 190,
+        "w": 456,
+        "h": 336
+      }
+    },
+    "minSize": {
+      "sel": null,
+      "barHidden": true,
+      "hintShown": true
+    },
+    "expanded": {
+      "before": {
+        "x": 368,
+        "y": 464,
+        "w": 251.60000610351562,
+        "h": 40
+      },
+      "after": {
+        "x": 8,
+        "y": 464,
+        "w": 692.6000366210938,
+        "h": 40
+      },
+      "flags": {
+        "primaries": [
+          "ok"
+        ],
+        "keys": 16,
+        "dividers": 3,
+        "radius": "12px",
+        "height": 40,
+        "dividerHeight": "17px"
+      }
+    },
+    "avoid": {
+      "右下角": {
+        "bar": {
+          "x": 803,
+          "y": 550,
+          "w": 692.6000366210938,
+          "h": 40
+        },
+        "winW": 1536,
+        "winH": 864,
+        "dims": "400 × 275"
+      },
+      "左上角": {
+        "bar": {
+          "x": 8,
+          "y": 242,
+          "w": 692.6000366210938,
+          "h": 40
+        },
+        "winW": 1536,
+        "winH": 864,
+        "dims": "400 × 275"
+      },
+      "整屏": {
+        "bar": {
+          "x": 829,
+          "y": 810,
+          "w": 692.6000366210938,
+          "h": 40
+        },
+        "winW": 1536,
+        "winH": 864,
+        "dims": "1910 × 1070"
+      }
+    },
+    "annotations": 9.0,
+    "undoSequence": [
+      8.0,
+      7.0,
+      6.0,
+      5.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0
+    ],
+    "crop": {
+      "before": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "after": {
+        "sel": {
+          "x": 260,
+          "y": 190,
+          "w": 300,
+          "h": 210
+        },
+        "tool": null,
+        "annotations": 9
+      }
+    },
+    "clipboard": {
+      "size": {
+        "width": 500,
+        "height": 375
+      },
+      "expected": [
+        500,
+        375
+      ],
+      "toast": {
+        "text": "已复制到剪贴板",
+        "on": true
+      }
+    },
+    "savedFiles": [
+      "乐图截图-20261201-213336-2.png",
+      "乐图截图-20261201-213336.png"
+    ],
+    "escKeep": {
+      "dialog": [
+        "当前截图上有标注，关闭后会丢失。"
+      ],
+      "overlayOpen": true
+    },
+    "escDiscard": {
+      "overlayGone": true
+    },
+    "escPlain": {
+      "overlayGone": true
+    },
+    "whiteBackdrop": {
+      "theme": "dark",
+      "cls": "bar on-dark",
+      "bg": "rgba(24, 26, 28, 0.9)"
+    },
+    "blackBackdrop": {
+      "theme": "light",
+      "cls": "bar on-light",
+      "bg": "rgba(250, 251, 252, 0.92)"
+    },
+    "decoyKept": true,
+    "savedSize": [
+      500,
+      375
+    ],
+    "savedName": "乐图截图-20261201-213336-2.png",
+    "exportVisible": {
+      "file": "乐图截图-20261201-213343.png",
+      "size": [
+        500,
+        375
+      ],
+      "mosaicColors": 2,
+      "controlColors": 2,
+      "mosaicGradient": 0.0,
+      "controlGradient": 18.7,
+      "textWhitePixels": 194,
+      "badgeAmberPixels": 426
+    }
+  },
+  "failures": [],
+  "notes": [
+    "复制动作按 afterShot=copy 不落盘（预期），下面单独测保存"
+  ]
+}

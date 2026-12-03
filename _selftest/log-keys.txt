@@ -1,0 +1,39 @@
+2026-12-01 18:56:02 INFO  letu.main 乐图 3.0.0 (build 20261201) starting
+2026-12-01 18:56:04 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-01 18:56:04 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-01 18:56:04 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+[16964:4708:1201/185604.581:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[16964:4708:1201/185604.581:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[16964:4708:1201/185604.604:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[16964:4708:1201/185604.604:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[16964:4708:1201/185604.604:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[16964:4708:1201/185604.604:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-01 18:56:04 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-01 18:56:04 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-01 18:56:04 INFO  letu.shell.main_window pending paths ready for viewer: 1
+2026-12-01 18:56:04 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.3 ok=True
+2026-12-01 18:56:04 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-01 18:56:04 INFO  letu.folder scan folder=images files=8 recursive=False sort=name
+2026-12-01 18:56:04 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=47 ms=5.4 ok=True
+2026-12-01 18:56:04 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=76 ms=0.5 ok=True
+2026-12-01 18:56:05 INFO  letu.image [image] decode name=alpha-badge.png src=900x900 dst=716x716 fmt=PNG ms=113 token=t1
+2026-12-01 18:56:05 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=117 ms=0.3 ok=True
+2026-12-01 18:56:05 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.goTo bytes=11 ms=0.2 ok=True
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=73 ms=0.3 ok=True
+2026-12-01 18:56:07 INFO  letu.image [image] decode name=forest.webp src=2400x1600 dst=1335x890 fmt=WEBP ms=137 token=t2
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=160 ms=0.3 ok=True
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.goTo bytes=11 ms=0.2 ok=True
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=78 ms=0.3 ok=True
+2026-12-01 18:56:07 INFO  letu.image [image] decode name=heic-sample.heic src=1600x1200 dst=1335x1001 fmt=HEIF ms=123 token=t3
+2026-12-01 18:56:07 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=194 ms=0.3 ok=True
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.goTo bytes=11 ms=0.2 ok=True
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=71 ms=0.2 ok=True
+2026-12-01 18:56:08 INFO  letu.image [image] decode name=small.jpg src=800x600 dst=800x600 fmt=JPEG ms=14 token=t4
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=124 ms=0.3 ok=True
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.goTo bytes=11 ms=0.2 ok=True
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=77 ms=0.2 ok=True
+2026-12-01 18:56:08 INFO  letu.image [image] decode name=alpha-badge.png src=900x900 dst=900x900 fmt=PNG ms=32 token=t5
+2026-12-01 18:56:08 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=117 ms=0.1 ok=True
+2026-12-01 18:56:09 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True

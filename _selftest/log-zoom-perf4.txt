@@ -1,0 +1,46 @@
+2026-12-02 14:23:17 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:23:17 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:23:17 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:23:17 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:23:17 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:23:17 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:23:17 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:23:17 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[4580:3584:1202/142317.927:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4580:3584:1202/142317.927:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[4580:3584:1202/142318.040:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4580:3584:1202/142318.040:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[4580:3584:1202/142318.040:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[4580:3584:1202/142318.040:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=2.0 ok=True
+2026-12-02 14:23:18 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:23:18 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.3 ok=True
+2026-12-02 14:23:18 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:23:18 INFO  letu.shell.main_window pending paths ready for viewer: 1
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-02 14:23:18 INFO  letu.folder scan folder=images files=11 recursive=False sort=name
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=128 ms=4.9 ok=True
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=6.5 ok=True
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=139 ms=0.5 ok=True
+2026-12-02 14:23:18 INFO  letu.image [image] decode name=huge-48mp.jpg src=8000x6000 dst=716x537 fmt=JPEG ms=84 token=t1
+2026-12-02 14:23:18 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=620 ms=0.3 ok=True
+2026-12-02 14:23:19 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-02 14:23:25 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=137 ms=0.4 ok=True
+2026-12-02 14:23:25 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=52 ms=0.1 ok=True
+2026-12-02 14:23:25 INFO  letu.image [image] decode name=huge-48mp.jpg src=8000x6000 dst=1192x894 fmt=JPEG ms=104 token=t2
+2026-12-02 14:23:26 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=52 ms=0.0 ok=True
+2026-12-02 14:23:26 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=137 ms=0.2 ok=True
+2026-12-02 14:23:26 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=52 ms=0.1 ok=True
+2026-12-02 14:23:26 INFO  letu.image [image] decode name=huge-48mp.jpg src=8000x6000 dst=2760x2070 fmt=JPEG ms=354 token=t3
+2026-12-02 14:23:27 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=52 ms=0.1 ok=True
+[perf] 等待页面就绪: ''
+[perf] 等待页面就绪: ''
+[perf] 首帧预览 {'img': True, 'w': 716, 'zoom': 0.09733333333333333}
+[perf] applyZoom 调用 60 次 / P50 0.800 ms / P95 1.500 ms / max 1.500 ms
+[perf] 锚点漂移 281.0483 px / 结束 zoom 0.1296 / 解码边 1192
+[perf] 预热调用 1 次 / decode 3 次
+{"p50": 0.8, "p95": 1.5, "drift": 281.0483, "preload": 1, "decode": 3, "failures": ["锚点漂移 281.048px >= 0.5px"]}
+FAIL 锚点漂移 281.048px >= 0.5px

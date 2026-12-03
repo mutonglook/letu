@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乐图 · 设置</title>
+<link rel="stylesheet" href="../common/tokens.css">
+<link rel="stylesheet" href="../common/base.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+
+<div class="win" id="win">
+
+  <!-- ============================== 标题栏 ============================== -->
+  <header class="titlebar has-line" id="titlebar">
+    <button class="ico-btn tb-back" id="btnBack" title="返回看图 (Esc)" data-icon="prev" data-icon-size="16"></button>
+    <div class="brand">
+      <span class="logo"></span>
+      <span class="brand-name">设置</span>
+      <span class="brand-tag">3.0</span>
+    </div>
+    <div class="tb-drag" id="tbDrag"></div>
+    <div class="win-controls">
+      <button class="ico-btn" id="btnZoomOut" title="缩小 (Ctrl+-)" data-icon="zoom-out" data-icon-size="15"></button>
+      <button class="ico-btn" id="btnZoomIn" title="放大 (Ctrl+=)" data-icon="zoom-in" data-icon-size="15"></button>
+      <button class="ico-btn" id="btnMin" title="最小化" data-icon="minimize" data-icon-size="15"></button>
+      <button class="ico-btn" id="btnMax" title="最大化" data-icon="maximize" data-icon-size="15"></button>
+      <button class="ico-btn close" id="btnClose" title="关闭" data-icon="close" data-icon-size="15"></button>
+    </div>
+  </header>
+
+  <!-- ============================== 主体 ============================== -->
+  <div class="main">
+
+    <!-- ---------------------------- 左栏 ---------------------------- -->
+    <aside class="side">
+      <div class="search-wrap">
+        <label class="search" for="q">
+          <span data-icon="search" data-icon-size="14"></span>
+          <input id="q" type="text" placeholder="搜索设置" autocomplete="off"
+                 spellcheck="false" aria-label="搜索设置">
+          <kbd>Ctrl K</kbd>
+        </label>
+      </div>
+      <nav class="nav" id="nav" aria-label="设置分组"></nav>
+      <div class="side-foot" id="sideFoot" title="双击最大化/还原"><span class="dot"></span>所有更改即时生效</div>
+    </aside>
+
+    <!-- ---------------------------- 右栏 ---------------------------- -->
+    <section class="content" id="content">
+      <div class="content-inner" id="contentInner">
+        <div class="head" id="pageHead">
+          <h1 id="pageTitle">通用设置</h1>
+          <p id="pageDesc"></p>
+          <div class="hr"></div>
+        </div>
+        <div id="pageBody"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../common/vendor/qwebchannel.js"></script>
+<script src="../common/icons.js"></script>
+<script src="../common/bridge.js"></script>
+<script src="../common/components.js"></script>
+<script src="schema.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

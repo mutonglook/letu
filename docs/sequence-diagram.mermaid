@@ -1,0 +1,38 @@
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant Q as QApplication/shell
+    participant W as MainWindow
+    participant H as WebHost(profile+view+channel)
+    participant J as viewer.js
+    participant B as ViewerBridge
+    participant S as ImageService
+
+    U->>Q: 双击 乐图.exe / 带文件参数
+    Q->>Q: setHighDpiScaleFactorRoundingPolicy(PassThrough)
+    Q->>Q: SingleInstance(QLocalServer) 首实例继续
+    Q->>W: 构造(读 settings.json + windowState)
+    W->>H: 建 profile/view, page.setWebChannel(app+viewer), load file://ui/viewer/viewer.html
+    Note over H,W: setWebChannel 必须早于 load()
+    H-->>J: loadFinished -> py.app.ready
+    W->>W: loadFinished 后才 show()（避免白闪）
+    J->>B: call init {restoreSession}
+    B->>S: 恢复上次文件/索引
+    S-->>B: image | null
+    B-->>J: {image:null} -> 渲染空状态(插画/标题/格式徽章/主按钮/提示)
+    U->>J: 点「打开图片」
+    J->>J: call app.pickFiles
+    J->>B: call openPaths {paths, mode:'replace'}
+    B->>S: 扫描同级目录 + 建 ImageItem[] + 排序
+    B-->>J: signal itemsChanged {items,index,folder}
+    B-->>J: signal imageChanged {image,index,total}
+    J->>J: 切看图态 + 插低清占位 + 启动 IdleController
+    J->>B: call getImageData {path, maxEdge:viewport*dpr*1.2, kind:'preview'}
+    B->>S: 异步解码 token=t7
+    S-->>B: PIL.Image(EXIF 已转正)
+    S->>S: 落临时 PNG -> file:// URL
+    B-->>J: signal imageDataReady {token,url}
+    J->>J: img.onload -> 计算 fit 缩放 -> 淡入 450ms
+    J->>B: call setViewState(去抖 400ms) + preloadNeighbors
+```

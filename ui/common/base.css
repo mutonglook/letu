@@ -1,0 +1,622 @@
+/* ============================================================================
+   乐图 3.0 · 通用组件（三个页面共用）
+   内容：窗口外壳 / 标题栏 / 图标按钮 / 4 类按钮 / 开关 / 下拉 / 分段 / chips
+        / 菜单与子菜单 / Toast / 软件渲染降级
+   约定：只用 tokens.css 的变量，不写裸色值（图标 path 除外）
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 窗口外壳 */
+.win {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+  /* DWM 负责真实圆角；这里只补 1px 6% 白内描边（inset 不占布局） */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+/* ---------------------------------------------------------------- 标题栏 */
+.titlebar {
+  height: var(--tb-h);
+  flex: 0 0 var(--tb-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-3) 0 var(--sp-5);
+  background: var(--bg);
+  position: relative;
+  z-index: 40;
+  user-select: none;
+}
+
+.titlebar.has-line {
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  flex: 0 0 18px;
+  position: relative;
+  overflow: hidden;
+  background:
+    conic-gradient(from 210deg,
+      #FF7A45, #F0B429, #3CCB7F, #3AA0FF, #A855F7, #FF7A45);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .55), transparent 60%);
+}
+
+.brand-name {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: .005em;
+  color: var(--tx-1);
+}
+
+.brand-tag {
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  letter-spacing: .04em;
+  line-height: 15px;
+}
+
+/* 中段 100% 拖动热区 */
+.tb-drag {
+  flex: 1 1 auto;
+  height: 100%;
+  cursor: default;
+}
+
+/* ------------------------------------------------------------ 窗口控件 */
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 0 0 auto;
+}
+
+.ico-btn {
+  width: 40px;
+  height: var(--ctl-h);
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--tx-2);
+  transition: background var(--t-color) var(--ease), color var(--t-color) var(--ease);
+}
+
+.ico-btn:hover {
+  background: var(--hover-bg);
+  color: var(--tx-1);
+}
+
+.ico-btn:active {
+  background: var(--surface-3);
+}
+
+.ico-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 关闭键：整块变红，120ms 直切（§4.2） */
+.ico-btn.close:hover {
+  background: var(--danger);
+  color: var(--tx-inverse);
+  transition-duration: 120ms;
+}
+
+.ico-btn.close:active {
+  background: var(--danger);
+}
+
+/* ---------------------------------------------------------------- 按钮 */
+.btn {
+  height: var(--ctl-h);
+  padding: 0 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  letter-spacing: .01em;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  transition: background var(--t-color) var(--ease),
+              border-color var(--t-color) var(--ease),
+              color var(--t-color) var(--ease),
+              transform var(--t-move) var(--ease);
+  white-space: nowrap;
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* 主按钮：琥珀实心，一屏最多一个 */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-primary:active {
+  filter: brightness(.94);
+}
+
+/* 次按钮：描边 + surface-2 */
+.btn-secondary {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--tx-1);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--tx-inverse);
+}
+
+.btn-secondary:active {
+  background: var(--surface-3);
+}
+
+/* 危险按钮：不用实心红（实心红只留给确认框） */
+.btn-danger {
+  height: 30px;
+  padding: 0 12px;
+  background: var(--danger-dim);
+  border-color: var(--danger-border);
+  color: var(--danger-ink);
+  border-radius: var(--r-sm);
+}
+
+.btn-danger:hover {
+  background: var(--danger-hover-bg);
+  color: var(--danger-hover-ink);
+}
+
+.btn[disabled],
+.btn.disabled {
+  opacity: .38;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 大号主按钮（空状态专用：h38 / px24 / r6） */
+.btn-lg {
+  height: 38px;
+  padding: 0 24px;
+  border-radius: var(--r-sm);
+}
+
+.btn-lg:hover {
+  transform: translateY(-1px);
+}
+
+.btn-lg:active {
+  transform: translateY(0);
+}
+
+/* 纯图标按钮（工具条之外的场合） */
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--tx-2);
+  transition: background var(--t-color) var(--ease), color var(--t-color) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--hover-bg);
+  color: var(--tx-inverse);
+}
+
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------------------------------------------------------------- 开关 */
+.switch {
+  position: relative;
+  width: 38px;
+  height: 21px;
+  border-radius: var(--r-pill);
+  background: var(--switch-off-bg);
+  border: 0;
+  cursor: pointer;
+  flex: 0 0 38px;
+  transition: background var(--t-move) var(--ease);
+  padding: 0;
+}
+
+.switch .knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--switch-knob);
+  transition: transform var(--t-move) var(--ease), background var(--t-move) var(--ease);
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"] .knob {
+  transform: translateX(17px);
+  background: var(--accent-ink);
+}
+
+.switch[disabled] {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------- 下拉 / 分段 */
+.sel {
+  height: var(--ctl-h);
+  min-width: 112px;
+  padding: 0 26px 0 10px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--tx-1);
+  font-size: var(--fs-label);
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--tx-2) 50%),
+    linear-gradient(135deg, var(--tx-2) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 13px,
+    calc(100% - 10px) 13px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.sel:hover {
+  background-color: var(--surface-3);
+}
+
+.sel:focus-visible {
+  border-color: var(--accent-ring);
+}
+
+.seg {
+  display: inline-flex;
+  height: 30px;
+  padding: 2px;
+  gap: var(--sp-1);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.seg-item {
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  background: transparent;
+  color: var(--tx-2);
+  font-size: var(--fs-label);
+  font-family: inherit;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background var(--t-color) var(--ease), color var(--t-color) var(--ease);
+}
+
+.seg-item:hover {
+  color: var(--tx-1);
+}
+
+.seg-item.on {
+  background: var(--surface-3);
+  color: var(--tx-inverse);
+}
+
+/* ---------------------------------------------------------------- chips */
+.chip {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--tx-2);
+  font-family: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  transition: background var(--t-color) var(--ease),
+              color var(--t-color) var(--ease),
+              border-color var(--t-color) var(--ease);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--hover-bg);
+  color: var(--tx-1);
+}
+
+.chip.on {
+  background: var(--accent-dim);
+  border-color: var(--accent-ring);
+  /* 白底/浅灰底上的琥珀文字必须走 --accent-fg：深色主题下它等于 --accent
+     （外观不变），浅色主题下是 #9A6B00（对比度 ≥4.5:1）。 */
+  color: var(--accent-fg);
+}
+
+.chip svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------------------------------------------------------------- 菜单 */
+.menu {
+  position: absolute;
+  width: 238px;
+  padding: 5px;
+  border-radius: var(--r-float);
+  background: var(--glass-menu-bg);
+  backdrop-filter: var(--glass-menu-blur);
+  -webkit-backdrop-filter: var(--glass-menu-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--sh-menu);
+  z-index: 60;
+  transform-origin: top right;
+  opacity: 0;
+  transform: scale(.96) translateY(-6px);
+  pointer-events: none;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.menu.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.mi {
+  position: relative;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-label);
+  color: var(--tx-1);
+  cursor: pointer;
+  transition: background 130ms var(--ease), color 130ms var(--ease);
+  white-space: nowrap;
+}
+
+.mi:hover {
+  background: var(--hover-bg);
+  color: var(--tx-inverse);
+}
+
+.mi svg {
+  width: 16px;
+  height: 16px;
+  color: var(--tx-2);
+  flex: 0 0 16px;
+}
+
+.mi:hover svg {
+  color: var(--tx-1);
+}
+
+.mi .arr {
+  margin-left: auto;
+  width: 13px;
+  height: 13px;
+  color: var(--tx-3);
+  flex: 0 0 13px;
+}
+
+.mi .esc {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+  letter-spacing: .05em;
+}
+
+.mi.disabled {
+  opacity: .35;
+  cursor: default;
+  pointer-events: none;
+}
+
+.mi-sep {
+  height: 1px;
+  background: var(--line);
+  margin: 5px 8px;
+}
+
+/* 主题子菜单 */
+.submenu {
+  position: absolute;
+  left: calc(100% + 6px);
+  top: -5px;
+  width: 168px;
+  padding: 5px;
+  border-radius: var(--r-float);
+  background: var(--glass-menu-bg);
+  backdrop-filter: var(--glass-menu-blur);
+  -webkit-backdrop-filter: var(--glass-menu-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--sh-menu);
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+
+.submenu.flip-left {
+  left: auto;
+  right: calc(100% + 6px);
+  transform: translateX(6px);
+}
+
+.mi.has-sub:hover .submenu,
+.mi.has-sub.open .submenu {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.submenu .mi .dot {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+}
+
+.submenu .mi.on .dot {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent-ring);
+}
+
+.submenu .mi.on {
+  color: var(--tx-inverse);
+}
+
+/* 浅色主题：子菜单底是 rgba(255,255,255,.9)，选中项若沿用 --tx-inverse
+   （#FFFFFF）就是白字白底、完全不可见。改用 --accent-fg（#9A6B00）。
+   深色主题不命中这条，仍保持原来的白字，不动已通过的路径。 */
+[data-theme="light"] .submenu .mi.on {
+  color: var(--accent-fg);
+}
+
+.submenu .mi .soon {
+  margin-left: auto;
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+}
+
+/* ---------------------------------------------------------------- Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 12px);
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: var(--toast-bg);
+  border: 1px solid var(--line);
+  color: var(--tx-1);
+  font-size: var(--fs-label);
+  box-shadow: var(--sh-float);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-fade) var(--ease), transform var(--t-fade) var(--ease);
+  z-index: 90;
+  white-space: nowrap;
+  max-width: 70vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ------------------------------------------------------------ kbd 键帽 */
+kbd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--r-xs);
+  padding: 1px 5px;
+  color: var(--tx-2);
+  margin: 0 2px;
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------------------
+   软件渲染降级：Chromium 无 GPU 时 backdrop-filter 会明显掉帧（见架构备注）。
+   Python 侧 getEnvInfo 返回 softwareRender=true → body 加 .swrender。
+   琥珀交互不受影响；视觉差异几乎不可见（工具条本来就是 .78 不透明度）。
+   ------------------------------------------------------------------------ */
+.swrender .dock,
+.swrender .menu,
+.swrender .submenu,
+.swrender .info-panel,
+.swrender .nav-arrow {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.swrender .dock {
+  background: var(--glass-bg);
+}
+
+.swrender .menu,
+.swrender .submenu {
+  background: var(--glass-menu-bg);
+}
+
+.swrender .nav-arrow {
+  background: var(--glass-bg);
+}
+
+.swrender .info-panel {
+  background: var(--glass-bg);
+}
+
+/* 降低动效偏好：闲置隐藏改为 40% 半透明常显（arch R5 ④） */
+@media (prefers-reduced-motion: reduce) {
+  .win.dim .dock,
+  .win.dim .info-top,
+  .win.dim .nav-arrow {
+    opacity: .4;
+  }
+}

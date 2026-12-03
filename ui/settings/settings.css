@@ -1,0 +1,675 @@
+/* ============================================================================
+   乐图 3.0 · 设置页（T03）
+   原型：letu-redesign/04-settings-A1.html（变体一「行式清单」）
+   约定：结构与原型一致；颜色/圆角/间距/时长全部走 tokens.css，不新增色板。
+        唯一例外是焦点环与行内错误底色——与 base.css 里既有的写法保持一致
+        （焦点环 rgba(240,180,41,.45)、危险底 rgba(229,72,77,.08)）。
+
+   琥珀用量（拍板：单屏"大块"琥珀焦点 ≤ 3，开关的 38×21 小面积不计入）：
+     * 开关开启 = 琥珀底 + 深色旋钮（--accent / --accent-ink）
+     * 分段选中 = 琥珀底 + 深色字
+     * 滑杆已填充段 = 琥珀
+     * 页面里最多同时出现「分段 1 处 + 滑杆 1 处」，主按钮一律不做琥珀实心
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ 窗口进入 */
+/* 进设置：淡入 + 8px 上移（arch §5.4 / 任务书第 10 条） */
+.win {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.win.ui {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--t-fade) var(--ease), transform var(--t-move) var(--ease);
+}
+
+.titlebar {
+  gap: var(--sp-2);
+  padding-left: var(--sp-3);
+}
+
+.tb-back {
+  margin-right: var(--sp-2);
+}
+
+/* -------------------------------------------------------------------- 主体 */
+.main {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 242px 1fr;   /* arch §8.5：左栏固定 242px */
+  min-height: 0;
+}
+
+/* -------------------------------------------------------------------- 左栏 */
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+
+.search-wrap {
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+}
+
+.search {
+  height: var(--ctl-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: border-color var(--t-color) var(--ease),
+              background var(--t-color) var(--ease),
+              box-shadow var(--t-color) var(--ease);
+}
+
+.search > span {
+  display: grid;
+  place-items: center;
+  color: var(--tx-3);
+  flex: 0 0 14px;
+}
+
+.search:focus-within {
+  border-color: var(--accent-ring);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+
+.search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tx-1);
+  font-family: inherit;
+  font-size: var(--fs-meta);
+}
+
+.search input::placeholder {
+  color: var(--tx-3);
+}
+
+.search kbd {
+  flex: 0 0 auto;
+  font-size: var(--fs-nano);
+  color: var(--tx-3);
+  border: 1px solid var(--line);
+  border-bottom-width: 1px;
+  border-radius: 3px;
+  padding: 1px 4px;
+  letter-spacing: .04em;
+  background: transparent;
+}
+
+.nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-2) var(--sp-6);
+}
+
+.nav-group {
+  margin-bottom: var(--sp-5);
+}
+
+.nav-label {
+  font-size: var(--fs-nano);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--tx-3);
+  font-weight: 500;
+  padding: 0 8px var(--sp-3);
+}
+
+.nv {
+  position: relative;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 9px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-label);
+  color: var(--tx-2);
+  cursor: pointer;
+  margin-bottom: 1px;
+  user-select: none;
+  transition: background var(--t-color) var(--ease), color var(--t-color) var(--ease);
+}
+
+.nv > span.ic {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: var(--tx-3);
+  transition: color var(--t-color) var(--ease);
+}
+
+.nv:hover {
+  background: var(--surface);
+  color: var(--tx-1);
+}
+
+.nv:hover > span.ic {
+  color: var(--tx-2);
+}
+
+.nv.on {
+  background: var(--surface-2);
+  color: var(--tx-1);
+}
+
+.nv.on > span.ic {
+  color: var(--accent-fg);
+}
+
+.nv.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.nv .badge {
+  margin-left: auto;
+  font-size: var(--fs-nano);
+  color: var(--tx-3);
+  letter-spacing: .03em;
+}
+
+.side-foot {
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex: 0 0 auto;
+}
+
+.side-foot .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+
+/* -------------------------------------------------------------------- 右栏 */
+.content {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.content-inner {
+  padding: 0 var(--sp-8) var(--sp-9);
+  max-width: 760px;
+}
+
+/* 整页切换：淡入 + 8px 上移（与窗口进入同一条动效） */
+.content-inner.enter {
+  animation: page-in var(--t-move) var(--ease) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: var(--sp-7) 0 var(--sp-5);
+  background: var(--bg);
+}
+
+.head h1 {
+  font-size: var(--fs-h1);
+  font-weight: 500;
+  letter-spacing: -.012em;
+  color: var(--tx-1);
+}
+
+.head p {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-meta);
+  color: var(--tx-3);
+  line-height: 1.6;
+}
+
+.head .hr {
+  height: 1px;
+  background: var(--line);
+  margin-top: var(--sp-6);
+}
+
+/* ------------------------------------------------------- 分组（标题吸顶） */
+.gwrap {
+  margin-top: var(--sp-6);
+}
+
+.gwrap:first-of-type {
+  margin-top: var(--sp-4);
+}
+
+.gtitle {
+  position: sticky;
+  top: var(--head-h, 96px);
+  z-index: 5;
+  padding: var(--sp-3) 0 var(--sp-3) 1px;
+  margin-bottom: 0;
+  background: var(--bg);
+  font-size: var(--fs-micro);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--tx-3);
+  font-weight: 500;
+}
+
+.group {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- 设置行 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: var(--sp-5) var(--sp-5);
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row .txt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.row .t {
+  font-size: var(--fs-label);
+  color: var(--tx-1);
+  letter-spacing: .005em;
+}
+
+.row .d {
+  font-size: var(--fs-meta-s);
+  color: var(--tx-desc);
+  margin-top: 3px;
+  line-height: 1.55;
+}
+
+.row .ctl {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.row.disabled .t,
+.row.disabled .d {
+  opacity: .55;
+}
+
+/* 行内错误（写入被拒/快捷键冲突）：描述行变红 + 轻抖一下 */
+.row.err .d {
+  color: var(--danger-ink);
+}
+
+.row.err {
+  animation: row-shake 220ms var(--ease);
+}
+
+@keyframes row-shake {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-3px); }
+  55%  { transform: translateX(3px); }
+  80%  { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+/* ------------------------------------------------------------ 分段（琥珀） */
+.seg-item.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.seg-item.disabled,
+.seg-item[disabled] {
+  opacity: .42;
+  cursor: not-allowed;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.seg-item .soon {
+  font-size: var(--fs-nano);
+  letter-spacing: .02em;
+  color: var(--tx-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 0 4px;
+  line-height: 14px;
+}
+
+.seg-item.on .soon {
+  color: var(--accent-ink);
+  border-color: rgba(36, 26, 2, .35);
+}
+
+/* --------------------------------------------------------------- 数字输入 */
+.num {
+  display: flex;
+  align-items: center;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3) 0 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  transition: border-color var(--t-color) var(--ease);
+}
+
+.num:focus-within {
+  border-color: var(--accent-ring);
+}
+
+.num input {
+  width: 54px;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  color: var(--tx-1);
+  font-family: inherit;
+  font-size: var(--fs-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.num input::-webkit-outer-spin-button,
+.num input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.num .u {
+  font-size: var(--fs-meta-s);
+  color: var(--tx-3);
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------- 滑杆（琥珀） */
+.rng {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 216px;
+}
+
+.rng input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  height: 4px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  /* 已填充段由 JS 用内联渐变写琥珀，未填充段是 10% 白 */
+  background: linear-gradient(90deg,
+      var(--accent) 0%,
+      var(--accent) 50%,
+      var(--line-strong) 50%,
+      var(--line-strong) 100%);
+}
+
+.rng input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--tx-1);
+  border: 0;
+  box-shadow: var(--sh-float);
+  cursor: pointer;
+}
+
+.rng input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.rng .v {
+  flex: 0 0 44px;
+  text-align: right;
+  font-size: var(--fs-meta-s);
+  color: var(--tx-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ 按钮 */
+.row .btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--fs-meta);
+  border-radius: var(--r-sm);
+}
+
+/* ------------------------------------------------------------- 路径（只读） */
+.pathbox {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 340px;
+}
+
+.pathbox .p {
+  min-width: 0;
+  max-width: 208px;
+  padding: 6px 9px;
+  font-size: var(--fs-meta-s);
+  color: var(--tx-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------- 键帽组 */
+.keys {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color var(--t-color) var(--ease),
+              background var(--t-color) var(--ease);
+}
+
+.keys:hover {
+  border-color: var(--line-strong);
+}
+
+.keys kbd {
+  min-width: 22px;
+  text-align: center;
+  font-size: var(--fs-micro);
+  color: var(--tx-1);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--r-xs);
+  padding: 2px 6px;
+  letter-spacing: .03em;
+  margin: 0;
+}
+
+.keys .hint {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+  white-space: nowrap;
+}
+
+/* 两个方向键之间的分隔（上一张 / 下一张 → ← / →） */
+.keys .or {
+  font-size: var(--fs-nano);
+  color: var(--tx-3);
+  margin: 0 2px;
+}
+
+.keys.recording {
+  border-color: var(--accent-ring);
+  background: var(--accent-dim);
+}
+
+.keys.recording kbd {
+  border-color: var(--accent-ring);
+  color: var(--accent-fg);
+}
+
+.keys.recording .hint {
+  color: var(--accent-fg);
+}
+
+/* ------------------------------------------------------------ 只读用量 */
+.usage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.usage .v {
+  font-size: var(--fs-label);
+  color: var(--tx-1);
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------ 关于页信息 */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  padding: var(--sp-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  margin-top: var(--sp-4);
+}
+
+.hero .logo-lg {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md);
+  flex: 0 0 46px;
+  background: conic-gradient(from 210deg,
+      #FF7A45, #F0B429, #3CCB7F, #3AA0FF, #A855F7, #FF7A45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+
+.hero .meta {
+  min-width: 0;
+}
+
+.hero .name {
+  font-size: var(--fs-h2);
+  color: var(--tx-1);
+  font-weight: 500;
+}
+
+.hero .ver {
+  margin-top: 2px;
+  font-size: var(--fs-meta-s);
+  color: var(--tx-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero .copy {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-micro);
+  color: var(--tx-3);
+}
+
+/* ---------------------------------------------------------------- 搜索态 */
+.gwrap .gtitle .count {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--tx-3);
+  margin-left: var(--sp-3);
+  font-size: var(--fs-nano);
+}
+
+.empty-hit {
+  padding: var(--sp-9) 0;
+  text-align: center;
+  color: var(--tx-3);
+  font-size: var(--fs-label);
+}
+
+.empty-hit b {
+  color: var(--tx-1);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- 窄屏兜底 */
+@media (max-width: 900px) {
+  .main {
+    grid-template-columns: 206px 1fr;
+  }
+
+  .content-inner {
+    padding: 0 var(--sp-6) var(--sp-8);
+  }
+
+  .row {
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+  }
+
+  .row .ctl {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .pathbox {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,328 @@
+/* ============================================================================
+   乐图 3.0 · 设计令牌
+   数值与 letu-redesign/10-design-spec.html §02 与 §10.4 完全一致，未改一个数字。
+   本文件是唯一允许出现裸色值的地方（组件里只能用 var(--...)）。
+   :root 为暗色（默认兜底），[data-theme="light"] 为浅色完整覆盖。
+   --accent 作为填充色两主题一致；作为文字/图标色浅色必须用 --accent-fg。
+   ========================================================================== */
+
+:root {
+  /* ---------- 色板 ---------- */
+  --canvas:    #0E0F10;   /* 图片舞台 */
+  --canvas-charcoal: #1B1E21;  /* 舞台「炭灰」（设置：外观 › 背景） */
+  --bg:        #17191B;   /* 窗口主体 */
+  --surface:   #1B1E21;   /* 卡片 / 分组 / 图库格子底 */
+  --surface-2: #26292D;   /* 按钮 / hover */
+  --surface-3: #31353A;   /* 按下 / 选中 */
+  --line:        rgba(255, 255, 255, .075);
+  --line-strong: rgba(255, 255, 255, .14);
+  --accent:      #F0B429;   /* 唯一强调色 = 当前生效 */
+  --accent-dim:  rgba(240, 180, 41, .14);
+  --accent-ink:  #241A02;   /* 琥珀底上的字 */
+  --accent-hover: #FFC548;
+  --danger:      #E5484D;
+  --danger-ink:  #F08A8D;
+  --danger-dim:  rgba(229, 72, 77, .08);
+  --ok:          #3CCB7F;
+
+  /* 语义令牌：组件层不再自己拼 hover / 强调文字 / 舞台暗角 */
+  --hover-bg:        rgba(255, 255, 255, .06);
+  --fg-on-accent:    #17191B;   /* 琥珀填充上的深色字，两主题一致 */
+  --accent-fg:       var(--accent);  /* 底色上的琥珀文字：暗色下就是 --accent */
+  --stage-vignette:  rgba(14, 15, 16, .86);
+  --art-stroke:      rgba(255, 255, 255, .34);   /* 空状态插画描边 */
+  --focus-ring:      rgba(240, 180, 41, .55);
+  --accent-ring:     rgba(240, 180, 41, .45);
+  --tx-inverse:      #FFFFFF;   /* 实心强调/危险填充上的字 */
+  --switch-off-bg:   #33383D;
+  --switch-knob:     #C4C9CD;
+  --toast-bg:        rgba(20, 22, 24, .95);
+  --danger-hover-bg: rgba(229, 72, 77, .16);
+  --danger-border:   rgba(229, 72, 77, .38);
+  --danger-hover-ink:#FFB4B6;
+  --scroll-thumb:        rgba(255, 255, 255, .12);
+  --scroll-thumb-hover:  rgba(255, 255, 255, .22);
+
+  /* 截图覆盖层：底图是任意屏幕截图，明暗只由 luma 自动反色决定，
+     下面这组令牌刻意不进 [data-theme="light"] 覆盖块，避免全局主题污染。 */
+  --shot-base:           #030507;
+  --shot-outline:        #FFFFFF;
+  --shot-border:         rgba(255, 255, 255, .13);
+  --shot-border-strong:  rgba(255, 255, 255, .35);
+  --shot-bar-dark:       rgba(24, 26, 28, .90);
+  --shot-bar-dark-solid: rgba(24, 26, 28, .96);
+  --shot-bar-light:      rgba(250, 251, 252, .92);
+  --shot-bar-light-solid:rgba(250, 251, 252, .98);
+  --shot-hint-dark:      rgba(18, 20, 22, .85);
+  --shot-hint-solid:     rgba(18, 20, 22, .96);
+  --shot-panel:          rgba(12, 14, 16, .90);
+  --shot-panel-solid:    rgba(12, 14, 16, .92);
+  --shot-ink:            #C2C8CD;
+  --shot-ink-muted:      #A8AEB4;
+  --shot-ink-strong:     #DCE1E4;
+  --shot-ink-light:      #4A4F54;
+  --shot-ink-light-2:    #2E3236;
+  --shot-ondark-hover:   rgba(255, 255, 255, .10);
+  --shot-ondark-active:  rgba(255, 255, 255, .16);
+  --shot-onlight-hover:  rgba(0, 0, 0, .07);
+  --shot-onlight-divider:rgba(0, 0, 0, .14);
+  --shot-onlight-active: rgba(240, 180, 41, .22);
+
+  /* ---------- 文字 ---------- */
+  --tx-1: #F1F3F4;
+  --tx-2: #9BA1A7;
+  --tx-3: #6A7075;
+  --tx-desc: #7B8187;   /* 设置行描述专用（--surface 上 4.6:1） */
+
+  /* ---------- 圆角 ---------- */
+  --r-xs:    4px;
+  --r-sm:    6px;
+  --r-md:    9px;
+  --r-float: 12px;
+  --r-lg:    13px;
+  --r-pill:  999px;
+
+  /* ---------- 间距 ---------- */
+  --sp-1: 2px;   --sp-2: 4px;   --sp-3: 6px;
+  --sp-4: 9px;   --sp-5: 13px;  --sp-6: 18px;
+  --sp-7: 26px;  --sp-8: 34px;  --sp-9: 64px;
+
+  /* ---------- 字阶 ---------- */
+  --fs-display: 23px;
+  --fs-h1:      19px;
+  --fs-h2:      17px;
+  --fs-body:    13px;
+  --fs-label:   12.5px;
+  --fs-meta:    11.5px;
+  --fs-meta-s:  11px;
+  --fs-micro:   10.5px;
+  --fs-nano:    9.5px;
+
+  /* ---------- 浮层（玻璃基配方） ---------- */
+  --glass-bg:     rgba(24, 26, 28, .90);
+  --glass-blur:   blur(26px) saturate(170%);
+  --glass-border: 1px solid rgba(255, 255, 255, .13);
+  --glass-toolbar-bg: rgba(28, 31, 34, .78);
+  --glass-toolbar-blur: blur(24px) saturate(160%);
+  --glass-toolbar-border: 1px solid rgba(255, 255, 255, .10);
+  --glass-menu-bg: rgba(32, 35, 38, .94);
+  --glass-menu-blur: blur(30px) saturate(180%);
+  --glass-alpha: .78;   /* 由设置 overlayOpacity 驱动 */
+
+  /* ---------- 阴影（只允许出现在窗口/菜单/工具条/下拉） ---------- */
+  --sh-win: 0 0 0 1px rgba(255, 255, 255, .06),
+            0 3px 8px rgba(10, 12, 14, .25),
+            0 40px 80px -24px rgba(10, 12, 14, .60);
+  --sh-float: inset 0 1px 0 rgba(255, 255, 255, .07),
+              0 16px 44px -10px rgba(0, 0, 0, .85);
+  --sh-menu: inset 0 1px 0 rgba(255, 255, 255, .05),
+             0 22px 54px -10px rgba(0, 0, 0, .85);
+  --sh-photo: 0 2px 4px rgba(0, 0, 0, .40),
+              0 24px 60px -12px rgba(0, 0, 0, .75),
+              0 0 0 1px rgba(255, 255, 255, .08);
+  --sh-dock: inset 0 1px 0 rgba(255, 255, 255, .06),
+             0 14px 40px -8px rgba(0, 0, 0, .80);
+  /* 通用序号别名：浅色块重定义具体阴影后，这几个引用自动跟着变 */
+  --sh-1: var(--sh-win);
+  --sh-2: var(--sh-float);
+  --sh-3: var(--sh-menu);
+  --sh-4: var(--sh-dock);
+
+  /* ---------- 动效 ---------- */
+  --ease:    cubic-bezier(.32, .72, 0, 1);
+  --t-color: 140ms;
+  --t-move:  240ms;
+  --t-fade:  300ms;
+  --t-idle:  350ms;
+
+  /* ---------- 结构尺寸 ---------- */
+  --tb-h:  46px;
+  --ctl-h: 32px;
+  --dock-h: 42px;
+  --stage-pad: 34px;
+  --stage-pad-bottom: 96px;
+
+  /* ---------- 字体 ---------- */
+  --font-sans: "Sora", "Noto Sans SC", "HarmonyOS Sans SC", "PingFang SC",
+               "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* ===========================================================================
+   浅色主题：只覆盖颜色类令牌，尺寸/字阶/动效全部继承 :root。
+   --accent 不变（开关 on / 分段选中 / 滑杆已选段 / 主按钮的填充色），
+   但白底上的琥珀文字必须走 --accent-fg（#7A5400，浅琥珀底 5.57:1 / 纯白底 6.78:1）。
+   =========================================================================== */
+[data-theme="light"] {
+  --canvas:           #F4F5F6;
+  --canvas-charcoal:  #E7E9EB;
+  --bg:               #FFFFFF;
+  --surface:          #F4F5F6;
+  --surface-2:        #E8EAEC;
+  --surface-3:        #D9DDE0;
+  --line:             rgba(16, 18, 20, .10);
+  --line-strong:      rgba(16, 18, 20, .18);
+
+  --accent:           #F0B429;   /* 填充色保持 */
+  --accent-dim:       rgba(240, 180, 41, .20);
+  --accent-ink:       #17191B;
+  --accent-hover:     #D99B14;
+  --accent-fg:        #7A5400;   /* 文字/图标专用：浅琥珀底上 5.57:1、纯白底 6.78:1 */
+  --danger:           #E5484D;
+  --danger-ink:       #A91E23;
+  --danger-dim:       rgba(229, 72, 77, .10);
+  --ok:               #18794E;
+
+  --hover-bg:         rgba(0, 0, 0, .05);
+  --fg-on-accent:     #17191B;
+  --stage-vignette:   rgba(255, 255, 255, .50);
+  --art-stroke:       rgba(16, 18, 20, .45);
+  --focus-ring:       rgba(154, 107, 0, .55);
+  --accent-ring:      rgba(154, 107, 0, .35);
+  --tx-inverse:       #FFFFFF;   /* 琥珀/红填充上仍用白或 fg-on-accent */
+  --switch-off-bg:    #C9CDD1;
+  --switch-knob:      #FFFFFF;
+  --toast-bg:         rgba(255, 255, 255, .96);
+  --danger-hover-bg:  rgba(229, 72, 77, .12);
+  --danger-border:    rgba(229, 72, 77, .24);
+  --danger-hover-ink: #A91E23;
+  --scroll-thumb:         rgba(16, 18, 20, .18);
+  --scroll-thumb-hover:   rgba(16, 18, 20, .30);
+
+  --tx-1:      #17191B;
+  --tx-2:      #53595F;
+  --tx-3:      #767C82;
+  --tx-desc:   #5B6268;
+
+  --glass-bg:              rgba(255, 255, 255, .92);
+  --glass-border:          1px solid rgba(16, 18, 20, .12);
+  --glass-toolbar-bg:      rgba(255, 255, 255, .86);
+  --glass-toolbar-border:  1px solid rgba(16, 18, 20, .10);
+  --glass-menu-bg:         rgba(255, 255, 255, .96);
+
+  --sh-win:   0 0 0 1px rgba(16, 18, 20, .08),
+              0 3px 8px rgba(16, 18, 20, .10),
+              0 40px 80px -24px rgba(16, 18, 20, .22);
+  --sh-float: inset 0 1px 0 rgba(255, 255, 255, .80),
+              0 16px 44px -10px rgba(16, 18, 20, .24);
+  --sh-menu:  inset 0 1px 0 rgba(255, 255, 255, .80),
+              0 22px 54px -10px rgba(16, 18, 20, .26);
+  --sh-photo: 0 2px 4px rgba(16, 18, 20, .12),
+              0 24px 60px -12px rgba(16, 18, 20, .22),
+              0 0 0 1px rgba(16, 18, 20, .08);
+  --sh-dock:  inset 0 1px 0 rgba(255, 255, 255, .80),
+              0 14px 40px -8px rgba(16, 18, 20, .22);
+  --sh-1: var(--sh-win);
+  --sh-2: var(--sh-float);
+  --sh-3: var(--sh-menu);
+  --sh-4: var(--sh-dock);
+}
+
+/* ---------------------------------------------------------------------------
+   字体：离线优先。resources/fonts/ 内置字体在 T05 打包时落地，这里先用 local()
+   命中系统已安装同名字体，避免 file:// 下 404 噪音。
+   ------------------------------------------------------------------------ */
+@font-face {
+  font-family: "Sora";
+  src: local("Sora"), local("Sora-Regular");
+  font-weight: 300 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: local("JetBrains Mono"), local("JetBrainsMono-Regular");
+  font-weight: 400 600;
+  font-display: block;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: local("Noto Sans SC"), local("Source Han Sans SC"), local("Microsoft YaHei");
+  font-weight: 300 600;
+  font-display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   基础重置
+   ------------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--tx-1);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   焦点环：只在键盘操作时出现（§4.11）
+   ------------------------------------------------------------------------ */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ---------------------------------------------------------------------------
+   滚动条（§4.9）
+   ------------------------------------------------------------------------ */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  background-clip: padding-box;
+}
+
+/* ---------------------------------------------------------------------------
+   降低动效偏好：去掉位移与缩放，只保留极短淡入（arch R5 ④）
+   ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

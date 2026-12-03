@@ -1,0 +1,77 @@
+2026-12-02 14:47:12 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:47:12 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:47:12 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:47:14 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:47:14 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:47:14 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:47:14 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:47:14 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[2544:7536:1202/144714.834:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[2544:7536:1202/144714.837:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[2544:7536:1202/144715.005:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[2544:7536:1202/144715.005:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[2544:7536:1202/144715.007:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[2544:7536:1202/144715.007:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:47:15 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=2.1 ok=True
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.1 ok=True
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.1 ok=True
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.0 ok=True
+2026-12-02 14:47:15 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:47:15 INFO  letu.folder scan folder=images files=11 recursive=False sort=name
+2026-12-02 14:47:15 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=132 ms=4.4 ok=True
+2026-12-02 14:47:15 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:47:16 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.0 ok=True
+2026-12-02 14:47:16 INFO  letu.service.settings set theme='light' (was 'dark') origin=ui effects=['theme']
+2026-12-02 14:47:16 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=18 ms=0.2 ok=True
+2026-12-02 14:47:16 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:47:16 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
+2026-12-02 14:47:16 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:47:17 INFO  letu.bridge [bridge] ViewerBridge.enterGallery bytes=2 ms=0.0 ok=True
+2026-12-02 14:47:17 INFO  letu.bridge [bridge] ViewerBridge.getThumbnails bytes=1151 ms=0.7 ok=True
+2026-12-02 14:47:20 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=295
+2026-12-02 14:47:20 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-02 14:47:20 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-02 14:47:20 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-02 14:47:20 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-02 14:47:21 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-02 14:47:21 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.3 ok=True
+2026-12-02 14:47:21 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796194040585.png
+2026-12-02 14:47:21 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.2 ok=True
+2026-12-02 14:47:21 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
+2026-12-02 14:47:21 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-02 14:47:21 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-02 14:47:21 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-02 14:47:22 INFO  letu.service.settings set theme='dark' (was 'light') origin=ui effects=['theme']
+2026-12-02 14:47:22 INFO  letu.shell.main_window theme changed -> dark (resolved=dark)
+2026-12-02 14:47:22 INFO  letu.bridge [bridge] SettingsBridge.set bytes=49 ms=6.4 ok=True
+2026-12-02 14:47:23 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:47:24 INFO  letu.service.settings set theme='system' (was 'dark') origin=ui effects=['theme']
+2026-12-02 14:47:24 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=19 ms=0.3 ok=True
+2026-12-02 14:47:25 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:47:25 INFO  letu.service.settings set theme='light' (was 'system') origin=ui effects=['theme']
+2026-12-02 14:47:25 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=18 ms=0.2 ok=True
+2026-12-02 14:47:25 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:47:26 INFO  letu.service.settings settings.json flushed
+[theme] resolve(system) 可执行: True (期望 True) OK
+[theme] resolve(light): 'light' (期望 'light') OK
+[theme] resolve(dark): 'dark' (期望 'dark') OK
+[theme] 初始 viewer 主题: 'dark' (期望 'dark') OK
+[theme] 初始 settings 主题: 'dark' (期望 'dark') OK
+[theme] 浅色 viewer 即时生效: 'dark' (期望 'light') FAIL
+[theme] 浅色 settings 即时生效: 'dark' (期望 'light') FAIL
+[theme] getEnvInfo.theme: 'light' (期望 'light') OK
+[theme] getEnvInfo.resolved: 'light' (期望 'light') OK
+[theme] lightSupported: True (期望 True) OK
+[theme] 覆盖层浅色令牌: 'light' (期望 'light') OK
+[theme] settings.set(theme=dark) {'ok': True, 'data': {'key': 'theme', 'value': 'dark', 'effects': ['theme']}, 'error': None}
+[theme] 深色 viewer 即时生效: 'dark' (期望 'dark') OK
+[theme] 深色 settings 即时生效: 'dark' (期望 'dark') OK
+[theme] system viewer 解析: 'dark' (期望 'light') FAIL
+[theme] system settings 解析: 'dark' (期望 'light') FAIL
+[theme] settings.json theme=light: None (期望 'light') FAIL
+[theme] 重启后仍是 light: 'light' (期望 'light') OK
+[theme] 原 settings.json 已还原
+{"failures": ["浅色 viewer 即时生效", "浅色 settings 即时生效", "system viewer 解析", "system settings 解析", "settings.json theme=light"]}
+FAIL 浅色 viewer 即时生效; 浅色 settings 即时生效; system viewer 解析; system settings 解析; settings.json theme=light

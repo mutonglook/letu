@@ -1,0 +1,80 @@
+=== settings_flow ===
+2026-12-02 14:54:17 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:54:17 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:54:17 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:54:17 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:54:17 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:54:17 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:54:17 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:54:17 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[6784:1148:1202/145417.659:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6784:1148:1202/145417.659:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[6784:1148:1202/145417.674:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6784:1148:1202/145417.674:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[6784:1148:1202/145417.674:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6784:1148:1202/145417.674:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:54:17 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=10.9 ok=True
+2026-12-02 14:54:17 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-02 14:54:17 INFO  letu.shell.main_window window revealed route=settings geometry=PySide6.QtCore.QRect(370, 140, 1080, 740)
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.2 ok=True
+2026-12-02 14:54:17 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.1 ok=True
+2026-12-02 14:54:20 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.2 ok=True
+2026-12-02 14:54:20 INFO  letu.bridge [bridge] AppBridge.confirm bytes=95 ms=146.3 ok=True
+2026-12-02 14:54:23 INFO  letu.bridge [bridge] AppBridge.confirm bytes=103 ms=35.5 ok=True
+2026-12-02 14:54:23 INFO  letu.service.settings reset settings scope=all page=None keys=36
+2026-12-02 14:54:23 INFO  letu.bridge [bridge] SettingsBridge.reset bytes=15 ms=12.1 ok=True
+2026-12-02 14:54:23 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-02 14:54:23 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:54:24 INFO  letu.service.settings set imageBorder=True (was False) origin=ui effects=['viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=53 ms=6.2 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set canvasBackground='charcoal' (was 'black') origin=ui effects=['canvasBg', 'viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=64 ms=5.8 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set scaleAlgorithm='bicubic' (was 'lanczos') origin=ui effects=['viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=61 ms=5.9 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set overlayOpacity=55 (was 78) origin=ui effects=['overlayOpacity', 'viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=54 ms=5.8 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set preloadNeighbors=6 (was 3) origin=ui effects=['viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=55 ms=5.7 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set screenshotDir='C:\\Users\\Administrator\\AppData\\Local\\Temp\\letu-shot-test' (was 'C:\\Users\\Administrator\\Pictures\\Screenshots') origin=ui effects=['viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=115 ms=7.5 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set keyFitWindow='Ctrl+F9' (was '0') origin=ui effects=['hotkey']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=59 ms=5.7 ok=True
+2026-12-02 14:54:24 INFO  letu.service.settings set experienceProgram=True (was False) origin=ui effects=['viewerReload']
+2026-12-02 14:54:24 INFO  letu.bridge [bridge] SettingsBridge.set bytes=59 ms=5.6 ok=True
+2026-12-02 14:54:25 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:54:26 INFO  letu.service.settings update check: current=3.0.0 latest=3.0.0
+2026-12-02 14:54:26 INFO  letu.bridge [bridge] SettingsBridge.checkUpdate bytes=2 ms=6.1 ok=True
+2026-12-02 14:54:26 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:54:28 INFO  letu.bridge [bridge] AppBridge.confirm bytes=145 ms=37.6 ok=True
+2026-12-02 14:54:30 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=6.5 ok=True
+2026-12-02 14:54:32 INFO  letu.bridge [bridge] AppBridge.pickFolder bytes=70 ms=669.2 ok=True
+2026-12-02 14:54:34 INFO  letu.bridge [bridge] AppBridge.pickSave bytes=104 ms=373.0 ok=True
+2026-12-02 14:54:35 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:54:35 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:54:35 INFO  letu.shell.hotkey hotkey unregistered all
+[flow] cache:before = {"bytes": 205136, "count": 30, "limitBytes": 5368709120}
+[flow] modal:clearCache = {"title": "清空缓存", "text": "将删除全部缩略图与解码缓存文件，图片本身不受影响。此操作不可撤销。", "accepted": false}
+[flow] modal:reset = {"title": "恢复默认设置", "text": "把 39 项设置全部还原为出厂值；窗口位置与大小不受影响。此操作不可撤销。", "accepted": true}
+[flow] resetBackToDefault = {"overlayOpacity": 78, "scaleAlgorithm": "lanczos", "imageBorder": false}
+[flow] set:imageBorder = {"key": "imageBorder", "value": true, "effects": ["viewerReload"]}
+[flow] set:canvasBackground = {"key": "canvasBackground", "value": "charcoal", "effects": ["canvasBg", "viewerReload"]}
+[flow] set:scaleAlgorithm = {"key": "scaleAlgorithm", "value": "bicubic", "effects": ["viewerReload"]}
+[flow] set:overlayOpacity = {"key": "overlayOpacity", "value": 55, "effects": ["overlayOpacity", "viewerReload"]}
+[flow] set:preloadNeighbors = {"key": "preloadNeighbors", "value": 6, "effects": ["viewerReload"]}
+[flow] set:screenshotDir = {"key": "screenshotDir", "value": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\letu-shot-test", "effects": ["viewerReload"]}
+[flow] set:keyFitWindow = {"key": "keyFitWindow", "value": "Ctrl+F9", "effects": ["hotkey"]}
+[flow] set:experienceProgram = {"key": "experienceProgram", "value": true, "effects": ["viewerReload"]}
+[flow] viewer:live = {"opacity": 55, "border": true, "noBorder": false, "charcoal": true, "fit": "Ctrl+F9", "alpha": "0.55"}
+[flow] update = {"toast": "已是最新版本", "shown": true, "checked": "2026-12-02T06:54:26.079143+00:00", "desc": "上次检查：2026-12-02 14:54"}
+[flow] modal:setDefaultApps = {"title": "设为默认打开方式", "text": "将把 jpg / png / webp / gif / bmp / tif / heic / avif 关联到乐图。写入当前用户注册表，无需管理员权限。", "accepted": false}
+[flow] dialog:pickFolder = {"cls": "QFileDialog", "title": "选择文件夹"}
+[flow] dialog:pickSave = {"cls": "QFileDialog", "title": "另存为"}
+[flow] settingsFile = "C:\\Users\\Administrator\\AppData\\Roaming\\Letu\\settings.json"
+[flow] persisted = {"imageBorder": true, "canvasBackground": "charcoal", "scaleAlgorithm": "bicubic", "overlayOpacity": 55, "preloadNeighbors": 6, "screenshotDir": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\letu-shot-test", "keyFitWindow": "Ctrl+F9", "experienceProgram": true, "updateLastChecked": "2026-12-02T06:54:26.079143+00:00", "assocRegistered": null}
+[flow] modals = [{"title": "清空缓存", "text": "将删除全部缩略图与解码缓存文件，图片本身不受影响。此操作不可撤销。", "accepted": false}, {"title": "恢复默认设置", "text": "把 39 项设置全部还原为出厂值；窗口位置与大小不受影响。此操作不可撤销。", "accepted": true}, {"title": "设为默认打开方式", "text": "将把 jpg / png / webp / gif / bmp / tif / heic / avif 关联到乐图。写入当前用户注册表，无需管理员权限。", "accepted": false}]
+[flow] RESULT {"cache:before": {"bytes": 205136, "count": 30, "limitBytes": 5368709120}, "modal:clearCache": {"title": "清空缓存", "text": "将删除全部缩略图与解码缓存文件，图片本身不受影响。此操作不可撤销。", "accepted": false}, "modal:reset": {"title": "恢复默认设置", "text": "把 39 项设置全部还原为出厂值；窗口位置与大小不受影响。此操作不可撤销。", "accepted": true}, "resetBackToDefault": {"overlayOpacity": 78, "scaleAlgorithm": "lanczos", "imageBorder": false}, "set:imageBorder": {"key": "imageBorder", "value": true, "effects": ["viewerReload"]}, "set:canvasBackground": {"key": "canvasBackground", "value": "charcoal", "effects": ["canvasBg", "viewerReload"]}, "set:scaleAlgorithm": {"key": "scaleAlgorithm", "value": "bicubic", "effects": ["viewerReload"]}, "set:overlayOpacity": {"key": "overlayOpacity", "value": 55, "effects": ["overlayOpacity", "viewerReload"]}, "set:preloadNeighbors": {"key": "preloadNeighbors", "value": 6, "effects": ["viewerReload"]}, "set:screenshotDir": {"key": "screenshotDir", "value": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\letu-shot-test", "effects": ["viewerReload"]}, "set:keyFitWindow": {"key": "keyFitWindow", "value": "Ctrl+F9", "effects": ["hotkey"]}, "set:experienceProgram": {"key": "experienceProgram", "value": true, "effects": ["viewerReload"]}, "viewer:live": {"opacity": 55, "border": true, "noBorder": false, "charcoal": true, "fit": "Ctrl+F9", "alpha": "0.55"}, "update": {"toast": "已是最新版本", "shown": true, "checked": "2026-12-02T06:54:26.079143+00:00", "desc": "上次检查：2026-12-02 14:54"}, "modal:setDefaultApps": {"title": "设为默认打开方式", "text": "将把 jpg / png / webp / gif / bmp / tif / heic / avif 关联到乐图。写入当前用户注册表，无需管理员权限。", "accepted": false}, "dialog:pickFolder": {"cls": "QFileDialog", "title": "选择文件夹"}, "dialog:pickSave": {"cls": "QFileDialog", "title": "另存为"}, "settingsFile": "C:\\Users\\Administrator\\AppData\\Roaming\\Letu\\settings.json", "persisted": {"imageBorder": true, "canvasBackground": "charcoal", "scaleAlgorithm": "bicubic", "overlayOpacity": 55, "preloadNeighbors": 6, "screenshotDir": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\letu-shot-test", "keyFitWindow": "Ctrl+F9", "experienceProgram": true, "updateLastChecked": "2026-12-02T06:54:26.079143+00:00", "assocRegistered": null}, "modals": [{"title": "清空缓存", "text": "将删除全部缩略图与解码缓存文件，图片本身不受影响。此操作不可撤销。", "accepted": false}, {"title": "恢复默认设置", "text": "把 39 项设置全部还原为出厂值；窗口位置与大小不受影响。此操作不可撤销。", "accepted": true}, {"title": "设为默认打开方式", "text": "将把 jpg / png / webp / gif / bmp / tif / heic / avif 关联到乐图。写入当前用户注册表，无需管理员权限。", "accepted": false}]}

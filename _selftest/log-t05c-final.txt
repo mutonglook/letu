@@ -1,0 +1,13 @@
+[t05c] 窗口出现 3.07s 标题='乐图' 几何=(140, 100, 1100, 720)
+[t05c] 几何按 settings.json 恢复: True (140, 100, 1100, 720)
+[t05c] 投递 WM_HOTKEY: True tid 13268
+[t05c] 覆盖层窗口: 722288
+[t05c] 日志已收到热键: True
+[t05c] 覆盖层可关闭: True
+[t05c] 看图窗口关闭退出码: 0
+[t05c] 窗口出现 2.33s 标题='乐图' 几何=(140, 100, 1080, 720)
+[t05c] 设置页加载: True
+[t05c] 设置窗口关闭退出码: 0
+[t05c] settings.json 被重写: True
+[t05c] 配置已还原
+[t05c] RESULT {"geometryRestored": true, "overlay": true, "overlayClosed": true, "viewerExitCode": 0, "settingsPage": true, "settingsExitCode": 0, "settingsWritten": true}

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 构建产物（含 203MB DLL，超 GitHub 单文件上限）
+dist/
+build/_work/
+build/work*/
+*.dll
+*.pyd
+
+# 测试过程产物：白名单——只保留 ui-*.png 定稿图、*.py 脚本、QA_REPORT*.md
+_selftest/*
+ !_selftest/*.py
+ !_selftest/ui-*.png
+ !_selftest/QA_REPORT*.md
+ !_selftest/ui-confirm.html
+
+# 本地配置
+*.local
+.DS_Store

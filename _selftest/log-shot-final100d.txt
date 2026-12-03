@@ -1,0 +1,474 @@
+2026-12-01 21:35:30 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-01 21:35:30 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-01 21:35:30 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-01 21:35:31 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-01 21:35:31 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-01 21:35:31 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-01 21:35:31 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-01 21:35:31 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[23480:24180:1201/213531.104:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[23480:24180:1201/213531.104:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[23480:24180:1201/213531.133:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[23480:24180:1201/213531.133:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[23480:24180:1201/213531.133:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[23480:24180:1201/213531.134:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-01 21:35:31 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=5.7 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-01 21:35:31 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-01 21:35:31 INFO  letu.shell.main_window pending paths ready for viewer: 1
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-01 21:35:31 INFO  letu.folder scan folder=images files=10 recursive=False sort=name
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=132 ms=4.3 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=143 ms=0.6 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=2.3 ok=True
+2026-12-01 21:35:31 INFO  letu.image [image] decode name=ridge-sunrise.jpg src=4000x3000 dst=716x537 fmt=JPEG ms=107 token=t1
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=514 ms=0.3 ok=True
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=140 ms=0.2 ok=True
+2026-12-01 21:35:31 INFO  letu.image [image] decode name=ridge-sunrise.jpg src=4000x3000 dst=896x672 fmt=JPEG ms=96 token=t2
+2026-12-01 21:35:31 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=514 ms=0.3 ok=True
+2026-12-01 21:35:32 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-01 21:35:32 INFO  letu.shell.hotkey hotkey fired action=screenshot
+2026-12-01 21:35:32 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=225
+2026-12-01 21:35:32 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:35:32 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:35:33 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:35:33 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132132935.png
+2026-12-01 21:35:33 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.3 ok=True
+2026-12-01 21:35:33 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:35:33 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:35:35 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:35:35 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.5 ok=True
+C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\shot_case.py:147: DeprecationWarning: mss.mss is deprecated and will be removed in a future release; use mss.MSS instead
+  with mss.mss() as sct:
+2026-12-01 21:35:37 INFO  letu.bridge.shot selection logical={'x': 280, 'y': 190, 'w': 400, 'h': 300} physical={'x': 280, 'y': 190, 'w': 400, 'h': 300} luma=0.396 theme=light px=400x300
+2026-12-01 21:35:37 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:37 INFO  letu.bridge.shot selection logical={'x': 280, 'y': 190, 'w': 456, 'h': 336} physical={'x': 280, 'y': 190, 'w': 456, 'h': 336} luma=0.403 theme=light px=456x336
+2026-12-01 21:35:37 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:38 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:35:38 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:40 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:35:40 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:43 INFO  letu.bridge.shot selection logical={'x': 1560, 'y': 820, 'w': 320, 'h': 220} physical={'x': 1560, 'y': 820, 'w': 320, 'h': 220} luma=0.120 theme=light px=320x220
+2026-12-01 21:35:43 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=34 ms=0.4 ok=True
+2026-12-01 21:35:44 INFO  letu.bridge.shot selection logical={'x': 20, 'y': 8, 'w': 320, 'h': 220} physical={'x': 20, 'y': 8, 'w': 320, 'h': 220} luma=0.316 theme=light px=320x220
+2026-12-01 21:35:44 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=30 ms=0.3 ok=True
+2026-12-01 21:35:44 INFO  letu.bridge.shot selection logical={'x': 4, 'y': 4, 'w': 1912, 'h': 1072} physical={'x': 4, 'y': 4, 'w': 1912, 'h': 1072} luma=0.284 theme=light px=1912x1072
+2026-12-01 21:35:44 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=31 ms=0.4 ok=True
+2026-12-01 21:35:46 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:35:46 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:54 INFO  letu.bridge.shot selection logical={'x': 260, 'y': 190, 'w': 300, 'h': 210} physical={'x': 260, 'y': 190, 'w': 300, 'h': 210} luma=0.379 theme=light px=300x210
+2026-12-01 21:35:54 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.6 ok=True
+2026-12-01 21:35:54 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:35:54 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:35:55 INFO  letu.service.annotate rasterize annotations=9 scale=1.00 size=400x300
+2026-12-01 21:35:55 INFO  letu.service.clipboard clipboard image 400x300
+2026-12-01 21:35:55 INFO  letu.bridge.shot commit action=copy physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} copied=True saved=False bytes=0
+2026-12-01 21:35:55 INFO  letu.bridge [bridge] ShotBridge.commit bytes=935 ms=53.9 ok=True
+2026-12-01 21:35:58 INFO  letu.shell.overlay overlay finish reason=done
+2026-12-01 21:35:58 INFO  letu.shell.main_window screenshot finished reason=done
+2026-12-01 21:36:00 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=116
+2026-12-01 21:36:00 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:00 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:00 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:00 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:00 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:00 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132160219.png
+2026-12-01 21:36:00 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.2 ok=True
+2026-12-01 21:36:01 INFO  letu.bridge.shot selection logical={'x': 300, 'y': 240, 'w': 360, 'h': 260} physical={'x': 300, 'y': 240, 'w': 360, 'h': 260} luma=0.408 theme=dark px=360x260
+2026-12-01 21:36:01 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.5 ok=True
+2026-12-01 21:36:02 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=23 ms=728.1 ok=True
+2026-12-01 21:36:05 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=23 ms=888.6 ok=True
+2026-12-01 21:36:05 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-01 21:36:05 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-01 21:36:08 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=124
+2026-12-01 21:36:08 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:08 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:08 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:09 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:09 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:09 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132168719.png
+2026-12-01 21:36:09 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.2 ok=True
+2026-12-01 21:36:09 INFO  letu.bridge.shot selection logical={'x': 340, 'y': 260, 'w': 380, 'h': 280} physical={'x': 340, 'y': 260, 'w': 380, 'h': 280} luma=0.418 theme=dark px=380x280
+2026-12-01 21:36:09 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.5 ok=True
+2026-12-01 21:36:10 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-01 21:36:10 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-01 21:36:10 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-01 21:36:12 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=88
+2026-12-01 21:36:12 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:12 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:12 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:13 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:13 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:13 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132172783.png
+2026-12-01 21:36:13 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.3 ok=True
+2026-12-01 21:36:13 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 200, 'w': 420, 'h': 280} physical={'x': 220, 'y': 200, 'w': 420, 'h': 280} luma=1.000 theme=dark px=420x280
+2026-12-01 21:36:13 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.7 ok=True
+2026-12-01 21:36:13 INFO  letu.bridge.shot selection logical={'x': 300, 'y': 240, 'w': 420, 'h': 280} physical={'x': 300, 'y': 240, 'w': 420, 'h': 280} luma=1.000 theme=dark px=420x280
+2026-12-01 21:36:13 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:36:16 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-01 21:36:16 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-01 21:36:16 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-01 21:36:18 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=87
+2026-12-01 21:36:18 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:18 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:18 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:19 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:19 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:19 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132178866.png
+2026-12-01 21:36:19 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.2 ok=True
+2026-12-01 21:36:19 INFO  letu.bridge.shot selection logical={'x': 300, 'y': 240, 'w': 420, 'h': 280} physical={'x': 300, 'y': 240, 'w': 420, 'h': 280} luma=0.000 theme=light px=420x280
+2026-12-01 21:36:19 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.3 ok=True
+2026-12-01 21:36:22 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-01 21:36:22 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-01 21:36:22 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-01 21:36:24 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=110
+2026-12-01 21:36:24 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:24 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:24 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:24 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:24 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:24 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132184215.png
+2026-12-01 21:36:24 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.3 ok=True
+2026-12-01 21:36:25 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.382 theme=light px=400x300
+2026-12-01 21:36:25 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-01 21:36:25 INFO  letu.service.annotate rasterize annotations=1 scale=1.00 size=400x300
+2026-12-01 21:36:25 INFO  letu.bridge.shot commit action=save physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} copied=False saved=True bytes=1526
+2026-12-01 21:36:25 INFO  letu.bridge [bridge] ShotBridge.commit bytes=168 ms=37.8 ok=True
+2026-12-01 21:36:28 INFO  letu.shell.overlay overlay finish reason=done
+2026-12-01 21:36:28 INFO  letu.shell.main_window screenshot finished reason=done
+2026-12-01 21:36:30 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=98
+2026-12-01 21:36:30 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-01 21:36:30 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-01 21:36:30 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-01 21:36:31 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-01 21:36:31 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-01 21:36:31 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132190808.png
+2026-12-01 21:36:31 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.2 ok=True
+2026-12-01 21:36:31 INFO  letu.bridge.shot selection logical={'x': 220, 'y': 150, 'w': 400, 'h': 300} physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} luma=0.392 theme=light px=400x300
+2026-12-01 21:36:31 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.9 ok=True
+2026-12-01 21:36:33 INFO  letu.service.annotate rasterize annotations=3 scale=1.00 size=400x300
+2026-12-01 21:36:33 INFO  letu.bridge.shot commit action=save physical={'x': 220, 'y': 150, 'w': 400, 'h': 300} copied=False saved=True bytes=6685
+2026-12-01 21:36:33 INFO  letu.bridge [bridge] ShotBridge.commit bytes=367 ms=28.2 ok=True
+2026-12-01 21:36:35 INFO  letu.shell.overlay overlay finish reason=done
+2026-12-01 21:36:35 INFO  letu.shell.main_window screenshot finished reason=done
+C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\shot_case.py:1051: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  1 for pixel in text_crop.getdata()
+C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\shot_case.py:1057: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  1 for r, g, b in badge_crop.getdata()
+
+== 1. 全局快捷键唤起
+  [ok] 全局快捷键 Ctrl+Shift+S 唤起成功（RegisterHotKey → WM_HOTKEY → 覆盖层）
+
+== 2. 会话与底图
+   {'scale': 1, 'ready': True, 'imgW': 1920, 'imgH': 1080, 'dpr': 1, 'winW': 1920, 'winH': 1080, 'imgSrc': 'file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132132935.png', 'imgLoaded': True, 'mainHidden': True}
+  [ok] 主窗口已隐藏，底图为真实画面
+
+== 3. 拖拽框选 + 收起态
+   {'sel': {'x': 220, 'y': 150, 'w': 400, 'h': 300}, 'dims': '400 × 300', 'bar': {'x': 368, 'y': 464, 'w': 252, 'h': 40}, 'radius': '999px', 'theme': 'light', 'handles': 4, 'mid': 0, 'keys': 4, 'primaries': ['copy'], 'winW': 1920, 'winH': 1080}
+  [ok] 框选 400×300，尺寸标签 400 × 300
+[grab] shot-collapsed 1920x1080 @dpr1.0 -> shot-shot-collapsed.png
+
+== 4. 拖动移位 + 四角缩放
+   {'x': 220, 'y': 150, 'w': 400, 'h': 300} -> {'x': 280, 'y': 190, 'w': 400, 'h': 300} -> {'x': 280, 'y': 190, 'w': 456, 'h': 336}
+  [ok] 拖动移位 + 右下角括号缩放都生效
+
+== 5. 小于 8×8 视为点击
+   {'sel': None} {'sel': None, 'barHidden': True, 'hintShown': True}
+  [ok] 小于 8×8 视为点击 → 清空选区并回到待选
+
+== 6. 展开态 16 键
+[grab] shot-collapsed 1920x1080 @dpr1.0 -> shot-shot-collapsed.png
+   {'primaries': ['ok'], 'keys': 16, 'dividers': 3, 'radius': '12px', 'height': 40, 'dividerHeight': '17px'}
+   bar: {'x': 368, 'y': 464, 'w': 252, 'h': 40} -> {'x': 8, 'y': 464, 'w': 693, 'h': 40}
+  [ok] 两态高度一致（40），y 不跳
+[grab] shot-expanded 1920x1080 @dpr1.0 -> shot-shot-expanded.png
+
+== 7. 工具条四段避让
+   右下角: {'bar': {'x': 1187, 'y': 766, 'w': 693, 'h': 40}, 'winW': 1920, 'winH': 1080, 'dims': '320 × 220'}
+   左上角: {'bar': {'x': 8, 'y': 242, 'w': 693, 'h': 40}, 'winW': 1920, 'winH': 1080, 'dims': '320 × 220'}
+   整屏: {'bar': {'x': 1213, 'y': 1026, 'w': 693, 'h': 40}, 'winW': 1920, 'winH': 1080, 'dims': '1912 × 1072'}
+[grab] shot-corner 1920x1080 @dpr1.0 -> shot-shot-corner.png
+
+== 8. 九类标注
+  [ok] 9 类标注（矩形/椭圆/直线/箭头/马克笔/马赛克/文字/编号/放大镜）都画上了
+[grab] shot-annot 1920x1080 @dpr1.0 -> shot-shot-annot.png
+
+== 9. 撤销/重做 5 步
+   undo x5 ->  [8.0, 7.0, 6.0, 5.0, 4.0]  redo x5 ->  [5.0, 6.0, 7.0, 8.0, 9.0]
+  [ok] 撤销/重做 5 步来回一致（栈上限 50）
+
+== 10. 裁剪
+   crop: {'x': 220, 'y': 150, 'w': 400, 'h': 300} -> {'sel': {'x': 260, 'y': 190, 'w': 300, 'h': 210}, 'tool': None, 'annotations': 9}
+  [ok] 裁剪后重新框定并保留标注
+
+== 11. 复制导出（DPI）
+   clipboard: {'width': 400, 'height': 300} expect: (400, 300) toast: {'text': '已复制到剪贴板', 'on': True}
+  [ok] 剪贴板 400x300 = 物理分辨率，命中期望
+
+== 12. 落盘检查
+  [note] 复制动作按 afterShot=copy 不落盘（预期），下面单独测保存
+
+== 13. 有标注 Esc 二次确认
+   返回继续后覆盖层仍在: True ['当前截图上有标注，关闭后会丢失。']
+  [ok] 有标注取消 → 二次确认 → 放弃后正常关闭
+
+== 14. 无标注 Esc 直接退出
+  [ok] 纯框选 Esc 直接退出，无二次确认
+
+== 15. 纯白底自动反色
+   白底: {'theme': 'dark', 'cls': 'bar on-dark', 'bg': 'rgba(24, 26, 28, 0.9)'}
+  [ok] 纯白底 → 深色玻璃
+[grab] shot-light 1920x1080 @dpr1.0 -> shot-shot-light.png
+
+== 16. 纯黑底自动反色
+   黑底: {'theme': 'light', 'cls': 'bar on-light', 'bg': 'rgba(250, 251, 252, 0.92)'}
+  [ok] 纯黑底 → 浅色玻璃
+[grab] shot-dark 1920x1080 @dpr1.0 -> shot-shot-dark.png
+  [ok] 退出后主窗口恢复且获得焦点
+
+== 17. 保存到文件
+   saved: ['乐图截图-20261201-213625-2.png', '乐图截图-20261201-213625.png'] decoy intact: True
+  [ok] 同名不覆盖：新文件自动加 -2 后缀
+  [ok] 落盘 乐图截图-20261201-213625-2.png = 400×300
+
+== 18. 导出图上马赛克/文字/编号可见
+    {'file': '乐图截图-20261201-213633.png', 'size': [400, 300], 'mosaicColors': 1, 'controlColors': 2, 'mosaicGradient': 0.0, 'controlGradient': 23.3, 'textWhitePixels': 121, 'badgeAmberPixels': 266}
+  [ok] 马赛克生效（梯度 0.00 vs 对照 23.30，1 色）
+  [ok] 文字可见（近白像素 121）
+  [ok] 编号徽章可见（琥珀像素 266）
+
+==== 汇总
+{
+  "results": {
+    "hotkey": {
+      "combo": "Ctrl+Shift+S",
+      "registeredIds": [
+        41216
+      ],
+      "count": 1,
+      "posted": true
+    },
+    "session": {
+      "scale": 1,
+      "ready": true,
+      "imgW": 1920,
+      "imgH": 1080,
+      "dpr": 1,
+      "winW": 1920,
+      "winH": 1080,
+      "imgSrc": "file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796132132935.png",
+      "imgLoaded": true,
+      "mainHidden": true
+    },
+    "created": {
+      "sel": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "dims": "400 × 300",
+      "bar": {
+        "x": 368,
+        "y": 464,
+        "w": 252,
+        "h": 40
+      },
+      "radius": "999px",
+      "theme": "light",
+      "handles": 4,
+      "mid": 0,
+      "keys": 4,
+      "primaries": [
+        "copy"
+      ],
+      "winW": 1920,
+      "winH": 1080
+    },
+    "moveResize": {
+      "before": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "afterMove": {
+        "x": 280,
+        "y": 190,
+        "w": 400,
+        "h": 300
+      },
+      "afterResize": {
+        "x": 280,
+        "y": 190,
+        "w": 456,
+        "h": 336
+      }
+    },
+    "minSize": {
+      "sel": null,
+      "barHidden": true,
+      "hintShown": true
+    },
+    "expanded": {
+      "before": {
+        "x": 368,
+        "y": 464,
+        "w": 252,
+        "h": 40
+      },
+      "after": {
+        "x": 8,
+        "y": 464,
+        "w": 693,
+        "h": 40
+      },
+      "flags": {
+        "primaries": [
+          "ok"
+        ],
+        "keys": 16,
+        "dividers": 3,
+        "radius": "12px",
+        "height": 40,
+        "dividerHeight": "17px"
+      }
+    },
+    "avoid": {
+      "右下角": {
+        "bar": {
+          "x": 1187,
+          "y": 766,
+          "w": 693,
+          "h": 40
+        },
+        "winW": 1920,
+        "winH": 1080,
+        "dims": "320 × 220"
+      },
+      "左上角": {
+        "bar": {
+          "x": 8,
+          "y": 242,
+          "w": 693,
+          "h": 40
+        },
+        "winW": 1920,
+        "winH": 1080,
+        "dims": "320 × 220"
+      },
+      "整屏": {
+        "bar": {
+          "x": 1213,
+          "y": 1026,
+          "w": 693,
+          "h": 40
+        },
+        "winW": 1920,
+        "winH": 1080,
+        "dims": "1912 × 1072"
+      }
+    },
+    "annotations": 9.0,
+    "undoSequence": [
+      8.0,
+      7.0,
+      6.0,
+      5.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0
+    ],
+    "crop": {
+      "before": {
+        "x": 220,
+        "y": 150,
+        "w": 400,
+        "h": 300
+      },
+      "after": {
+        "sel": {
+          "x": 260,
+          "y": 190,
+          "w": 300,
+          "h": 210
+        },
+        "tool": null,
+        "annotations": 9
+      }
+    },
+    "clipboard": {
+      "size": {
+        "width": 400,
+        "height": 300
+      },
+      "expected": [
+        400,
+        300
+      ],
+      "toast": {
+        "text": "已复制到剪贴板",
+        "on": true
+      }
+    },
+    "savedFiles": [
+      "乐图截图-20261201-213625-2.png",
+      "乐图截图-20261201-213625.png"
+    ],
+    "escKeep": {
+      "dialog": [
+        "当前截图上有标注，关闭后会丢失。"
+      ],
+      "overlayOpen": true
+    },
+    "escDiscard": {
+      "overlayGone": true
+    },
+    "escPlain": {
+      "overlayGone": true
+    },
+    "whiteBackdrop": {
+      "theme": "dark",
+      "cls": "bar on-dark",
+      "bg": "rgba(24, 26, 28, 0.9)"
+    },
+    "blackBackdrop": {
+      "theme": "light",
+      "cls": "bar on-light",
+      "bg": "rgba(250, 251, 252, 0.92)"
+    },
+    "decoyKept": true,
+    "savedSize": [
+      400,
+      300
+    ],
+    "savedName": "乐图截图-20261201-213625-2.png",
+    "exportVisible": {
+      "file": "乐图截图-20261201-213633.png",
+      "size": [
+        400,
+        300
+      ],
+      "mosaicColors": 1,
+      "controlColors": 2,
+      "mosaicGradient": 0.0,
+      "controlGradient": 23.3,
+      "textWhitePixels": 121,
+      "badgeAmberPixels": 266
+    }
+  },
+  "failures": [],
+  "notes": [
+    "复制动作按 afterShot=copy 不落盘（预期），下面单独测保存"
+  ]
+}2026-12-01 21:36:36 INFO  letu.service.settings settings.json flushed
+2026-12-01 21:36:36 INFO  letu.shell.hotkey hotkey unregistered all
+
+PASS

@@ -1,0 +1,366 @@
+/* ============================================================================
+   乐图 3.0 · 截图覆盖层（改自 letu-redesign/09-shot-C.html）
+   蒙版 / 选区 / 四角括号 / 三等分辅助线 / 两态工具条 / 自动反色两套变量
+   ========================================================================== */
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body.shot-body {
+  background: var(--shot-base);
+  color: var(--shot-ink);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  cursor: crosshair;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.shot {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------------- 底图 */
+.shot .base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;          /* 与窗口同比例，1 CSS px = 1 逻辑 px */
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  display: block;
+}
+
+/* ---------------------------------------------- 蒙版 + 标注（同一层 canvas） */
+/* 用一张整屏 canvas 同时画「蒙版挖洞」和「标注」：
+   1) 9999px 的 box-shadow 会被合成器丢层（实测整块蒙版消失）；
+   2) 蒙版 div + 标注 canvas 两层叠在一起时，再加 canvas 层也会互相盖掉。
+   一层搞定，绘制顺序自己控制，代价是每次变化重画 4 个矩形（无感）。 */
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;      /* 选择态不吃指针，交给 .sel */
+  cursor: crosshair;
+}
+
+body.is-tooling .surface { pointer-events: auto; }
+
+/* ------------------------------------------------------------------- 选区 */
+.sel {
+  position: absolute;
+  z-index: 3;
+  outline: 1px solid var(--shot-outline);
+  outline-offset: -1px;      /* 线画在内侧，不占 1px 外扩 */
+  cursor: move;
+  touch-action: none;
+}
+
+/* 三等分构图辅助线：1px 白，常态 .16，悬停 .22 */
+.sel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  transition: opacity .2s var(--ease);
+  background-image:
+    linear-gradient(90deg, transparent calc(33.333% - .5px), var(--shot-outline) calc(33.333% - .5px),
+      var(--shot-outline) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(90deg, transparent calc(66.666% - .5px), var(--shot-outline) calc(66.666% - .5px),
+      var(--shot-outline) calc(66.666% + .5px), transparent calc(66.666% + .5px)),
+    linear-gradient(180deg, transparent calc(33.333% - .5px), var(--shot-outline) calc(33.333% - .5px),
+      var(--shot-outline) calc(33.333% + .5px), transparent calc(33.333% + .5px)),
+    linear-gradient(180deg, transparent calc(66.666% - .5px), var(--shot-outline) calc(66.666% - .5px),
+      var(--shot-outline) calc(66.666% + .5px), transparent calc(66.666% + .5px));
+}
+
+.sel:hover::before { opacity: .22; }
+
+/* 画标注时辅助线让位，免得干扰观察 */
+body.is-tooling .sel::before { opacity: 0; }
+
+/* 只有四角括号，没有四边中点把手（规范 §07） */
+.hd {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: transparent;
+  border: 1.5px solid var(--shot-outline);
+  z-index: 4;
+}
+
+.hd.nw { left: -2px;  top: -2px;    border-right: 0; border-bottom: 0; cursor: nwse-resize; }
+.hd.ne { right: -2px; top: -2px;    border-left: 0;  border-bottom: 0; cursor: nesw-resize; }
+.hd.se { right: -2px; bottom: -2px; border-left: 0;  border-top: 0;    cursor: nwse-resize; }
+.hd.sw { left: -2px;  bottom: -2px; border-right: 0; border-top: 0;    cursor: nesw-resize; }
+
+body.is-tooling .sel { cursor: crosshair; }
+
+/* --------------------------------------------------------------- 尺寸标签 */
+.dims {
+  position: absolute;
+  z-index: 5;
+  transform: translateX(-50%);
+  background: var(--shot-panel);
+  color: var(--shot-outline);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dims.side { transform: none; }
+
+/* ----------------------------------------------------------------- 工具条 */
+.bar {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;               /* 固定 40，两态高度一致（不许跳） */
+  padding: 4px;
+  background: var(--shot-bar-dark);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid var(--shot-border);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 1px 0 var(--shot-border),
+              0 16px 44px -10px rgba(0, 0, 0, .85);
+  max-width: calc(100% - 16px);
+  /* 只过渡圆角与描边：自动反色是「瞬时判断」，背景色跟着动画会看不清到底是哪一档 */
+  transition: border-radius 250ms var(--ease), border-color 160ms linear;
+  box-sizing: border-box;
+}
+
+/* 软件渲染（--swrender）下 backdrop-filter 会糊成一块灰，退回 96% 实色 */
+body.swrender .bar {
+  background: var(--shot-bar-dark-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.bar.expanded { border-radius: 12px; }
+
+/* `hidden` 必须真的藏住它：.bar 的 display:flex 特异性高于 UA 的
+   `[hidden]{display:none}`，否则「还没框选」时工具条会以默认位置（左上角）
+   露出来 —— 覆盖层刚打开的一瞬间能看到一条悬浮工具条贴在屏幕左上角。 */
+.bar[hidden] { display: none; }
+
+/* 两态显隐 */
+.bar:not(.expanded) .ex { display: none; }
+.bar.expanded .only-min { display: none; }
+
+/* ------------------------------------------------------------- 浅色玻璃 */
+/* 底图很暗（bgLuma<0.40）时换成白玻璃；亮底图（>0.60）保持深玻璃 */
+.bar.on-light {
+  background: var(--shot-bar-light);
+  border-color: var(--shot-onlight-divider);
+  box-shadow: inset 0 1px 0 var(--shot-outline),
+              0 16px 44px -12px rgba(0, 0, 0, .45);
+}
+
+body.swrender .bar.on-light { background: var(--shot-bar-light-solid); }
+
+.bar.on-light .tb { color: var(--shot-ink-light); }
+.bar.on-light .tb:hover { background: var(--shot-onlight-hover); color: var(--shot-ink-light-2); }
+.bar.on-light .tb.wide { color: var(--shot-ink-light-2); }
+.bar.on-light .tb.primary { color: var(--accent-ink); }
+.bar.on-light .tb.primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+.bar.on-light .tb.active { background: var(--shot-onlight-active); color: var(--accent-fg); }
+.bar.on-light .tb.cl:hover { background: var(--danger); color: var(--shot-outline); }
+.bar.on-light .bdiv { background: var(--shot-onlight-divider); }
+
+/* ------------------------------------------------------------------ 按钮 */
+.tb {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--shot-ink);
+  cursor: pointer;
+  transition: background 140ms linear, color 140ms linear;
+  font: inherit;
+}
+
+.tb:hover { background: var(--shot-ondark-hover); color: var(--shot-outline); }
+.tb:active { background: var(--shot-ondark-active); }
+.tb:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.tb svg { width: 16px; height: 16px; }
+
+.tb.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.tb.wide {
+  width: auto;
+  padding: 0 11px;
+  gap: 6px;
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--shot-ink-strong);
+}
+
+.tb.wide:hover { color: var(--shot-outline); }
+
+.tb.primary {
+  width: auto;
+  padding: 0 13px;
+  gap: 6px;
+  display: flex;
+  align-items: center;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.tb.primary:hover { background: var(--accent-hover); color: var(--accent-ink); }
+.tb.primary svg { width: 15px; height: 15px; }
+
+.tb.cl { color: var(--shot-ink-muted); }
+.tb.cl:hover { background: var(--danger); color: var(--shot-outline); }
+
+.bdiv {
+  width: 1px;
+  height: 17px;
+  flex: 0 0 1px;
+  margin: 0 4px;
+  background: var(--shot-border);
+}
+
+.bar:not(.expanded) .bdiv { display: none; }
+
+/* ------------------------------------------------------------------ 提示 */
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  font-size: 13px;
+  letter-spacing: .05em;
+  color: var(--shot-outline);
+  background: var(--shot-hint-dark);
+  border: 1px solid var(--shot-border);
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  transition: opacity 250ms var(--ease);
+}
+
+body.swrender .hint { background: var(--shot-hint-solid); backdrop-filter: none; }
+
+.hint[hidden] { display: none; }
+
+/* ------------------------------------------------------------------ Toast */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 26px;
+  transform: translate(-50%, 10px);
+  z-index: 9;
+  background: var(--shot-hint-solid);
+  border: 1px solid var(--shot-border);
+  color: var(--shot-ink);
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------------------------------------- 文字输入 */
+.txt {
+  position: absolute;
+  z-index: 7;
+  min-width: 120px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  background: var(--shot-panel-solid);
+  color: var(--shot-outline);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .8);
+}
+
+.txt[hidden] { display: none; }
+
+/* ------------------------------------------------------------- 颜色切换 */
+/* 16 键的工具条里塞不进第四个色块按钮，所以做成贴在工具条上方的独立小条：
+   不计入 16 键，只在工具激活时出现（§4.4 默认琥珀 + 红/白/黑切换）。 */
+.swatches {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--shot-bar-dark-solid);
+  border: 1px solid var(--shot-border);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, .8);
+}
+
+body.swrender .swatches { background: var(--shot-bar-dark-solid); backdrop-filter: none; }
+
+.swatches[hidden] { display: none; }
+
+.swatches .dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--shot-border-strong);
+  background: var(--dot);
+  cursor: pointer;
+  transition: transform 120ms var(--ease), box-shadow 120ms linear;
+}
+
+.swatches .dot:hover { transform: scale(1.12); }
+
+.swatches .dot.on {
+  box-shadow: 0 0 0 2px var(--shot-outline), 0 0 0 3px rgba(0, 0, 0, .35);
+}
+
+/* --------------------------------------------------------- 减少动态偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .bar, .toast, .sel::before, .hint { transition: none; }
+}
