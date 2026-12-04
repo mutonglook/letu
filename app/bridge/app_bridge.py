@@ -127,7 +127,15 @@ class AppBridge(QObject):
 
     def forward_drop(self, dropped: list, x: int, y: int) -> None:
         self._drop_serial += 1
-        self._emit(self.filesDropped, {"paths": list(dropped), "x": int(x), "y": int(y)})
+        self._emit(
+            self.filesDropped,
+            {
+                "paths": list(dropped),
+                "x": int(x),
+                "y": int(y),
+                "serial": int(self._drop_serial),
+            },
+        )
 
     def forward_drag_state(self, active: bool) -> None:
         """原生 drop 被 DropWebView 拦截后页面收不到 HTML5 drag 事件，
@@ -389,7 +397,8 @@ class AppBridge(QObject):
         if not os.path.exists(target):
             raise BridgeError("ENOENT", "路径不存在")
         if sys.platform == "win32":
-            subprocess.Popen(["explorer", "/select,", os.path.normpath(target)])
+            # /select, 必须与路径是同一个参数，否则资源管理器不会高亮选中文件
+            subprocess.Popen(["explorer", f"/select,{os.path.normpath(target)}"])
         else:
             QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(target)))
         return {}

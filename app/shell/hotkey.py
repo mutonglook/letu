@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import ctypes
+import sys
 from ctypes import wintypes
 from typing import Callable, Iterable
 
@@ -59,6 +60,16 @@ for _index in range(1, 25):
     VK_NAMES[f"f{_index}"] = 0x6F + _index  # F1=0x70
 
 
+def _user32_api():
+    """非 Windows（或无 windll）时返回 None，让全局热键安全降级（P2-22）。"""
+    if sys.platform != "win32":
+        return None
+    try:
+        return ctypes.windll.user32
+    except (AttributeError, OSError):
+        return None
+
+
 def parse_combo(combo: str) -> tuple[int, int] | None:
     """`Ctrl+Shift+S` → (mods, vk)；无法解析返回 None。"""
     text = str(combo or "").strip()
@@ -99,7 +110,7 @@ class HotkeyManager(QObject, QAbstractNativeEventFilter):
     def __init__(self, parent: QObject | None = None) -> None:
         QObject.__init__(self, parent)
         QAbstractNativeEventFilter.__init__(self)
-        self._user32 = ctypes.windll.user32
+        self._user32 = _user32_api()
         self._registry: dict[int, str] = {}   # hotkey id -> action
         self._next_id = 0xA100
         self._installed = False
@@ -120,9 +131,14 @@ class HotkeyManager(QObject, QAbstractNativeEventFilter):
 
     def register(self, action: str, combo_value: str) -> dict[str, bool]:
         """注册一个 action 的全部组合键；返回 {组合键: 成功与否}。"""
+        combos = split_combos(combo_value)
+        if self._user32 is None:
+            # 非 Windows：不构造 windll，直接回报失败，调用方照常记录日志（P2-22）
+            log.warning("global hotkeys unavailable on platform %s", sys.platform)
+            return {combo: False for combo in combos}
         self._install_filter()
         results: dict[str, bool] = {}
-        for combo in split_combos(combo_value):
+        for combo in combos:
             parsed = parse_combo(combo)
             if parsed is None:
                 log.warning("hotkey parse failed: action=%s combo=%s", action, combo)
@@ -143,12 +159,13 @@ class HotkeyManager(QObject, QAbstractNativeEventFilter):
         return results
 
     def unregister_all(self) -> None:
-        for hotkey_id in list(self._registry):
-            try:
-                self._user32.UnregisterHotKey(None, hotkey_id)
-            except Exception:  # noqa: BLE001 - 退出路径绝不再抛
-                pass
-            self._registry.pop(hotkey_id, None)
+        if self._user32 is not None:
+            for hotkey_id in list(self._registry):
+                try:
+                    self._user32.UnregisterHotKey(None, hotkey_id)
+                except Exception:  # noqa: BLE001 - 退出路径绝不再抛
+                    pass
+                self._registry.pop(hotkey_id, None)
         if self._installed and self._app is not None:
             try:
                 self._app.removeNativeEventFilter(self)

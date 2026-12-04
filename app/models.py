@@ -9,6 +9,7 @@ wire 约定（arch §3.0）：
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 from dataclasses import dataclass, field
@@ -17,6 +18,25 @@ from pathlib import Path
 from typing import Any
 
 from app import config, paths
+
+
+# --------------------------------------------------------------- 安全数值转换
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    """wire 数值 → float：None/非数字/NaN/Inf 一律回落 default，不抛异常。"""
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return default
+    return number if math.isfinite(number) else default
+
+
+def _safe_int(value: Any, default: int = 0) -> int:
+    """wire 数值 → int（四舍五入）：None/非数字/NaN/Inf 一律回落 default。"""
+    number = _safe_float(value, default=float(default))
+    try:
+        return int(round(number))
+    except (ValueError, OverflowError):
+        return default
 
 
 class BridgeError(Exception):
@@ -29,7 +49,8 @@ class BridgeError(Exception):
         self.detail = detail
 
     def to_wire(self) -> dict[str, Any]:
-        return {"code": self.code, "message": self.message, "detail": self.detail}
+        # detail 只写日志、绝不回传前端（arch §7.2；P1-27）：保留字段位以兼容信封结构。
+        return {"code": self.code, "message": self.message, "detail": None}
 
 
 # --------------------------------------------------------------------------- Rect
@@ -45,12 +66,13 @@ class Rect:
 
     @classmethod
     def from_wire(cls, data: dict[str, Any] | None) -> "Rect":
-        data = data or {}
+        # None/非 dict 也视作空对象；单个字段损坏只回退该字段，不抛异常（P2-16）。
+        data = data if isinstance(data, dict) else {}
         return cls(
-            x=int(round(float(data.get("x", 0)))),
-            y=int(round(float(data.get("y", 0)))),
-            w=int(round(float(data.get("w", 0)))),
-            h=int(round(float(data.get("h", 0)))),
+            x=_safe_int(data.get("x", 0)),
+            y=_safe_int(data.get("y", 0)),
+            w=_safe_int(data.get("w", 0)),
+            h=_safe_int(data.get("h", 0)),
         )
 
 
@@ -310,12 +332,12 @@ class RouteGeometry:
 
     @classmethod
     def from_wire(cls, data: dict[str, Any] | None) -> "RouteGeometry":
-        data = data or {}
+        data = data if isinstance(data, dict) else {}
         return cls(
-            x=int(data.get("x", 0) or 0),
-            y=int(data.get("y", 0) or 0),
-            w=int(data.get("w", 0) or 0),
-            h=int(data.get("h", 0) or 0),
+            x=_safe_int(data.get("x", 0)),
+            y=_safe_int(data.get("y", 0)),
+            w=_safe_int(data.get("w", 0)),
+            h=_safe_int(data.get("h", 0)),
             maximized=bool(data.get("maximized", False)),
         )
 
@@ -325,6 +347,16 @@ class RouteGeometry:
         if route == "settings":
             return cls(x=-1, y=-1, w=config.SETTINGS_W, h=config.SETTINGS_H)
         return cls(x=-1, y=-1, w=config.VIEWER_W, h=config.VIEWER_H)
+
+
+def _geometry_or_default(raw: Any, route: str) -> RouteGeometry:
+    """缺字段/非 dict/非法尺寸 → 该路由的默认几何（P1-10）。"""
+    if not isinstance(raw, dict):
+        return RouteGeometry.default_for(route)
+    geometry = RouteGeometry.from_wire(raw)
+    if geometry.w <= 0 or geometry.h <= 0:
+        return RouteGeometry.default_for(route)
+    return geometry
 
 
 @dataclass
@@ -344,12 +376,13 @@ class ViewState:
 
     @classmethod
     def from_wire(cls, data: dict[str, Any] | None) -> "ViewState":
-        data = data or {}
+        # 非数字/NaN/Inf 字段逐个回落默认值，不让脏会话数据冒泡成 EINTERNAL（P2-16）。
+        data = data if isinstance(data, dict) else {}
         return cls(
             zoom_mode=str(data.get("zoomMode") or "fit"),
-            zoom=float(data.get("zoom") or 1.0),
-            pan_x=float(data.get("panX") or 0.0),
-            pan_y=float(data.get("panY") or 0.0),
+            zoom=_safe_float(data.get("zoom") or 1.0, 1.0),
+            pan_x=_safe_float(data.get("panX"), 0.0),
+            pan_y=_safe_float(data.get("panY"), 0.0),
         )
 
 
@@ -380,23 +413,31 @@ class WindowState:
         route = str(data.get("route") or "viewer")
         if route not in ("viewer", "settings"):
             route = "viewer"
-        try:
-            page_zoom = float(data.get("pageZoom") or config.PAGE_ZOOM_DEFAULT)
-        except (TypeError, ValueError):
-            page_zoom = config.PAGE_ZOOM_DEFAULT
+        page_zoom = _safe_float(data.get("pageZoom"), config.PAGE_ZOOM_DEFAULT)
         page_zoom = min(config.PAGE_ZOOM_MAX, max(config.PAGE_ZOOM_MIN, page_zoom))
         return cls(
             route=route,
-            viewer=RouteGeometry.from_wire(data.get("viewer")) or RouteGeometry.default_for("viewer"),
-            settings=RouteGeometry.from_wire(data.get("settings")) or RouteGeometry.default_for("settings"),
+            # 原 from_wire(None) 返回全零 dataclass 恒为 truthy，or 兜底是死代码（P1-10）。
+            viewer=_geometry_or_default(data.get("viewer"), "viewer"),
+            settings=_geometry_or_default(data.get("settings"), "settings"),
             last_file=data.get("lastFile"),
-            last_index=int(data.get("lastIndex") or 0),
+            last_index=_safe_int(data.get("lastIndex")),
             view_state=ViewState.from_wire(data.get("viewState")),
             page_zoom=round(page_zoom, 2),
         )
 
 
 # ------------------------------------------------------------------------ Settings
+def _backup_bad_settings(target: Path, raw: str | None) -> None:
+    """R8：坏 settings.json 备份为 settings.bad.json；备份失败不影响回默认值启动。"""
+    if raw is None:
+        return
+    try:
+        target.with_name("settings.bad.json").write_text(raw, encoding="utf-8")
+    except OSError:
+        pass
+
+
 @dataclass
 class Settings:
     """设置容器：values 是 36 个可写键，window_state 单独存。"""
@@ -425,31 +466,41 @@ class Settings:
     @classmethod
     def load(cls, path: Path | None = None) -> "Settings":
         target = path or paths.settings_file()
+        raw: str | None = None
         try:
             raw = target.read_text(encoding="utf-8")
             data = json.loads(raw)
-        except (OSError, ValueError):
-            return cls.defaults()
+            if not isinstance(data, dict):
+                raise ValueError("settings root is not an object")
 
-        if not isinstance(data, dict):
-            return cls.defaults()
+            # P0-1：原 int(...) 在 try 外，schemaVersion 非数字/NaN/Inf 会让启动崩溃。
+            version_raw = data.get("schemaVersion")
+            if version_raw is None:
+                schema_version = config.SCHEMA_VERSION
+            else:
+                schema_version = _safe_int(version_raw)
+                if schema_version <= 0:  # 0 兼作「转换失败」哨兵与非法版本
+                    raise ValueError("invalid schemaVersion")
 
-        schema_version = int(data.get("schemaVersion") or config.SCHEMA_VERSION)
-        if schema_version != config.SCHEMA_VERSION:
-            # 迁移钩子：本期只有 v1，版本不匹配直接回落默认值但保留窗口状态
+            if schema_version != config.SCHEMA_VERSION:
+                # 迁移钩子：本期只有 v1，版本不匹配直接回落默认值但保留窗口状态
+                instance = cls.defaults()
+                instance.window_state = WindowState.from_wire(data.get("windowState"))
+                return instance
+
             instance = cls.defaults()
+            incoming = data.get("values")
+            if isinstance(incoming, dict):
+                for key, value in incoming.items():
+                    if key in instance.values:
+                        instance.values[key] = instance.validate(key, value)
             instance.window_state = WindowState.from_wire(data.get("windowState"))
+            instance.schema_version = schema_version
             return instance
-
-        instance = cls.defaults()
-        incoming = data.get("values")
-        if isinstance(incoming, dict):
-            for key, value in incoming.items():
-                if key in instance.values:
-                    instance.values[key] = instance.validate(key, value)
-        instance.window_state = WindowState.from_wire(data.get("windowState"))
-        instance.schema_version = schema_version
-        return instance
+        except (OSError, ValueError, TypeError, OverflowError):
+            # R8：解析/转换任一步失败 → 备份坏文件 + 默认值启动，不弹错、不抛异常。
+            _backup_bad_settings(target, raw)
+            return cls.defaults()
 
     # ------------------------------------------------------------------- save
     def to_wire(self) -> dict[str, Any]:
@@ -474,6 +525,8 @@ class Settings:
                 os.unlink(tmp_name)
             except OSError:
                 pass
+            # P1-2：不能吞掉写失败；上层 SettingsService.flush() 会捕获并记录 / applyFailed。
+            raise
 
     # --------------------------------------------------------------- accessors
     def get(self, key: str, default: Any = None) -> Any:
@@ -500,10 +553,9 @@ class Settings:
             return default if default in allowed else allowed[0]
         if key in config.INT_RANGES:
             low, high = config.INT_RANGES[key]
-            try:
-                number = int(round(float(value)))
-            except (TypeError, ValueError):
-                number = int(default or low)
+            # P2-17：JSON 可含 Infinity/NaN，int() 会抛 OverflowError/ValueError；
+            # _safe_int 用 math.isfinite 拒绝非有限数并回落默认值。
+            number = _safe_int(value, default=int(default or low))
             return max(low, min(high, number))
         if isinstance(default, bool):
             if isinstance(value, bool):
@@ -514,10 +566,8 @@ class Settings:
                 return value.strip().lower() in ("1", "true", "yes", "on")
             return bool(default)
         if isinstance(default, int):
-            try:
-                return int(value)
-            except (TypeError, ValueError):
-                return default
+            number = _safe_float(value, default=float(default))
+            return int(number)  # 保持原 int() 向零截断语义
         if default is None or isinstance(default, str):
             if value is None:
                 return default

@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
-from PySide6.QtCore import QObject, Signal
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from app import config, logging_setup, paths
 from app.bridge.decorator import bridge_method
@@ -46,6 +47,16 @@ class SettingsBridge(QObject):
         service.cacheChanged.connect(self.cacheChanged)
         service.applyFailed.connect(self.applyFailed)
 
+    # --------------------------------------------------------------- helpers
+    @staticmethod
+    def _changed_keys(before: dict[str, Any], after: dict[str, Any]) -> list[str]:
+        """前后值对比，算出真正变化的设置键（排除只读键与派生字段）。"""
+        return [
+            key
+            for key in config.DEFAULT_SETTINGS
+            if key not in config.READONLY_KEYS and after.get(key) != before.get(key)
+        ]
+
     # ---------------------------------------------------------------- meta
     def _meta(self) -> dict[str, Any]:
         usage = self._service.cache_usage()
@@ -65,6 +76,7 @@ class SettingsBridge(QObject):
             "cacheUsageBytes": usage["bytes"],
             "cacheLimitBytes": usage["limitBytes"],
             "assocRegistered": self._service.registered_assocs(),
+            "updateLastChecked": self._service.all_values().get("updateLastChecked"),
             "appInfo": {
                 "name": config.APP_NAME,
                 "version": config.VERSION,
@@ -82,8 +94,21 @@ class SettingsBridge(QObject):
         key = str(payload.get("key") or "")
         value = payload.get("value")
         origin = str(payload.get("origin") or "ui")
-        applied, effects = self._service.set(key, value, origin)
-        self._service.notify_changed([key], origin)
+        try:
+            applied, effects = self._service.set(key, value, origin)
+        except BridgeError as err:
+            if err.code in ("EPERM", "EIO", "EACCES"):
+                # 写盘/权限类失败：先异步发 applyFailed，再抛出交给统一信封。
+                QTimer.singleShot(
+                    0,
+                    lambda k=key, c=err.code, m=err.message: self.applyFailed.emit(
+                        json.dumps(
+                            {"key": k, "code": c, "message": m}, ensure_ascii=False
+                        )
+                    ),
+                )
+            raise
+        self._service.notify_changed([key], origin, effects)
         return {"key": key, "value": applied, "effects": effects}
 
     @bridge_method()
@@ -91,16 +116,20 @@ class SettingsBridge(QObject):
         patch = payload.get("patch") or {}
         if not isinstance(patch, dict):
             raise BridgeError("EPARAM", "patch 必须是对象")
-        values, effects = self._service.set_many(patch, str(payload.get("origin") or "ui"))
-        self._service.notify_changed(list(patch.keys()), "ui")
+        origin = str(payload.get("origin") or "ui")
+        values, effects = self._service.set_many(patch, origin)
+        self._service.notify_changed(list(patch.keys()), origin, effects)
         return {"values": values, "effects": effects}
 
     @bridge_method()
     def reset(self, payload: dict[str, Any]) -> dict[str, Any]:
         scope = str(payload.get("scope") or "all")
         page = payload.get("page")
+        origin = str(payload.get("origin") or "ui")
+        before = self._service.all_values()
         values, effects = self._service.reset(scope, page)
-        self._service.notify_changed([], "ui")
+        changed = self._changed_keys(before, values)
+        self._service.notify_changed(changed, origin, effects)
         return {"values": values, "effects": effects}
 
     @bridge_method()
@@ -129,10 +158,12 @@ class SettingsBridge(QObject):
     @bridge_method()
     def setDefaultApps(self, payload: dict[str, Any]) -> dict[str, Any]:
         exts = payload.get("exts")
-        if not isinstance(exts, list) or not exts:
-            exts = list(payload.get("exts") or [])
+        if not isinstance(exts, list) or not exts or not all(
+            isinstance(e, str) and e.strip() for e in exts
+        ):
+            raise BridgeError("EPARAM", "exts 必须是非空字符串数组")
         enable = bool(payload.get("enable", True))
-        return self._service.set_default_apps([str(e) for e in exts], enable)
+        return self._service.set_default_apps([e.strip() for e in exts], enable)
 
     @bridge_method()
     def exportConfig(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -159,8 +190,11 @@ class SettingsBridge(QObject):
             )
             if not source:
                 return {"values": self._service.all_values(), "effects": []}
+        before = self._service.all_values()
         values, effects = self._service.import_config(source)
-        self._service.notify_changed([], "ui")
+        changed = self._changed_keys(before, values)
+        origin = str(payload.get("origin") or "ui")
+        self._service.notify_changed(changed, origin, effects)
         return {"values": values, "effects": effects}
 
     @bridge_method()

@@ -32,6 +32,20 @@
   });
 
   var channelErrorLogged = false;
+  /** 连接等待上限：避免 transport 永远不注入时 setTimeout 无限重试、ready 永不 settle。 */
+  var CONNECT_TIMEOUT_MS = 10000;
+  var CONNECT_MAX_ATTEMPTS = 500;   // 20ms × 500 ≈ 10s
+  var connectStart = 0;
+  var connectAttempts = 0;
+  var readySettled = false;
+  var connectWatchdog = null;
+
+  function clearConnectWatchdog() {
+    if (connectWatchdog) {
+      clearTimeout(connectWatchdog);
+      connectWatchdog = null;
+    }
+  }
 
   function unwrap(raw) {
     var parsed;
@@ -51,6 +65,37 @@
   }
 
   function connect() {
+    if (readySettled) {
+      return;
+    }
+    if (!connectStart) {
+      connectStart = Date.now();
+      // 总看门狗：transport 就绪但 QWebChannel 回调不返回时同样要 reject。
+      connectWatchdog = setTimeout(function () {
+        if (readySettled) {
+          return;
+        }
+        readySettled = true;
+        console.error('[bridge] QWebChannel 连接超过 ' + CONNECT_TIMEOUT_MS + 'ms，放弃等待');
+        rejectReady(new BridgeError(
+          'EINTERNAL', 'QWebChannel 连接超时', 'timeout ' + CONNECT_TIMEOUT_MS + 'ms'
+        ));
+      }, CONNECT_TIMEOUT_MS);
+    }
+    connectAttempts += 1;
+    var elapsed = Date.now() - connectStart;
+    if (elapsed >= CONNECT_TIMEOUT_MS || connectAttempts >= CONNECT_MAX_ATTEMPTS) {
+      readySettled = true;
+      clearConnectWatchdog();
+      channelErrorLogged = true;
+      console.error('[bridge] qt.webChannelTransport 等待超时（' + elapsed +
+        'ms / ' + connectAttempts + ' 次），不再重试');
+      rejectReady(new BridgeError(
+        'EINTERNAL', 'QWebChannel 连接超时',
+        'waited ' + elapsed + 'ms, ' + connectAttempts + ' attempts'
+      ));
+      return;
+    }
     if (typeof QWebChannel === 'undefined' || typeof qt === 'undefined' || !qt.webChannelTransport) {
       if (!channelErrorLogged) {
         channelErrorLogged = true;
@@ -61,6 +106,11 @@
     }
     try {
       new QWebChannel(qt.webChannelTransport, function (channel) {   // eslint-disable-line no-new
+        if (readySettled) {
+          return;
+        }
+        readySettled = true;
+        clearConnectWatchdog();
         objects = channel.objects || {};
         Py.app = objects['py.app'] || null;
         Py.viewer = objects['py.viewer'] || null;
@@ -69,6 +119,11 @@
         resolveReady(Py);
       });
     } catch (err) {
+      if (readySettled) {
+        return;
+      }
+      readySettled = true;
+      clearConnectWatchdog();
       rejectReady(new BridgeError('EINTERNAL', 'QWebChannel 初始化失败', String(err)));
     }
   }
@@ -111,8 +166,12 @@
    * @returns {function} 取消订阅
    */
   function on(name, signalName, handler) {
-    var unsubscribe = function () {};
+    var cancelled = false;
+    var unsubscribe = function () { cancelled = true; };
     ready.then(function () {
+      if (cancelled) {
+        return;
+      }
       var target = objects['py.' + name];
       if (!target || !target[signalName] || typeof target[signalName].connect !== 'function') {
         console.warn('[bridge] 信号不存在: py.' + name + '.' + signalName);
@@ -137,12 +196,15 @@
       };
       target[signalName].connect(wrapped);
       unsubscribe = function () {
+        cancelled = true;
         try {
           target[signalName].disconnect(wrapped);
         } catch (err) {
           /* 已断开则忽略 */
         }
       };
+    }).catch(function (err) {
+      console.warn('[bridge] on() 等待 ready 失败', signalName, err && err.message);
     });
     return unsubscribe;
   }

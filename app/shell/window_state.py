@@ -26,10 +26,17 @@ def min_size(route: str) -> tuple[int, int]:
 
 
 def _available_rect() -> QRect:
-    screen = QGuiApplication.primaryScreen()
-    if screen is None:
+    """所有屏幕可用几何的并集（P1-16）。
+
+    副屏放在主屏左侧/上方时合法坐标就是负数；只取 primaryScreen 会把跨屏
+    窗口误判成「首次启动」并强行拉回主屏。
+    """
+    rect = QRect()
+    for screen in QGuiApplication.screens():
+        rect = rect.united(screen.availableGeometry())
+    if rect.isEmpty():
         return QRect(0, 0, 1920, 1080)
-    return screen.availableGeometry()
+    return rect
 
 
 def clamp(geom: RouteGeometry, route: str = "viewer") -> RouteGeometry:
@@ -40,11 +47,22 @@ def clamp(geom: RouteGeometry, route: str = "viewer") -> RouteGeometry:
     """
     available = _available_rect()
     minimum = min_size(route)
-    width = max(minimum[0], min(geom.w or available.width(), available.width()))
-    height = max(minimum[1], min(geom.h or available.height(), available.height()))
+    defaults = default_geometry(route)
+    # 宽高非法说明没有有效历史，用该路由默认尺寸而不是铺满并集后的整个桌面
+    fallback_w = defaults.w if (geom.w or 0) > 0 else available.width()
+    fallback_h = defaults.h if (geom.h or 0) > 0 else available.height()
+    width = max(minimum[0], min(geom.w or fallback_w, available.width()))
+    height = max(minimum[1], min(geom.h or fallback_h, available.height()))
 
-    if geom.x < 0 or geom.y < 0 or (geom.w or 0) <= 0:
-        # 首次启动：居中；最大化标记属于窗口状态，不能在这里丢掉
+    # P1-16：负坐标是副屏（左/上）合法位置，不再当作无效值。
+    # (-1,-1) 是 models.py 约定的「尚未保存过几何」哨兵，仍需居中；
+    # 宽高 <=0 同样意味着没有有效历史。最大化标记属于窗口状态，不能丢。
+    no_history = (
+        (geom.w or 0) <= 0
+        or (geom.h or 0) <= 0
+        or (geom.x == -1 and geom.y == -1)
+    )
+    if no_history:
         x = available.x() + (available.width() - width) // 2
         y = available.y() + (available.height() - height) // 2
         return RouteGeometry(

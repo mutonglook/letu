@@ -28,17 +28,29 @@ class SingleInstance(QObject):
 
     # ------------------------------------------------------------------ api
     def try_lock(self) -> bool:
-        """返回 True 表示本进程是首实例。"""
-        probe = QLocalSocket()
-        probe.connectToServer(self._key)
-        if probe.waitForConnected(300):
-            self._probe = probe
-            return False
-        QLocalServer.removeServer(self._key)
-        if not self._server.listen(self._key):
-            log.warning("listen failed: %s", self._server.errorString())
-            return True  # 兜底：宁可多开也不要起不来
-        return True
+        """返回 True 表示本进程是首实例（P2-23）。
+
+        先 listen 再按需探测：无条件 removeServer 会删掉刚被别的实例创建的
+        管道，造成「两个实例都以为自己是首实例」的竞态。
+        """
+        if self._server.listen(self._key):
+            return True
+        if self._server.serverError() == QLocalServer.SocketError.AddressInUseError:
+            # 仅 AddressInUse 才可能是已有实例，这时才确认能否连上
+            probe = QLocalSocket()
+            probe.connectToServer(self._key)
+            if probe.waitForConnected(300):
+                self._probe = probe
+                log.info("second instance detected, will forward argv")
+                return False
+            # 连不上监听端：上次进程遗留的陈旧管道，清理后只重试一次
+            if QLocalServer.removeServer(self._key) and self._server.listen(self._key):
+                return True
+        log.warning(
+            "listen failed: %s (error=%s), running without single-instance",
+            self._server.errorString(), self._server.serverError(),
+        )
+        return True  # 兜底：宁可多开也不要起不来
 
     def send_to_primary(self, open_paths: list[str]) -> bool:
         """第二实例调用：把命令行参数转发给首实例。"""
@@ -46,9 +58,16 @@ class SingleInstance(QObject):
         if socket is None:
             return False
         payload = json.dumps({"argv": list(open_paths)}, ensure_ascii=False).encode("utf-8")
-        socket.write(payload)
+        written = socket.write(payload)
+        if written != len(payload):
+            log.warning(
+                "forwarded payload partially written: %d/%d bytes", written, len(payload)
+            )
+            return False
         socket.flush()
-        socket.waitForBytesWritten(500)
+        if not socket.waitForBytesWritten(500):
+            log.warning("forwarded payload not written: %s", socket.errorString())
+            return False
         socket.disconnectFromServer()
         return True
 

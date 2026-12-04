@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import math
+import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -48,21 +49,47 @@ _FONT_BOLD = (
 )
 
 
+# rgb(1,2,3) / rgba(1,2,3,0.5) / rgba(1,2,3,128)，大小写与空格不敏感
+_RGB_RE = re.compile(
+    r"^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})"
+    r"(?:\s*,\s*([0-9]*\.?[0-9]+)\s*)?\)$",
+    re.IGNORECASE,
+)
+
+
 def _hex_to_rgba(value: str | None, alpha: int = 255) -> tuple[int, int, int, int]:
-    """`#F0B429` / `#f0b429` / `rgb()` 形式统一转 RGBA。"""
+    """`#F0B429` / `#f0b` / `rgb()` / `rgba()` 统一转 RGBA；未知值记 warn 并回默认。"""
+    fallback = (240, 180, 41, alpha)
     text = str(value or DEFAULT_COLOR).strip()
     if text.startswith("#"):
         body = text[1:]
         if len(body) == 3:
             body = "".join(ch * 2 for ch in body)
         try:
+            if len(body) != 6:
+                raise ValueError("bad hex length")
             r = int(body[0:2], 16)
             g = int(body[2:4], 16)
             b = int(body[4:6], 16)
             return (r, g, b, alpha)
         except (ValueError, IndexError):
-            return (240, 180, 41, alpha)
-    return (240, 180, 41, alpha)
+            log.warning("unknown color %r; fallback to %s", text, DEFAULT_COLOR)
+            return fallback
+    match = _RGB_RE.match(text)
+    if match:
+        try:
+            channels = [min(255, max(0, int(match.group(i)))) for i in (1, 2, 3)]
+            raw_alpha = match.group(4)
+            if raw_alpha is not None:
+                number = float(raw_alpha)
+                # 0~1 视为比例，>1 视为 0~255 整数
+                parsed = int(round(number * 255)) if ("." in raw_alpha or number <= 1.0) else int(round(number))
+                return (*channels, min(255, max(0, parsed)))
+            return (*channels, alpha)
+        except (TypeError, ValueError):
+            pass
+    log.warning("unknown color %r; fallback to %s", text, DEFAULT_COLOR)
+    return fallback
 
 
 def _font(size: int, bold: bool = False) -> ImageFont.ImageFont:
@@ -178,22 +205,36 @@ def _draw_marker(
     points = _points(annotation)
     if len(points) < 2:
         return canvas
-    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
     color = _hex_to_rgba(annotation.get("color"), _alpha(annotation, 0.45))
     base = float(annotation.get("width") or 14.0)
     width = max(2, int(round(base * MARKER_RATIO * scale)))
     path = _int_points(points, scale)
-    draw.line(path, fill=color, width=width, joint="curve")
     radius = max(1, width // 2)
-    for point in (path[0], path[-1]):
+    # 只在笔画包围盒内建局部图层：避免 4K 下每笔分配整画布副本（P2-04）
+    pad = radius + 2
+    left = max(0, min(p[0] for p in path) - pad)
+    top = max(0, min(p[1] for p in path) - pad)
+    right = min(canvas.width, max(p[0] for p in path) + pad)
+    bottom = min(canvas.height, max(p[1] for p in path) + pad)
+    if right <= left or bottom <= top:
+        return canvas
+    box = (left, top, right, bottom)
+    layer = Image.new("RGBA", (right - left, bottom - top), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    local_path = [(x - left, y - top) for x, y in path]
+    draw.line(local_path, fill=color, width=width, joint="curve")
+    for point in (local_path[0], local_path[-1]):
         draw.ellipse(
             (point[0] - radius, point[1] - radius, point[0] + radius, point[1] + radius),
             fill=color,
         )
-    merged = Image.alpha_composite(canvas, layer)
+    region = canvas.crop(box)
+    merged = Image.alpha_composite(region, layer)
+    canvas.paste(merged, (left, top))
     layer.close()
-    return merged
+    region.close()
+    merged.close()
+    return canvas
 
 
 def _draw_mosaic(
@@ -212,13 +253,8 @@ def _draw_mosaic(
     brush = float(annotation.get("width") or 24.0) * scale
     radius = max(block, brush / 2.0)
 
-    width, height = canvas.size
-    mask = Image.new("L", (width, height), 0)
-    mask_draw = ImageDraw.Draw(mask)
-    for x, y in points:
-        cx, cy = x * scale, y * scale
-        mask_draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=255)
-    # 相邻采样点之间补点，避免快速拖动出现断点
+    # 先收集全部采样点（含相邻点补点），再只在其包围盒内建蒙版（P2-04）
+    samples: list[tuple[float, float]] = [(x * scale, y * scale) for x, y in points]
     for index in range(1, len(points)):
         x0, y0 = points[index - 1]
         x1, y1 = points[index]
@@ -226,25 +262,44 @@ def _draw_mosaic(
         steps = int(distance // max(1.0, radius * 0.6))
         for step in range(1, steps):
             ratio = step / float(steps)
-            cx = (x0 + (x1 - x0) * ratio) * scale
-            cy = (y0 + (y1 - y0) * ratio) * scale
-            mask_draw.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=255)
+            samples.append(
+                ((x0 + (x1 - x0) * ratio) * scale, (y0 + (y1 - y0) * ratio) * scale)
+            )
+
+    pad = radius + 2.0
+    left = max(0, int(math.floor(min(cx for cx, _ in samples) - pad)))
+    top = max(0, int(math.floor(min(cy for _, cy in samples) - pad)))
+    right = min(canvas.width, int(math.ceil(max(cx for cx, _ in samples) + pad)))
+    bottom = min(canvas.height, int(math.ceil(max(cy for _, cy in samples) + pad)))
+    if right <= left or bottom <= top:
+        return canvas
+
+    mask = Image.new("L", (right - left, bottom - top), 0)
+    mask_draw = ImageDraw.Draw(mask)
+    for cx, cy in samples:
+        mask_draw.ellipse(
+            (cx - left - radius, cy - top - radius, cx - left + radius, cy - top + radius),
+            fill=255,
+        )
 
     bbox = mask.getbbox()
     if bbox is None:
         mask.close()
         return canvas
-    region = canvas.crop(bbox)
+    x0, y0 = left + bbox[0], top + bbox[1]
+    x1, y1 = left + bbox[2], top + bbox[3]
+    region = canvas.crop((x0, y0, x1, y1))
     small_w = max(1, int(region.width / block))
     small_h = max(1, int(region.height / block))
     pixelated = region.resize((small_w, small_h), Image.Resampling.BOX).resize(
         region.size, Image.Resampling.NEAREST
     )
     region.close()
-    blended = canvas.copy()
-    blended.paste(pixelated, (bbox[0], bbox[1]), mask.crop(bbox))
+    # 直接在 working canvas 上局部合成，像素语义与整画布 copy 后 paste 完全一致
+    canvas.paste(pixelated, (x0, y0), mask.crop(bbox))
     pixelated.close()
-    return blended
+    mask.close()
+    return canvas
 
 
 def _draw_text(canvas: Image.Image, annotation: dict[str, Any], scale: float) -> None:
@@ -350,7 +405,18 @@ def rasterize(
 ) -> Image.Image:
     """把标注逐层画到 base 上，返回新图（base 不被修改）。"""
     canvas = base.convert("RGBA") if base.mode != "RGBA" else base.copy()
-    ratio = max(0.01, float(scale or 1.0))
+    # scale 转换必须安全：单个非法值不能让整次导出崩溃（P2-05）
+    try:
+        ratio = float(scale)
+    except (TypeError, ValueError, OverflowError):
+        log.warning("invalid scale %r; fallback to 1.0", scale)
+        ratio = 1.0
+    if ratio < 0:
+        log.warning("negative scale %r rejected; fallback to 1.0", scale)
+        ratio = 1.0
+    elif ratio == 0:
+        # 兼容原来 `scale or 1.0` 的语义，同时避免后续除零
+        ratio = 1.0
     items = [item for item in (annotations or []) if isinstance(item, dict)]
 
     for index, annotation in enumerate(items):

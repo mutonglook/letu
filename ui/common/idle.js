@@ -133,6 +133,12 @@
     this.pointerInside = !!value;
     if (this.pointerInside) {
       this.bump();
+    } else {
+      // 指针已离开窗口：没有后续 bump 会重置计时器，直接停掉避免空转。
+      if (this._timer) {
+        clearTimeout(this._timer);
+        this._timer = null;
+      }
     }
   };
 

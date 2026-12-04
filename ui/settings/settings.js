@@ -37,17 +37,28 @@
     zoomFactor: 1.0
   };
 
+  /** QWebEngine 页面缩放的最后一个已确认值，回滚时回到这里。 */
+  var zoomConfirmed = 1.0;
+
   /** QWebEngine 页面缩放：0.5–2.0，步长 0.1，只作用于设置页这一份 QWebEnginePage。 */
   function applyPageZoom(factor) {
     var value = Math.max(0.5, Math.min(2.0, Math.round(factor * 10) / 10));
+    // 乐观更新：快速连点/连滚时下一次调用要基于最新值，不能等上一轮 Promise 回来。
+    State.zoomFactor = value;
     Py.call('app', 'setPageZoom', { factor: value })
       .then(function (result) {
         var actual = result && typeof result.factor === 'number' ? result.factor : value;
+        zoomConfirmed = actual;
         State.zoomFactor = actual;
         var percent = Math.round(actual * 100);
         Letu.toast('页面缩放 ' + percent + '%');
       })
-      .catch(function () {});
+      .catch(function () {
+        // 只在自己的乐观值仍是当前值时回滚，避免覆盖后续成功的操作。
+        if (State.zoomFactor === value) {
+          State.zoomFactor = zoomConfirmed;
+        }
+      });
   }
 
   /* ======================================================================== */
@@ -1441,6 +1452,7 @@
         State.cacheCount = 0;
         if (typeof env.pageZoom === 'number') {
           State.zoomFactor = env.pageZoom;
+          zoomConfirmed = env.pageZoom;
         }
         if (env.page && schema.pages[env.page]) {
           State.page = env.page;

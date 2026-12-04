@@ -58,7 +58,8 @@ IDLE_THRESHOLD_PX = 2
 # ---------------------------------------------------------------- 格式白名单
 IMAGE_EXTS = (
     "jpg", "jpeg", "jfif", "png", "webp", "gif", "bmp", "tif", "tiff",
-    "heic", "heif", "avif", "ico", "svg",
+    "heic", "heif", "avif", "ico",
+    # P2-07：svg 无解码器，放进白名单只会得到 EDECODE，故不列入。
 )
 RAW_EXTS = ("cr2", "cr3", "nef", "arw", "dng", "raf", "orf", "rw2", "srw", "pef", "raw")
 HEIF_EXTS = ("heic", "heif")
@@ -68,7 +69,7 @@ PSD_EXTS = ("psd", "psb")
 SUPPORTED_EXTS = IMAGE_EXTS + RAW_EXTS + PSD_EXTS
 
 # 空状态格式徽章（顺序与原型一致）
-FORMAT_BADGES = ("JPG", "PNG", "WEBP", "HEIC", "AVIF", "TIFF", "RAW", "SVG", "PSD")
+FORMAT_BADGES = ("JPG", "PNG", "WEBP", "HEIC", "AVIF", "TIFF", "RAW", "PSD")
 
 # ---------------------------------------------------------------- 设置枚举
 ENUMS: dict[str, list[str]] = {

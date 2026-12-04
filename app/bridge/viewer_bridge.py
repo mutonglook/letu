@@ -14,7 +14,7 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
 from PySide6.QtGui import QGuiApplication
 
 from app import config, logging_setup, paths
-from app.bridge.decorator import bridge_method
+from app.bridge.decorator import as_float, as_int, bridge_method
 from app.models import BridgeError, FolderInfo, ImageItem, Settings
 from app.service import folder_service
 from app.service.image_service import ImageService, pil_to_qimage
@@ -77,6 +77,7 @@ class ViewerBridge(QObject):
         self._images.decoded.connect(self._on_decoded)
         self._images.failed.connect(self._on_decode_failed)
         self._images.busyChanged.connect(self._on_busy)
+        self._thumbs.busyChanged.connect(self._on_busy)
         self._thumbs.chunkReady.connect(lambda payload: self._emit(self.thumbsChunk, payload))
 
     # --------------------------------------------------------------- helpers
@@ -126,8 +127,15 @@ class ViewerBridge(QObject):
         payload.update(self._rotation_payload(item.path if item else ""))
         self._emit(self.imageChanged, payload)
 
-    def _on_busy(self, busy: bool) -> None:
-        self._emit(self.busyChanged, {"busy": bool(busy), "reason": "decode"})
+    def _on_busy(self, payload: Any) -> None:
+        """转发 service 的 busy 与 reason；旧信号只发 bool 时 reason 兜底 decode。"""
+        if isinstance(payload, dict):
+            busy = bool(payload.get("busy"))
+            reason = str(payload.get("reason") or "decode")
+        else:
+            busy = bool(payload)
+            reason = "decode"
+        self._emit(self.busyChanged, {"busy": busy, "reason": reason})
 
     # ------------------------------------------------------------ lifecycle
     @bridge_method()
@@ -158,6 +166,7 @@ class ViewerBridge(QObject):
         state = self._settings.window_state
         last_file = state.last_file
         if not last_file or not os.path.exists(last_file):
+            # 所有分支统一返回同一组字段（pendingPaths 恒存在，调用方无需特判）
             return {
                 "items": [],
                 "image": None,
@@ -166,6 +175,7 @@ class ViewerBridge(QObject):
                 "total": 0,
                 "rotation": 0,
                 "flipped": False,
+                "pendingPaths": [],
                 "viewState": state.view_state.to_wire(),
             }
 
@@ -182,6 +192,7 @@ class ViewerBridge(QObject):
                 "total": 0,
                 "rotation": 0,
                 "flipped": False,
+                "pendingPaths": [],
                 "viewState": state.view_state.to_wire(),
             }
 
@@ -265,24 +276,25 @@ class ViewerBridge(QObject):
         filters = payload.get("filter") or {}
         exts = filters.get("exts") if isinstance(filters, dict) else None
 
-        items = folder_service.scan(folder, recursive, exts, sort)
-        self._items = items
-        self._folder = FolderInfo.from_folder(folder, items, sort, recursive)
-        self._index = 0
-        self._images.invalidate()
-        self._remember()
-        self._emit_items()
-        self._emit_current()
+        self._emit(self.busyChanged, {"busy": True, "reason": "scan"})
+        try:
+            items = folder_service.scan(folder, recursive, exts, sort)
+            self._items = items
+            self._folder = FolderInfo.from_folder(folder, items, sort, recursive)
+            self._index = 0
+            self._images.invalidate()
+            self._remember()
+            self._emit_items()
+            self._emit_current()
+        finally:
+            self._emit(self.busyChanged, {"busy": False, "reason": "scan"})
         return {"items": [item.to_wire() for item in items], "folder": self._folder.to_wire()}
 
     @bridge_method()
     def goTo(self, payload: dict[str, Any]) -> dict[str, Any]:
         if not self._items:
             raise BridgeError("EPARAM", "列表为空")
-        try:
-            index = int(payload.get("index"))
-        except (TypeError, ValueError) as exc:
-            raise BridgeError("EPARAM", "index 必须是整数") from exc
+        index = as_int(payload, "index")
         index = max(0, min(index, len(self._items) - 1))
         if index == self._index:
             # 仍回报一次，保证前端状态一致
@@ -307,11 +319,29 @@ class ViewerBridge(QObject):
             path = (self._current().path if self._current() else "")
         if not path:
             raise BridgeError("EPARAM", "缺少图片路径")
-        max_edge = int(payload.get("maxEdge") or config.MAX_DECODE_EDGE)
-        max_edge = max(256, min(max_edge, config.MAX_DECODE_EDGE))
         kind = str(payload.get("kind") or "preview")
+        if kind == "full":
+            # 原始像素：不钳到 4096 边，max_edge=None 透传给解码/缓存层
+            max_edge = None
+        else:
+            raw_edge = as_int(payload, "maxEdge", config.MAX_DECODE_EDGE)
+            max_edge = max(256, min(raw_edge, config.MAX_DECODE_EDGE))
         token = self._images.request(path, max_edge)
-        return {"token": token, "path": path, "kind": kind, "pending": True}
+        # 真实像素数据通过 imageDataReady 信号异步回传；这里补齐 §3.2 契约字段。
+        return {
+            "token": token,
+            "path": path,
+            "kind": kind,
+            "url": None,
+            "naturalWidth": 0,
+            "naturalHeight": 0,
+            "displayWidth": 0,
+            "displayHeight": 0,
+            "orientation": 1,
+            "downscaled": False,
+            "decodeMs": 0,
+            "pending": True,
+        }
 
     def _on_decoded(self, payload: dict[str, Any]) -> None:
         self._emit(self.imageDataReady, payload)
@@ -341,21 +371,23 @@ class ViewerBridge(QObject):
 
     @bridge_method()
     def getThumbnails(self, payload: dict[str, Any]) -> dict[str, Any]:
+        size = as_int(payload, "size", config.THUMB_DEFAULT_SIZE)
+        offset = as_int(payload, "offset", 0)
+        limit = as_int(payload, "limit", config.THUMB_BATCH)
         raw = payload.get("paths")
         if isinstance(raw, list) and raw:
             paths_list = [str(p) for p in raw if isinstance(p, str)]
-            size = int(payload.get("size") or config.THUMB_DEFAULT_SIZE)
-            offset = int(payload.get("offset") or 0)
-            limit = int(payload.get("limit") or config.THUMB_BATCH)
         else:
             paths_list = [item.path for item in self._items]
-            size = int(payload.get("size") or config.THUMB_DEFAULT_SIZE)
-            offset = int(payload.get("offset") or 0)
-            limit = int(payload.get("limit") or config.THUMB_BATCH)
 
         started = self._thumbs.request(paths_list, size, offset, limit)
-        # 结果通过 thumbsChunk 信号分批到达（先占位再刷图）
-        return {"thumbs": [], "count": int(started), "offset": offset}
+        # 真实缩略图数据由 thumbsChunk 信号分批承载；thumbs 先给空占位。
+        return {
+            "thumbs": [],
+            "count": int(started),
+            "offset": offset,
+            "pending": True,
+        }
 
     # ------------------------------------------------------------- transform
     @bridge_method()
@@ -381,18 +413,9 @@ class ViewerBridge(QObject):
         if mode not in ("fit", "actual", "free"):
             mode = "fit"
         view.zoom_mode = mode
-        try:
-            view.zoom = float(payload.get("zoom") or 1.0)
-        except (TypeError, ValueError):
-            view.zoom = 1.0
-        try:
-            view.pan_x = float(payload.get("panX") or 0.0)
-        except (TypeError, ValueError):
-            view.pan_x = 0.0
-        try:
-            view.pan_y = float(payload.get("panY") or 0.0)
-        except (TypeError, ValueError):
-            view.pan_y = 0.0
+        view.zoom = as_float(payload, "zoom", 1.0)
+        view.pan_x = as_float(payload, "panX", 0.0)
+        view.pan_y = as_float(payload, "panY", 0.0)
         self._window.mark_state_dirty()
         return {}
 
@@ -401,7 +424,7 @@ class ViewerBridge(QObject):
     def copyCurrent(self, payload: dict[str, Any]) -> dict[str, Any]:
         item = self._require_current()
         state = self._images.rotation_state(item.path)
-        frame = self._images.render(item.path, state.rotation, state.flipped)
+        frame = self._images.render(item.path, state.rotation, state.flipped, max_edge=None)
         image = pil_to_qimage(frame)
         QGuiApplication.clipboard().setImage(image)
         self._window.app_bridge.emit_toast("已复制到剪贴板", "ok")
@@ -414,9 +437,10 @@ class ViewerBridge(QObject):
         target = str(payload.get("path") or "")
         if not target:
             raise BridgeError("EPARAM", "缺少保存路径")
-        rotation = int(payload.get("rotation") or 0)
-        flipped = bool(payload.get("flipped", False))
-        frame = self._images.render(item.path, rotation, flipped)
+        # 与 copyCurrent 同源：旋转/翻转以 service 内部状态为准，
+        # 且与前端实际 render 的图一致；payload 旧字段保留兼容但不再作为依据。
+        state = self._images.rotation_state(item.path)
+        frame = self._images.render(item.path, state.rotation, state.flipped, max_edge=None)
 
         suffix = Path(target).suffix.lstrip(".").lower() or "png"
         fmt = {

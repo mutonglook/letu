@@ -13,6 +13,7 @@ Esc 失灵 —— 结果同样走 `ShotBridge.cancel()`（有标注会二次确�
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from PySide6.QtCore import QPoint, QRect, Qt, QTimer, Signal
@@ -151,10 +152,18 @@ class OverlayWindow(QWidget):
         self.bridge.pinCreated.connect(self._on_pin_created)
         self.host.loadFailed.connect(self._on_load_failed)
 
+        # P2-21：一次性回调改用成员 QTimer，_finish/closeEvent 里统一 stop
+        self._place_timer = QTimer(self)
+        self._place_timer.setSingleShot(True)
+        self._place_timer.timeout.connect(self._place_and_load)
+        self._show_timer = QTimer(self)
+        self._show_timer.setSingleShot(True)
+        self._show_timer.timeout.connect(self._ensure_visible)
+
     # ------------------------------------------------------------------ 启动
     def start(self) -> None:
         """底图已经在 MainWindow 里抓好（窗口创建前），这里只负责摆位置 + 加载页面。"""
-        QTimer.singleShot(0, self._place_and_load)
+        self._place_timer.start(0)
 
     def _place_and_load(self) -> None:
         snapshot = self._snapshot
@@ -173,7 +182,7 @@ class OverlayWindow(QWidget):
         # 页面加载完成后再 show，避免白闪（arch R1）
         self.host.ready.connect(self._on_page_ready)
         self.host.start()
-        QTimer.singleShot(SHOW_TIMEOUT_MS, self._ensure_visible)
+        self._show_timer.start(SHOW_TIMEOUT_MS)
 
     def _on_page_ready(self) -> None:
         self.show()
@@ -207,7 +216,29 @@ class OverlayWindow(QWidget):
         self._finish(reason)
 
     def _on_error(self, payload: str) -> None:
-        self._finish("error")
+        message = self._error_message(payload)
+        if message:
+            log.error("shot bridge error: %s", message)
+            try:
+                self._app_bridge.emit_toast(message, "error")
+            except Exception:  # noqa: BLE001
+                log.warning("failed to emit shot error toast", exc_info=True)
+        # 保留 "error" 前缀兼容旧消费者，同时把详情带进 finished 参数（P2-26）
+        self._finish(f"error: {message}" if message else "error")
+
+    @staticmethod
+    def _error_message(payload: str) -> str:
+        """从 ShotBridge.error 的 JSON 信封里取 message（P2-26）。"""
+        text = str(payload or "").strip()
+        if not text:
+            return ""
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return text
+        if isinstance(data, dict):
+            return str(data.get("message") or "")
+        return str(data or "")
 
     def _on_load_failed(self, message: str) -> None:
         log.error("shot page failed: %s", message)
@@ -217,6 +248,8 @@ class OverlayWindow(QWidget):
         if self._closed:
             return
         self._closed = True
+        self._place_timer.stop()
+        self._show_timer.stop()
         log.info("overlay finish reason=%s", reason)
         try:
             self.bridge.shutdown()
@@ -250,6 +283,8 @@ class OverlayWindow(QWidget):
     def closeEvent(self, event) -> None:  # noqa: N802
         if not self._closed:
             self._closed = True
+            self._place_timer.stop()
+            self._show_timer.stop()
             self.bridge.shutdown()
             self.finished.emit("cancelled")
         for pin in list(self._pins):

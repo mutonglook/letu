@@ -33,12 +33,16 @@
     annotations: [],
     history: [[]],
     historyIndex: 0,
-    counter: 0,
+    counterSoFar: 0,          // 编号计数（进历史快照，随 undo/redo 回滚）
+    trigger: 'hotkey',        // beginSession 的触发来源，由 getEnvInfo.shotTrigger 下发
     busy: false,
     srcRatio: 1,              // 底图 naturalWidth / clientWidth（惰性重算）
     afterShot: 'copy',
     textAnchor: null
   };
+
+  /** 等待「丢弃标注」确认的新建选区意图；确认期间指针抬起/新按下即作废。 */
+  var pendingCreate = null;
 
   /* ------------------------------------------------------------------ 工具 */
   function clamp(value, low, high) {
@@ -434,8 +438,13 @@
   }
 
   /* ---------------------------------------------------------------- 历史 */
+  /** 快照同时记录标注、选区与编号计数，撤销 crop 时才能一并还原选区。 */
   function snapshot() {
-    return JSON.parse(JSON.stringify(S.annotations));
+    return {
+      annotations: JSON.parse(JSON.stringify(S.annotations)),
+      selection: S.selection ? JSON.parse(JSON.stringify(S.selection)) : null,
+      counterSoFar: S.counterSoFar || 0
+    };
   }
 
   function pushHistory() {
@@ -449,25 +458,33 @@
   }
 
   function resetHistory() {
-    S.history = [[]];
+    S.history = [snapshot()];
     S.historyIndex = 0;
+    updateUndoState();
+  }
+
+  function restoreHistory(record) {
+    var snap = record || {};
+    S.annotations = JSON.parse(JSON.stringify(snap.annotations || []));
+    S.selection = snap.selection ? JSON.parse(JSON.stringify(snap.selection)) : null;
+    S.counterSoFar = snap.counterSoFar || 0;
+    S.drag = null;
+    setTool(null);
+    render();
+    notifySelection();
     updateUndoState();
   }
 
   function undo() {
     if (S.historyIndex <= 0) { return; }
     S.historyIndex -= 1;
-    S.annotations = JSON.parse(JSON.stringify(S.history[S.historyIndex]));
-    drawSurface();
-    updateUndoState();
+    restoreHistory(S.history[S.historyIndex]);
   }
 
   function redo() {
     if (S.historyIndex >= S.history.length - 1) { return; }
     S.historyIndex += 1;
-    S.annotations = JSON.parse(JSON.stringify(S.history[S.historyIndex]));
-    drawSurface();
-    updateUndoState();
+    restoreHistory(S.history[S.historyIndex]);
   }
 
   function updateUndoState() {
@@ -510,13 +527,37 @@
     }
   }
 
+  /** 丢弃标注前统一走原生确认；confirm 调用失败时保守地不丢弃。 */
+  function confirmDiscardAnnotations() {
+    if (!S.annotations.length) { return Promise.resolve(true); }
+    return Py.call('app', 'confirm', {
+      title: '丢弃标注',
+      message: '当前标注将被丢弃，是否继续？',
+      confirmText: '丢弃',
+      danger: true
+    }).then(function (data) {
+      return !!(data && data.confirmed);
+    }).catch(function () {
+      return false;
+    });
+  }
+
   function clearSelection() {
-    S.selection = null;
-    S.drag = null;
-    S.annotations = [];
-    resetHistory();
-    setTool(null);
-    render();
+    var apply = function () {
+      S.selection = null;
+      S.drag = null;
+      S.annotations = [];
+      resetHistory();
+      setTool(null);
+      render();
+    };
+    if (!S.annotations.length) {
+      apply();
+      return;
+    }
+    confirmDiscardAnnotations().then(function (ok) {
+      if (ok) { apply(); }
+    });
   }
 
   function notifySelection() {
@@ -546,6 +587,7 @@
   function onPointerDown(event) {
     if (event.button !== 0) { return; }
     if (event.target.closest('.bar') || event.target.closest('.swatches')) { return; }
+    pendingCreate = null;   // 新的按下作废上一次尚未确认的新建意图
     var point = pointAt(event);
     event.preventDefault();
 
@@ -589,16 +631,28 @@
       return;
     }
 
-    // 空白处：新建选区
-    if (S.tool) { setTool(null); }
-    S.annotations = [];
-    resetHistory();
-    S.drag = { mode: 'create', origin: point };
-    S.selection = { x: point.x, y: point.y, w: MIN_SIZE, h: MIN_SIZE };
-    render();
+    // 空白处：新建选区。有标注时先弹原生确认，确认前绝不改动标注/选区。
+    var intent = { pointerId: event.pointerId, point: point };
+    pendingCreate = intent;
+    confirmDiscardAnnotations().then(function (ok) {
+      if (pendingCreate !== intent) { return; }  // 期间抬手 / 又按下 / 会话结束
+      pendingCreate = null;
+      if (!ok) { return; }                       // 取消：保留标注，不新建选区
+      if (S.tool) { setTool(null); }
+      S.annotations = [];
+      resetHistory();
+      S.drag = { mode: 'create', origin: intent.point };
+      S.selection = {
+        x: intent.point.x, y: intent.point.y, w: MIN_SIZE, h: MIN_SIZE
+      };
+      render();
+    });
   }
 
   function onPointerMove(event) {
+    if (pendingCreate && (!event || event.pointerId === pendingCreate.pointerId)) {
+      pendingCreate = null;   // 确认期间指针已移动：放弃这次新建
+    }
     if (!S.drag) { return; }
     var point = pointAt(event);
     var drag = S.drag;
@@ -662,7 +716,10 @@
     }
   }
 
-  function onPointerUp() {
+  function onPointerUp(event) {
+    if (pendingCreate && (!event || event.pointerId === pendingCreate.pointerId)) {
+      pendingCreate = null;   // 确认期间指针已抬起：放弃这次新建
+    }
     if (!S.drag) { return; }
     var drag = S.drag;
     S.drag = null;
@@ -948,6 +1005,16 @@
 
   /* ---------------------------------------------------------------- Toast */
   var toastTimer = null;
+  var expandRaf = 0;
+  var expandTimer = null;
+
+  /** 会话结束/重复展开时清掉所有延时句柄，避免回调落到下一次会话。 */
+  function clearDeferredTimers() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (expandRaf) { cancelAnimationFrame(expandRaf); expandRaf = 0; }
+    if (expandTimer) { clearTimeout(expandTimer); expandTimer = null; }
+  }
+
   function toast(message) {
     el.toast.textContent = message;
     el.toast.classList.add('on');
@@ -1006,13 +1073,17 @@
         // 展开后「贴图 / 保存」这些带文字的按钮要等一次排版才量到真实宽度，
         // 紧接着量 offsetWidth 可能还是收起态的宽度 —— 于是 right 对齐算出的 x
         // 会偏（实测差 34px，看起来像「工具条往右跑了」）。下一帧再定位一次。
+        if (expandRaf) { cancelAnimationFrame(expandRaf); expandRaf = 0; }
+        if (expandTimer) { clearTimeout(expandTimer); expandTimer = null; }
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(function () {
+          expandRaf = requestAnimationFrame(function () {
+            expandRaf = 0;
             placeBar();
             placeSwatches();
           });
         }
-        setTimeout(function () {
+        expandTimer = setTimeout(function () {
+          expandTimer = null;
           placeBar();
           placeSwatches();
         }, 80);
@@ -1110,6 +1181,8 @@
   function bindSignals() {
     Py.on('shot', 'sessionEnded', function () {
       S.ready = false;
+      pendingCreate = null;
+      clearDeferredTimers();
       closeTextInput(false);
     });
     Py.on('shot', 'committed', function (data) {
@@ -1124,7 +1197,8 @@
   }
 
   function begin() {
-    Py.call('shot', 'beginSession', { trigger: 'hotkey' }).then(function (data) {
+    var trigger = (typeof S.trigger === 'string' && S.trigger) ? S.trigger : 'hotkey';
+    Py.call('shot', 'beginSession', { trigger: trigger }).then(function (data) {
       S.ready = true;
       S.scale = typeof data.scale === 'number' ? data.scale : 1;
       S.afterShot = data.afterShot || 'copy';
@@ -1212,7 +1286,15 @@
   if (window.Py && Py.ready) {
     Py.on('app', 'themeChanged', applyGlobalTheme);
     Py.ready.then(function () {
-      Py.call('app', 'getEnvInfo', {}).then(applyGlobalTheme).catch(function () {});
+      // trigger 由 Python 经 getEnvInfo.shotTrigger 下发；读不到时回退 hotkey。
+      return Py.call('app', 'getEnvInfo', {}).then(function (env) {
+        applyGlobalTheme(env);
+        var trigger = env && env.shotTrigger;
+        S.trigger = (typeof trigger === 'string' && trigger) ? trigger : 'hotkey';
+      }).catch(function () {
+        S.trigger = 'hotkey';
+      });
+    }).then(function () {
       return init();
     }).catch(function (err) {
       console.error('[shot] bridge not ready', err);

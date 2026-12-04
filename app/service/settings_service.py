@@ -84,6 +84,35 @@ EFFECTS: dict[str, tuple[str, ...]] = {
 ASSOC_EXTS = ("jpg", "png", "webp", "gif", "bmp", "tif", "heic", "avif")
 PROG_ID = "Letu3.Image"
 
+# 各设置页的可写键（与 ui/settings/schema.js 的 PAGES 一一对应）。
+# 只读键（cacheUsageBytes / assocRegistered / updateLastChecked）不参与重置。
+PAGE_KEYS: dict[str, tuple[str, ...]] = {
+    "general": (
+        "language", "theme", "framelessWindow", "restoreLastSession",
+        "wheelSwitchImage", "doubleClickTitlebarMaximize", "closeAction",
+    ),
+    "look": (
+        "canvasBackground", "imageBorder", "imageRounded", "autoHideToolbar",
+        "overlayOpacity", "showExifOverlay",
+    ),
+    "img": (
+        "heicEnabled", "avifEnabled", "rawEnabled", "psdFlattened",
+        "scaleAlgorithm", "colorManagement",
+    ),
+    "perf": ("cacheDir", "cacheLimitGB", "hardwareAcceleration", "preloadNeighbors"),
+    "act": (
+        "doubleClickCanvas", "dropBehavior", "clickBlankArea", "keyOpen",
+        "keyPrevNext", "keyFitWindow", "keyScreenshot",
+    ),
+    "link": ("explorerContextMenu", "folderThumbnail"),
+    "ext": ("screenshotTool", "afterShot", "screenshotDir"),
+    "about": ("experienceProgram",),
+}
+
+# 缓存占用统计节流窗口（秒）：all_values()/notify_changed() 高频调用，
+# 2 秒内复用上次结果，避免每次都同步 os.walk 磁盘（P1-4）。
+CACHE_USAGE_TTL = 2.0
+
 
 # --------------------------------------------------------------------- helpers
 def _walk_files(root: Path) -> Iterable[Path]:
@@ -162,12 +191,35 @@ class SettingsService(QObject):
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self.flush)
+        # 缓存占用统计节流：root -> (monotonic 时间戳, usage)
+        self._usage_cache: dict[str, tuple[float, dict[str, int]]] = {}
+        # 上一次 reset 实际改动的键，供 bridge 广播 changedKeys（P1-1）。
+        self.last_reset_keys: list[str] = []
+        # 启动时应用持久化下来的缓存目录，避免 set 之外的地方读到默认路径。
+        initial_cache = str(self._settings.get("cacheDir") or "").strip()
+        if initial_cache:
+            paths.set_cache_dir_override(initial_cache)
+
+    # -------------------------------------------------------------- 缓存统计
+    def _cached_dir_usage(self, root: Path) -> dict[str, int]:
+        """2 秒内复用上次的目录统计结果，避免高频 all_values() 反复 os.walk。"""
+        key = str(root)
+        now = time.monotonic()
+        cached = self._usage_cache.get(key)
+        if cached is not None and now - cached[0] < CACHE_USAGE_TTL:
+            return dict(cached[1])
+        usage = dir_usage(root)
+        self._usage_cache[key] = (now, usage)
+        return usage
+
+    def _invalidate_usage_cache(self) -> None:
+        self._usage_cache.clear()
 
     # ------------------------------------------------------------------ 值
     def all_values(self) -> dict[str, Any]:
         """可写值 + 只读键的实时值（前端统一读 values）。"""
         values = dict(self._settings.values)
-        usage = dir_usage(paths.cache_dir())
+        usage = self._cached_dir_usage(paths.cache_dir())
         values["cacheUsageBytes"] = usage["bytes"]
         values["assocRegistered"] = self.registered_assocs()
         values.setdefault("updateLastChecked", None)
@@ -194,6 +246,13 @@ class SettingsService(QObject):
         previous = self._settings.get(key)
         applied = self._settings.set(key, value)
 
+        if key == "cacheDir":
+            # 让 paths.cache_dir()/thumb_dir() 真正指向新目录（P1-4）
+            paths.set_cache_dir_override(str(applied or ""))
+            self._invalidate_usage_cache()
+        elif key == "cacheLimitGB":
+            self._invalidate_usage_cache()
+
         effects = list(EFFECTS.get(key, ("viewerReload",)))
         self._save_timer.start(SAVE_DEBOUNCE_MS)
         log.info("set %s=%r (was %r) origin=%s effects=%s", key, applied, previous, origin, effects)
@@ -214,24 +273,66 @@ class SettingsService(QObject):
                     effects.append(effect)
         return self.all_values(), effects
 
-    def reset(self, scope: str = "all", page: str | None = None) -> tuple[dict[str, Any], list[str]]:
-        """恢复默认。page 范围由前端传 keys，这里只处理 all / 单个 key 列表兜底。"""
+    def reset(
+        self,
+        scope: str = "all",
+        page: str | None = None,
+        *,
+        with_keys: bool = False,
+    ) -> tuple[dict[str, Any], list[str]] | tuple[dict[str, Any], list[str], list[str]]:
+        """恢复默认。scope="all" 全量；scope="page" 只重置指定页的键。
+
+        默认仍返回 (values, effects) 保持向后兼容。本次**实际被改动**的键写入
+        `self.last_reset_keys`；bridge 也可传 `with_keys=True` 直接拿到第三项
+        作为 changedKeys 广播（P1-1）。
+        """
         defaults = Settings.default_values()
-        if scope == "all":
+        scope_text = str(scope or "all").strip().lower()
+        if scope_text == "all":
             keys = [k for k in config.DEFAULT_SETTINGS if k not in config.READONLY_KEYS]
+        elif scope_text == "page":
+            # page 可以是 schema.js 的页 id，也兼容前端直接传键白名单
+            if isinstance(page, (list, tuple, set)):
+                page_keys = tuple(str(k) for k in page)
+            else:
+                page_name = str(page or "").strip()
+                page_keys = PAGE_KEYS.get(page_name, ())
+                if not page_keys:
+                    raise BridgeError("EPARAM", f"未知设置页: {page_name}")
+            keys = [
+                k for k in page_keys
+                if k in config.DEFAULT_SETTINGS and k not in config.READONLY_KEYS
+            ]
         else:
-            keys = [k for k in config.DEFAULT_SETTINGS if k not in config.READONLY_KEYS]
+            raise BridgeError("EPARAM", f"未知的恢复默认范围: {scope}")
+
+        changed: list[str] = []
         effects: list[str] = []
         for key in keys:
             if key not in defaults:
                 continue
-            self._settings.values[key] = defaults[key]
+            applied = defaults[key]
+            if self._settings.get(key) == applied:
+                continue
+            self._settings.values[key] = applied
+            changed.append(key)
+            if key == "cacheDir":
+                paths.set_cache_dir_override(str(applied or ""))
             for effect in EFFECTS.get(key, ("viewerReload",)):
                 if effect not in effects:
                     effects.append(effect)
-        log.info("reset settings scope=%s page=%s keys=%d", scope, page, len(keys))
+        if "cacheDir" in changed:
+            self._invalidate_usage_cache()
+        self.last_reset_keys = changed
+        log.info(
+            "reset settings scope=%s page=%s targeted=%d changed=%d keys=%s",
+            scope, page, len(keys), len(changed), changed,
+        )
         self._save_timer.start(SAVE_DEBOUNCE_MS)
-        return self.all_values(), effects
+        values = self.all_values()
+        if with_keys:
+            return values, effects, changed
+        return values, effects
 
     # -------------------------------------------------------------- 落盘/广播
     def flush(self) -> None:
@@ -243,10 +344,21 @@ class SettingsService(QObject):
         except OSError:
             log.exception("settings.json write failed")
 
-    def notify_changed(self, changed: list[str], origin: str = "ui") -> None:
+    def notify_changed(
+        self,
+        changed: list[str],
+        origin: str = "ui",
+        effects: list[str] | None = None,
+    ) -> None:
+        """广播设置变更。effects 为新增 wire 字段（只增不改，旧前端忽略即可）。"""
         self.valuesChanged.emit(
             json.dumps(
-                {"values": self.all_values(), "changedKeys": list(changed), "origin": origin},
+                {
+                    "values": self.all_values(),
+                    "changedKeys": list(changed),
+                    "origin": origin,
+                    "effects": list(effects or []),
+                },
                 ensure_ascii=False,
             )
         )
@@ -272,28 +384,38 @@ class SettingsService(QObject):
 
     # ------------------------------------------------------------------ 缓存
     def cache_usage(self) -> dict[str, Any]:
-        usage = dir_usage(paths.cache_dir())
+        usage = self._cached_dir_usage(paths.cache_dir())
         limit = int(self._settings.get("cacheLimitGB", 5) or 5) * 1024 * 1024 * 1024
         return {"bytes": usage["bytes"], "count": usage["count"], "limitBytes": limit}
 
     def clear_cache(self) -> dict[str, Any]:
-        before = self.cache_usage()
+        """一次遍历完成统计与删除；thumbs 子目录的字节数同样计入 freedBytes。"""
+        roots: list[Path] = []
+        cache = paths.cache_dir()
+        thumbs = paths.thumb_dir()
+        roots.append(cache)
+        if thumbs != cache and not thumbs.is_relative_to(cache):
+            roots.append(thumbs)
+
         freed = 0
-        for root in (paths.cache_dir(),):
+        seen: set[Path] = set()
+        for root in roots:
             for item in _walk_files(root):
+                try:
+                    identity = item.resolve()
+                except OSError:
+                    identity = item
+                if identity in seen:
+                    continue
+                seen.add(identity)
                 try:
                     size = item.stat().st_size
                     item.unlink()
                     freed += size
                 except OSError:
                     continue
-        # thumbs 目录本身保留
-        try:
-            for child in paths.thumb_dir().iterdir():
-                if child.is_file():
-                    child.unlink()
-        except OSError:
-            pass
+        # 目录本身保留；统计缓存已失效，下面的 cache_usage() 会重新 os.walk
+        self._invalidate_usage_cache()
         after = self.cache_usage()
         log.info("cache cleared freed=%d bytes=%d count=%d", freed, after["bytes"], after["count"])
         self.cacheChanged.emit(
@@ -403,6 +525,20 @@ class SettingsService(QObject):
         values = data.get("values") if isinstance(data, dict) else None
         if not isinstance(values, dict):
             raise BridgeError("EPARAM", "不是有效的配置文件")
+        # 版本 / 应用名不匹配直接拒绝，避免跨版本配置污染（P2-06）
+        raw_version = data.get("schemaVersion")
+        try:
+            version = int(raw_version)
+        except (TypeError, ValueError, OverflowError):
+            raise BridgeError("EPARAM", "配置文件版本无效") from None
+        if version != config.SCHEMA_VERSION:
+            raise BridgeError(
+                "EPARAM",
+                f"配置文件版本不兼容（需要 {config.SCHEMA_VERSION}，实际 {version}）",
+            )
+        app_name = str(data.get("app") or "").strip()
+        if app_name and app_name not in (config.APP_NAME_EN, config.APP_NAME):
+            raise BridgeError("EPARAM", "配置文件不属于本应用")
         return self.set_many({k: v for k, v in values.items() if k in config.DEFAULT_SETTINGS}, "ui")
 
     # ------------------------------------------------------------ 更新检查

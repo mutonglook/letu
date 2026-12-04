@@ -80,10 +80,14 @@ def install_excepthook() -> None:
         if issubclass(exc_type, KeyboardInterrupt):
             sys.__excepthook__(exc_type, exc_value, exc_tb)
             return
-        logger.error(
-            "uncaught exception: %s",
-            "".join(traceback.format_exception(exc_type, exc_value, exc_tb)),
-        )
+        text = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+        logger.error("uncaught exception: %s", text)
+        # docstring 承诺打印 stderr；logger 的 StreamHandler 可能被改，这里显式兜底。
+        try:
+            sys.stderr.write(text)
+            sys.stderr.flush()
+        except (OSError, ValueError):
+            pass
 
     sys.excepthook = _hook
 

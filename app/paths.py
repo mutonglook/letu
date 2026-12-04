@@ -10,6 +10,28 @@ from pathlib import Path
 
 _APP_DIR_NAME = "Letu"
 
+# 缓存目录覆盖值（由 SettingsService.set("cacheDir") / 启动时写入）。
+# None 表示使用默认 user_data_dir()/Cache；所有目录解析统一走 cache_dir()。
+_CACHE_DIR_OVERRIDE: Path | None = None
+
+
+def set_cache_dir_override(path: str | Path | None) -> None:
+    """设置缓存目录覆盖值；传 None 或空串恢复默认目录。
+
+    这是 cacheDir 设置真正生效的唯一入口：thumb_dir() 派生自 cache_dir()，
+    因此缩略图与缓存占用统计会自动跟随覆盖值（P1-4）。
+    """
+    global _CACHE_DIR_OVERRIDE
+    if path is None or not str(path).strip():
+        _CACHE_DIR_OVERRIDE = None
+    else:
+        _CACHE_DIR_OVERRIDE = Path(str(path).strip())
+
+
+def cache_dir_override() -> Path | None:
+    """当前覆盖值（设置页/诊断用），未设置时返回 None。"""
+    return _CACHE_DIR_OVERRIDE
+
 
 def app_root() -> Path:
     """资源根目录：开发态 = letu3/；frozen = sys._MEIPASS（onedir 下即 _internal）。"""
@@ -66,6 +88,8 @@ def crash_log_file() -> Path:
 
 
 def cache_dir() -> Path:
+    if _CACHE_DIR_OVERRIDE is not None:
+        return _CACHE_DIR_OVERRIDE
     return user_data_dir() / "Cache"
 
 

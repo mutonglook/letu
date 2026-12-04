@@ -26,7 +26,6 @@ WM_NCCALCSIZE = 0x0083
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_WINDOW_CORNER_PREFERENCE = 33
 DWMWA_BORDER_COLOR = 34
-DWMWCP_DONOTROUND = 1
 DWMWCP_ROUND = 2
 
 _EDGE_FLAGS = {
@@ -108,16 +107,6 @@ class FramelessWindow(QMainWindow):
         )
         self._dwm_applied = True
 
-    def set_dwm_corner(self, rounded: bool) -> None:
-        hwnd = self._hwnd()
-        api = _dwm_api()
-        if not hwnd or api is None:
-            return
-        value = ctypes.c_int(DWMWCP_ROUND if rounded else DWMWCP_DONOTROUND)
-        api.DwmSetWindowAttribute(
-            hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ctypes.byref(value), ctypes.sizeof(value)
-        )
-
     # ------------------------------------------------------- native events
     def nativeEvent(self, event_type, message):  # noqa: N802 (Qt 命名)
         if sys.platform == "win32":
@@ -139,6 +128,8 @@ class FramelessWindow(QMainWindow):
     def changeEvent(self, event):  # noqa: N802
         super().changeEvent(event)
         if event.type() == QEvent.Type.WindowStateChange:
+            # 始终 0 margins：客户区铺满整个窗口，配合 WM_NCCALCSIZE 返回 0，
+            # 最大化时不会再多出系统边框的 8px 溢出（与 _apply_dwm 的注释一致）。
             self.setContentsMargins(QMargins(0, 0, 0, 0))
             state = self.window_state_name()
             # 最大化可能重置最小尺寸，这里重新压回去
@@ -176,7 +167,13 @@ class FramelessWindow(QMainWindow):
             return False
         if self.isMaximized() or self.isFullScreen():
             return False
-        return bool(handle.startSystemResize(Qt.Edge(value)))
+        # P1-18：left|top 这类组合位没有对应的 Qt.Edge 枚举成员，
+        # Qt.Edge(value) 会抛 ValueError；用 QFlags 包装（PySide6 也直接接受 int）。
+        try:
+            edges = Qt.Edges(value)
+        except (TypeError, ValueError):
+            edges = value
+        return bool(handle.startSystemResize(edges))
 
     # ------------------------------------------------------------ 窗口控制
     def toggle_maximize(self) -> str:

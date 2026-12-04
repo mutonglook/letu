@@ -1,8 +1,11 @@
 __pycache__/
 *.pyc
+.venv/
 build/_work/
+dist/
 _selftest/_out/
 _selftest/_tmp/
 _selftest/*.png
 _selftest/*.log
+_selftest/log-*.txt
 .workbuddy/

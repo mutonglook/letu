@@ -28,6 +28,39 @@ def bridge_error(code: str, message: str, detail: str | None = None) -> BridgeEr
     return BridgeError(code, message, detail)
 
 
+def as_int(
+    payload: dict[str, Any], key: str, default: int | None = None, code: str = "EPARAM"
+) -> int | None:
+    """读取 payload[key] 转 int；非法值抛 BridgeError(code) 而非原生 ValueError。
+
+    raw 为 None / 空串时返回 default；default 为 None 时视为必填，缺失同样抛错。
+    """
+    raw = payload.get(key)
+    if raw is None or raw == "":
+        if default is None:
+            raise BridgeError(code, f"{key} 必须是整数")
+        return default
+    try:
+        return int(raw)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise BridgeError(code, f"{key} 必须是整数") from exc
+
+
+def as_float(
+    payload: dict[str, Any], key: str, default: float | None = None, code: str = "EPARAM"
+) -> float | None:
+    """读取 payload[key] 转 float；非法值抛 BridgeError(code) 而非原生 ValueError。"""
+    raw = payload.get(key)
+    if raw is None or raw == "":
+        if default is None:
+            raise BridgeError(code, f"{key} 必须是数字")
+        return default
+    try:
+        return float(raw)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise BridgeError(code, f"{key} 必须是数字") from exc
+
+
 def _parse_payload(raw: str | None) -> dict[str, Any]:
     if raw is None:
         return {}
@@ -76,13 +109,15 @@ def bridge_method(name: str | None = None) -> Callable[[Callable[..., Any]], Any
             except Exception as exc:  # noqa: BLE001 - 桥层兜底，绝不抛出
                 ok = False
                 log.exception("%s crashed", method_name)
+                # detail 可能含完整路径等敏感信息：只写日志，绝不回传前端。
+                log.debug("%s detail: %s: %s", method_name, type(exc).__name__, exc)
                 envelope = {
                     "ok": False,
                     "data": None,
                     "error": {
                         "code": "EINTERNAL",
                         "message": "内部错误",
-                        "detail": f"{type(exc).__name__}: {exc}",
+                        "detail": None,
                     },
                 }
             elapsed = (time.perf_counter() - started) * 1000.0

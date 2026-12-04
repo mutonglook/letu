@@ -24,7 +24,7 @@ from app.service.shot_service import ShotService
 
 log = logging_setup.get_logger("bridge.shot")
 
-FILE_STEM = "乐图截图"
+FILE_STEM = "Screenshot"
 CLOSE_DELAY_MS = 700
 CONFIRM_TIMEOUT_MS = 60000
 
@@ -85,13 +85,13 @@ class ShotBridge(QObject):
         return target
 
     def _unique_path(self, folder: Path) -> Path:
-        """`乐图截图-YYYYMMDD-HHmmss.png`，已存在就加 -2/-3…（绝不覆盖）。"""
-        stamp = time.strftime("%Y%m%d-%H%M%S")
-        candidate = folder / f"{FILE_STEM}-{stamp}.png"
+        """`Screenshot_YYYYMMDD_HHMMSS.png`，已存在就加 _2/_3…（绝不覆盖）。"""
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        candidate = folder / f"{FILE_STEM}_{stamp}.png"
         if not candidate.exists():
             return candidate
         for index in range(2, 1000):
-            candidate = folder / f"{FILE_STEM}-{stamp}-{index}.png"
+            candidate = folder / f"{FILE_STEM}_{stamp}_{index}.png"
             if not candidate.exists():
                 return candidate
         raise BridgeError("EIO", "文件名冲突过多，无法保存")
@@ -113,7 +113,17 @@ class ShotBridge(QObject):
         """覆盖层页面就绪后调用；抓屏已经在窗口显示之前做完，这里直接返回快照。"""
         trigger = str(payload.get("trigger") or "hotkey")
         if self._snapshot is None:
-            snapshot = self._service.grab()
+            try:
+                snapshot = self._service.grab()
+            except BridgeError as err:
+                # 抓屏失败也走契约 error 信号，再抛出交给统一信封。
+                QTimer.singleShot(
+                    0,
+                    lambda c=err.code, m=err.message: self.error.emit(
+                        _dumps({"code": c, "message": m})
+                    ),
+                )
+                raise
             self._snapshot = snapshot
         snapshot = dict(self._snapshot)
         self._started = True
@@ -230,8 +240,13 @@ class ShotBridge(QObject):
         if action == "pin":
             self._pin_seq += 1
             pin_id = f"pin_{self._pin_seq}"
-            self._pins[pin_id] = composed.copy()
-            QTimer.singleShot(0, lambda: self.pinCreated.emit(pin_id, composed))
+            # emit 必须指向保存在 _pins 中的副本：下面 composed.close() 只作用于
+            # 原对象，延迟回调里若拿到已 close 的图，tobytes() 会抛 ValueError。
+            pin_image = composed.copy()
+            self._pins[pin_id] = pin_image
+            QTimer.singleShot(
+                0, lambda pid=pin_id, img=pin_image: self.pinCreated.emit(pid, img)
+            )
         composed.close()
 
         bytes_written = int(saved_path.stat().st_size) if saved_path else 0
@@ -272,7 +287,7 @@ class ShotBridge(QObject):
         suggested = str(payload.get("suggestedName") or "").strip()
         folder = self._save_dir()
         if not suggested:
-            suggested = f"{FILE_STEM}-{time.strftime('%Y%m%d-%H%M%S')}.png"
+            suggested = f"{FILE_STEM}_{time.strftime('%Y%m%d_%H%M%S')}.png"
         target, _ = QFileDialog.getSaveFileName(
             self._window, "保存截图", str(folder / suggested), "PNG (*.png)"
         )

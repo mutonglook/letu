@@ -143,7 +143,12 @@
       keyOpen: 'Ctrl+O',
       keyPrevNext: 'Left|Right',
       keyFitWindow: '0',
-      keyScreenshot: 'Ctrl+Shift+S'
+      keyScreenshot: 'Ctrl+Shift+S',
+      /* T04 截图三项：默认值必须与 config.DEFAULT_SETTINGS 一致，
+         否则 applySettings 的白名单拷贝不到后端下发的 false。 */
+      screenshotTool: true,
+      afterShot: 'copy',
+      screenshotDir: ''
     },
     /* 浮层 */
     menuOpen: false,
@@ -153,12 +158,30 @@
     galleryMinCell: 168
   };
 
+  /** 解码失败后的延时跳图句柄；用户导航或串图时立即取消。 */
+  var decodeFailTimer = null;
+  var decodeFailPath = null;
+
+  function cancelDecodeFailJump() {
+    if (decodeFailTimer) {
+      clearTimeout(decodeFailTimer);
+      decodeFailTimer = null;
+    }
+    decodeFailPath = null;
+  }
+
   var idle = null;
   var viewStateTimer = null;
   var sharpTimer = null;
   var infoRequestId = 0;
+  /** 会话恢复时暂存首帧的 viewState（zoom/pan/zoomMode），首帧 onload 后消费。 */
+  var pendingViewState = null;
   var thumbsRequested = {};
   var cellMap = {};
+  /** 图库分批：当前筛选/排序后的绝对索引序列，以及已建 cell 的数量。 */
+  var galleryIndices = [];
+  var galleryRendered = 0;
+  var GALLERY_BATCH = 40;
   var menuLayer = false;
   var infoLayer = false;
   var dragCounter = 0;
@@ -323,6 +346,8 @@
       setPane('viewer');
       var view = payload.viewState || {};
       State.mode = view.zoomMode === 'fit' ? 'fit' : (view.zoomMode || 'fit');
+      // 保存整份视图状态：首帧只能恢复 zoomMode，缩放/平移要等 onload 后才有布局可算。
+      pendingViewState = view;
       renderImageMeta();
       loadImage();
     } else {
@@ -360,7 +385,13 @@
       if (!paths.length) {
         return;
       }
-      var mode = State.settings.dropBehavior === 'replace' ? 'replace' : 'append';
+      var behavior = State.settings.dropBehavior;
+      var mode = behavior === 'replace' ? 'replace' : 'append';
+      if (behavior === 'newWindow') {
+        // 当前 Python 侧没有「新窗口打开」能力：按契约回退到追加，功能不丢。
+        Letu.toast('已追加到当前列表（暂不支持新窗口）');
+        mode = 'append';
+      }
       if (State.items.length === 0) {
         mode = 'replace';
       }
@@ -399,6 +430,8 @@
 
     Py.on('viewer', 'imageChanged', function (payload) {
       var data = payload || {};
+      pendingViewState = null;   // 用户导航后，过期的会话恢复状态不再生效
+      cancelDecodeFailJump();    // 已经换图，失败延时跳转必须作废
       State.index = data.index || 0;
       State.total = data.total || State.total;
       State.image = data.image || null;
@@ -426,13 +459,25 @@
       if (State.image && data.path && data.path !== State.image.path) {
         return;
       }
+      cancelDecodeFailJump();
       el.photoWrap.classList.remove('loading');
       showImageError(data.message || '无法解码此文件');
       Letu.toast('这张图打不开，已跳到下一张', 'error');
-      // 解码失败自动跳到下一张（拍板决策）
-      var nextIndex = State.index + 1;
+      // 解码失败自动跳到下一张（拍板决策），但要能被用户导航取消。
+      var failedIndex = State.index;
+      var failedPath = State.image && State.image.path;
+      var nextIndex = failedIndex + 1;
       if (nextIndex < State.total) {
-        setTimeout(function () {
+        decodeFailPath = failedPath;
+        decodeFailTimer = setTimeout(function () {
+          decodeFailTimer = null;
+          var path = decodeFailPath;
+          decodeFailPath = null;
+          // 复核：期间没换图、索引仍是原失败图，才执行跳转。
+          if (!path || !State.image || State.image.path !== path ||
+              State.index !== failedIndex) {
+            return;
+          }
           Py.call('viewer', 'goTo', { index: nextIndex }).catch(function () {});
         }, 600);
       }
@@ -632,10 +677,21 @@
       renderImageMeta();
     }
 
+    var pending = pendingViewState;
     var keepMode = State.mode;
     var keepZoom = State.zoom;
     var keepPanX = State.panX;
     var keepPanY = State.panY;
+    if (pending) {
+      // 会话恢复：zoomMode 之外还要还原缩放/平移；free 不能被降级成 fit。
+      keepMode = pending.zoomMode === 'actual' || pending.zoomMode === 'free'
+        ? pending.zoomMode : 'fit';
+      if (typeof pending.zoom === 'number' && pending.zoom > 0) {
+        keepZoom = pending.zoom;
+      }
+      if (typeof pending.panX === 'number') { keepPanX = pending.panX; }
+      if (typeof pending.panY === 'number') { keepPanY = pending.panY; }
+    }
 
     // 布局尺寸一律用原图尺寸：zoom 因此等价于「相对原图的百分比」，
     // 100% 才真的是 1 图像像素 : 1 CSS 像素（arch §5.2 / §7.5）。
@@ -648,7 +704,17 @@
     img.onload = function () {
       el.photoWrap.classList.remove('loading');
       img.classList.add('ready');
-      if (keepMode === 'free' && keepZoom > 0) {
+      if (pending) {
+        // 首帧：整份视图状态（模式 + 缩放 + 平移）一次落位。
+        pendingViewState = null;
+        State.mode = keepMode;
+        State.zoom = clampZoom(keepZoom);
+        State.panX = keepPanX;
+        State.panY = keepPanY;
+        clampPan();
+        applyTransform(false);
+        syncZoomUi();
+      } else if (keepMode === 'free' && keepZoom > 0) {
         // 分辨率升级时保持当前视图，不跳动
         State.zoom = clampZoom(keepZoom);
         State.panX = keepPanX;
@@ -746,6 +812,38 @@
     State.panY = Math.min(maxY, Math.max(-maxY, State.panY));
   }
 
+  /**
+   * CSS transform: translate(pan) rotate(θ) scaleX(±1) scale(z)。
+   * 锚点换算必须先逆旋转、逆翻转再除缩放，否则 R/F 后光标锚点会漂移。
+   * 入参/出参均以「舞台中心 / 图片中心」为原点，单位 px。
+   */
+  function screenToImage(dx, dy) {
+    var rad = (State.rotation || 0) * Math.PI / 180;
+    var cos = Math.cos(rad);
+    var sin = Math.sin(rad);
+    var vx = dx - State.panX;
+    var vy = dy - State.panY;
+    var rx = vx * cos + vy * sin;         // 逆旋转
+    var ry = -vx * sin + vy * cos;
+    if (State.flipped) { rx = -rx; }      // 逆 scaleX（±1 自逆）
+    return { x: rx, y: ry };              // 再除 zoom 才是图片坐标
+  }
+
+  function imageToScreen(ux, uy, zoom) {
+    var rad = (State.rotation || 0) * Math.PI / 180;
+    var cos = Math.cos(rad);
+    var sin = Math.sin(rad);
+    var fx = ux * zoom * (State.flipped ? -1 : 1);  // 正 scaleX + scale
+    var fy = uy * zoom;
+    return {
+      x: fx * cos - fy * sin,             // 正旋转
+      y: fx * sin + fy * cos
+    };
+  }
+
+  /** 上一个 transform 动画的 busy 结清句柄（避免重复 beginBusy 泄漏）。 */
+  var transformBusyDone = null;
+
   function applyTransform(animate) {
     var img = el.photo;
     if (!img) {
@@ -755,15 +853,37 @@
       State.panY.toFixed(2) + 'px) rotate(' + State.rotation + 'deg) scaleX(' +
       (State.flipped ? -1 : 1) + ') scale(' + State.zoom.toFixed(4) + ')';
 
-    if (animate) {
-      img.classList.add('animating');
+    if (transformBusyDone) {
+      // 上一次动画还没结束：先结清 busy，再决定是否开新一轮。
+      img.removeEventListener('transitionend', transformBusyDone);
+      transformBusyDone = null;
+      img.classList.remove('animating');
+      idle.endBusy();
+    }
+    var changed = img.style.transform !== transform;
+    var reduced = !!(window.Letu && Letu.prefersReducedMotion);
+    if (animate && changed && !reduced) {
       idle.beginBusy();
-      var done = function () {
-        img.classList.remove('animating');
-        idle.endBusy();
+      img.classList.add('animating');
+      var done = function (event) {
+        if (event && event.target !== img) {
+          img.addEventListener('transitionend', done, { once: true });
+          return;
+        }
+        if (event && event.propertyName && event.propertyName !== 'transform') {
+          // once:true 已被这次非 transform 事件消费，重新挂上等真正的 transform。
+          img.addEventListener('transitionend', done, { once: true });
+          return;
+        }
         img.removeEventListener('transitionend', done);
+        img.classList.remove('animating');
+        if (transformBusyDone === done) {
+          transformBusyDone = null;
+          idle.endBusy();
+        }
       };
-      img.addEventListener('transitionend', done);
+      transformBusyDone = done;
+      img.addEventListener('transitionend', done, { once: true });
     } else {
       img.classList.remove('animating');
     }
@@ -784,12 +904,16 @@
     var dy = ay - stage.h / 2;
     var prev = State.zoom || 1;
 
-    var imgX = (dx - State.panX) / prev;
-    var imgY = (dy - State.panY) / prev;
+    // 先逆旋转 / 逆翻转，再除旧 zoom，得到光标下的图片坐标。
+    var base = screenToImage(dx, dy);
+    var imgX = base.x / prev;
+    var imgY = base.y / prev;
 
     State.zoom = next;
-    State.panX = dx - imgX * next;
-    State.panY = dy - imgY * next;
+    // 新 pan 用同一组旋转 / 翻转正变换回去，锚点才不漂移。
+    var placed = imageToScreen(imgX, imgY, next);
+    State.panX = dx - placed.x;
+    State.panY = dy - placed.y;
     if (opts.mode) {
       State.mode = opts.mode;
     } else if (!opts.keepMode) {
@@ -1017,16 +1141,34 @@
     cellMap = {};
     resetThumbRequests();
 
-    var indices = sortedItems(filteredIndices());
-    if (!indices.length) {
+    galleryIndices = sortedItems(filteredIndices());
+    galleryRendered = 0;
+    if (!galleryIndices.length) {
       var empty = document.createElement('div');
       empty.className = 'ip-empty';
       empty.textContent = '没有匹配的图片';
       el.grid.appendChild(empty);
       return;
     }
+    appendGalleryBatch();
+  }
 
-    indices.forEach(function (index) {
+  /** 当前筛选/排序后的完整路径序列；Python 按 offset 切片，indices 是这里的绝对位置。 */
+  function galleryPaths() {
+    return galleryIndices.map(function (index) {
+      return (State.items[index] || {}).path;
+    });
+  }
+
+  /** 追加一批 cell（默认 40 个）并为这批请求缩略图，返回是否真的追加。 */
+  function appendGalleryBatch() {
+    var from = galleryRendered;
+    var to = Math.min(from + GALLERY_BATCH, galleryIndices.length);
+    if (from >= to) {
+      return false;
+    }
+    for (var i = from; i < to; i += 1) {
+      var index = galleryIndices[i];
       var item = State.items[index] || {};
       var cell = document.createElement('div');
       cell.className = 'cell' + (index === State.index ? ' current' : '');
@@ -1053,11 +1195,10 @@
 
       el.grid.appendChild(cell);
       cellMap[item.path] = img;
-    });
-
-    requestThumbs(indices.slice(0, 40).map(function (index) {
-      return State.items[index].path;
-    }), 0, 40);
+    }
+    galleryRendered = to;
+    requestThumbs(galleryPaths(), from, to - from);
+    return true;
   }
 
   function updateGallerySub() {
@@ -1096,8 +1237,18 @@
   function onThumbsChunk(payload) {
     var data = payload || {};
     var thumbs = data.thumbs || [];
-    thumbs.forEach(function (thumb) {
-      var img = cellMap[thumb.path];
+    var indices = Array.isArray(data.indices) ? data.indices : null;
+    thumbs.forEach(function (thumb, i) {
+      var img = null;
+      // 优先按绝对索引回填（命中/未命中混排时不会错位），再退回 path。
+      var position = indices && typeof indices[i] === 'number' ? indices[i] : -1;
+      if (position >= 0 && galleryIndices[position] !== undefined) {
+        var item = State.items[galleryIndices[position]] || {};
+        img = cellMap[item.path];
+      }
+      if (!img && thumb.path) {
+        img = cellMap[thumb.path];
+      }
       if (!img) {
         return;
       }
@@ -1117,16 +1268,8 @@
     if (node.scrollTop + node.clientHeight < node.scrollHeight - 360) {
       return;
     }
-    var indices = sortedItems(filteredIndices());
-    var rendered = el.grid.childElementCount;
-    if (rendered >= indices.length) {
-      return;
-    }
-    var from = rendered;
-    var slice = indices.slice(from, from + 40).map(function (index) {
-      return State.items[index].path;
-    });
-    requestThumbs(slice, from, 40);
+    // rendered 计数随「已建 cell / 已请求批次」推进，不再用 childElementCount。
+    appendGalleryBatch();
   }
 
   function openGallery() {
@@ -1588,6 +1731,7 @@
       if (Number.isNaN(index)) {
         return;
       }
+      cancelDecodeFailJump();
       Py.call('viewer', 'goTo', { index: index }).then(function () {
         setPane('viewer');
       }).catch(function () {});
@@ -1957,6 +2101,7 @@
     if (!State.total) {
       return;
     }
+    cancelDecodeFailJump();   // 用户主动切图：取消失败图的延时跳转
     var bounded = Math.max(0, Math.min(index, State.total - 1));
     Py.call('viewer', 'goTo', { index: bounded }).catch(function (err) {
       Letu.toast((err && err.message) || '切换失败', 'error');

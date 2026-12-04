@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 from PySide6.QtCore import Qt, QTimer, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtGui import QKeySequence, QScreen, QShortcut
 from PySide6.QtWidgets import QStackedWidget
 
 from app import config, logging_setup
@@ -33,6 +33,12 @@ log = logging_setup.get_logger("shell.main_window")
 STATE_SAVE_DEBOUNCE_MS = 400
 SHOT_GRAB_DELAY_MS = 180   # 等主窗口真正从屏幕上消失再抓屏
 SHOW_FALLBACK_MS = 6000
+SETTINGS_ROUTE_DELAY_MS = 120
+
+# 影响全局热键的设置项：任一变化都要重新注册（effects 也可能直接带 "hotkey"）
+HOTKEY_SETTING_KEYS = frozenset(
+    ("keyOpen", "keyPrevNext", "keyFitWindow", "keyScreenshot")
+)
 
 
 class MainWindow(FramelessWindow):
@@ -52,8 +58,11 @@ class MainWindow(FramelessWindow):
         self._pending_paths: list[str] = []
         self._cli_mode = False
         self._closing = False
+        self._cleaned_up = False
         self._screen_hooked = False
+        self._dpi_screen = None
         self._overlay = None
+        self._shot_pending = False
         self._shot_route = "viewer"
 
         self.setWindowTitle(config.APP_NAME)
@@ -83,6 +92,16 @@ class MainWindow(FramelessWindow):
         self._fallback_timer = QTimer(self)
         self._fallback_timer.setSingleShot(True)
         self._fallback_timer.timeout.connect(self._on_show_fallback)
+
+        # P2-21：一次性回调改用成员 QTimer，closeEvent/_cleanup 里统一 stop，
+        # 避免 Python 对象销毁后 QTimer.singleShot 的回调打到悬空引用。
+        self._shot_timer = QTimer(self)
+        self._shot_timer.setSingleShot(True)
+        self._shot_timer.timeout.connect(self._grab_then_overlay)
+
+        self._settings_route_timer = QTimer(self)
+        self._settings_route_timer.setSingleShot(True)
+        self._settings_route_timer.timeout.connect(self._push_pending_settings_page)
 
         self.stateChanged.connect(self._on_window_state_changed)
         self._apply_initial_geometry()
@@ -147,10 +166,17 @@ class MainWindow(FramelessWindow):
         self.settings_app_bridge.emit_ready()
         self._settings_service.notify_changed([], "ui")
         if self._pending_settings_page:
-            page = self._pending_settings_page
-            self._pending_settings_page = ""
             # 页面 JS 的 QWebChannel 订阅比 loadFinished 晚一拍，延后一帧再推路由
-            QTimer.singleShot(120, lambda: self.settings_app_bridge.emit_route("settings", page))
+            self._settings_route_timer.start(SETTINGS_ROUTE_DELAY_MS)
+
+    def _push_pending_settings_page(self) -> None:
+        """延时把待推的设置子页送到设置页（成员定时器回调，见 P2-21）。"""
+        page = self._pending_settings_page
+        if not page:
+            return
+        self._pending_settings_page = ""
+        if hasattr(self, "settings_app_bridge"):
+            self.settings_app_bridge.emit_route("settings", page)
 
     def _on_settings_values_changed(self, raw: str) -> None:
         """把设置页/菜单/托盘的改动转发给看图页（立即生效）。"""
@@ -161,6 +187,11 @@ class MainWindow(FramelessWindow):
             return
         values = payload.get("values") or {}
         changed = payload.get("changedKeys") or []
+        effects = payload.get("effects") or []
+        # P1-3：快捷键改动必须立即重注册，不等重启。effects 是新增 wire 字段，
+        # 旧前端/旧调用方不带它时仍可由 changedKeys 命中。
+        if HOTKEY_SETTING_KEYS.intersection(changed) or "hotkey" in effects:
+            self.rebind_hotkeys()
         if "theme" in changed:
             # 主题必须同时打到两个 WebHost；设置页自己写入时也需要回推看图页。
             theme = str(values.get("theme") or "dark")
@@ -192,11 +223,16 @@ class MainWindow(FramelessWindow):
             self.start_screenshot("hotkey")
 
     def rebind_hotkeys(self) -> None:
-        """设置页改了快捷键后由 SettingsService 触发（也可以在 T05 接）。"""
+        """设置页改了快捷键后立即重注册（P1-3，无需重启）。
+
+        当前真正接线的全局动作只有 screenshot；keyOpen/keyPrevNext/keyFitWindow
+        属于预留动作，只作为「需要重绑定」的触发键，避免抢占系统级 Ctrl+O 等组合。
+        """
         if not hasattr(self, "_hotkeys"):
             return
         combo = str(self.settings.get("keyScreenshot", "Ctrl+Shift+S") or "")
-        self._hotkeys.rebind({"screenshot": combo})
+        report = self._hotkeys.rebind({"screenshot": combo})
+        log.info("hotkeys rebound after settings change -> %s", report)
 
     def start_screenshot(self, trigger: str = "hotkey") -> bool:
         """唤起覆盖层：hide 主窗口 → 抓屏 → 再建覆盖层（arch §5.3）。
@@ -208,39 +244,71 @@ class MainWindow(FramelessWindow):
         if not bool(self.settings.get("screenshotTool", True)):
             log.info("screenshot disabled by settings")
             return False
-        if getattr(self, "_overlay", None) is not None:
-            return False          # 已经在截图里，忽略重复触发
+        if getattr(self, "_overlay", None) is not None or self._shot_pending:
+            # 已在截图里（含 180ms 待抓屏窗口）→ 忽略重复触发（P1-12）
+            return False
 
+        self._shot_pending = True
         self._shot_route = self.current_route
         self._shot_trigger = trigger
         # 主窗口必须真的消失，否则底图里会拍到它（T04 验收 1）
         self.hide()
-        QTimer.singleShot(SHOT_GRAB_DELAY_MS, self._grab_then_overlay)
+        self._shot_timer.start(SHOT_GRAB_DELAY_MS)
         return True
 
     def _grab_then_overlay(self) -> None:
-        service = ShotService(self)
+        service: ShotService | None = None
         try:
+            service = ShotService(self)
             snapshot = service.grab()
+            overlay = OverlayWindow(
+                self.settings, self.app_bridge, self._shot_trigger, None,
+                service=service, snapshot=snapshot,
+            )
+            overlay.finished.connect(self._on_screenshot_finished)
+            self._overlay = overlay
+            overlay.start()
+            # 覆盖层已接管，此后由 _overlay 守卫防重入
+            self._shot_pending = False
         except BridgeError as err:
             log.warning("screenshot grab failed: %s", err.message)
-            service.cleanup()
-            self.show()
-            if hasattr(self, "app_bridge"):
-                self.app_bridge.emit_toast(err.message, "error")
-            return
+            self._on_shot_failed(err.message, service)
+        except Exception:  # noqa: BLE001 - 任何异常都不能让主窗口永久消失
+            log.exception("screenshot grab/create overlay failed")
+            self._on_shot_failed("截图失败，请重试", service)
+        finally:
+            self._shot_pending = False
+            if self._overlay is None and not self._closing and not self.isVisible():
+                # 没有覆盖层接管 → 无条件恢复主窗口（P1-13）
+                self.show()
 
-        overlay = OverlayWindow(
-            self.settings, self.app_bridge, self._shot_trigger, None,
-            service=service, snapshot=snapshot,
-        )
-        self._overlay = overlay
-        overlay.finished.connect(self._on_screenshot_finished)
-        overlay.start()
+    def _on_shot_failed(self, message: str, service: ShotService | None) -> None:
+        """抓屏/建窗失败：清理半成品、恢复主窗口并 toast。"""
+        overlay = getattr(self, "_overlay", None)
+        self._overlay = None
+        if overlay is not None:
+            try:
+                overlay.close()
+            except Exception:  # noqa: BLE001
+                log.warning("failed to close half-initialized overlay", exc_info=True)
+        if service is not None:
+            try:
+                service.cleanup()
+            except Exception:  # noqa: BLE001
+                log.warning("shot service cleanup failed", exc_info=True)
+        if not self._closing and not self.isVisible():
+            self.show()
+        if hasattr(self, "app_bridge"):
+            self.app_bridge.emit_toast(message, "error")
 
     def _on_screenshot_finished(self, reason: str) -> None:
         log.info("screenshot finished reason=%s", reason)
         self._overlay = None
+        self._shot_pending = False
+        if self._closing:
+            # 退出流程中关闭覆盖层会发 finished("cancelled")：只清理，
+            # 绝不能 show()/raise_()，否则主窗口闪现、焦点错乱（P1-14）
+            return
         self.show()
         self.raise_()
         self.activateWindow()
@@ -430,17 +498,50 @@ class MainWindow(FramelessWindow):
         if handle is None:
             return
         handle.screenChanged.connect(self._on_screen_changed)
-        screen = handle.screen()
-        if screen is not None:
-            screen.logicalDotsPerInchChanged.connect(self._on_dpi_changed)
+        self._hook_screen_dpi(handle.screen())
         self._screen_hooked = True
 
+    def _hook_screen_dpi(self, screen) -> None:
+        """连接当前屏幕的 DPI 变化信号（P1-17）。"""
+        if screen is None:
+            return
+        try:
+            screen.logicalDotsPerInchChanged.connect(self._on_dpi_changed)
+        except (RuntimeError, TypeError):
+            log.debug("failed to hook screen dpi", exc_info=True)
+            return
+        self._dpi_screen = screen
+
+    def _unhook_screen_dpi(self) -> None:
+        screen = getattr(self, "_dpi_screen", None)
+        if screen is None:
+            return
+        self._dpi_screen = None
+        try:
+            screen.logicalDotsPerInchChanged.disconnect(self._on_dpi_changed)
+        except (RuntimeError, TypeError):
+            log.debug("dpi disconnect failed (screen already gone)")
+
+    def _emit_dpr_all(self) -> None:
+        """viewer / settings 两个 AppBridge 都要收到 dprChanged（P1-17）。"""
+        for bridge in (getattr(self, "app_bridge", None),
+                       getattr(self, "settings_app_bridge", None)):
+            if bridge is not None:
+                bridge.emit_dpr()
+
     def _on_screen_changed(self, *_args) -> None:
-        self.app_bridge.emit_dpr()
+        # 跨屏移动：旧屏的 DPI 监听迁到新屏，否则新屏改缩放收不到事件
+        new_screen = _args[0] if _args and isinstance(_args[0], QScreen) else None
+        if new_screen is None:
+            handle = self.windowHandle()
+            new_screen = handle.screen() if handle is not None else None
+        self._unhook_screen_dpi()
+        self._hook_screen_dpi(new_screen)
+        self._emit_dpr_all()
         self.mark_state_dirty()
 
     def _on_dpi_changed(self, *_args) -> None:
-        self.app_bridge.emit_dpr()
+        self._emit_dpr_all()
 
     def _on_window_state_changed(self, state: str) -> None:
         if hasattr(self, "app_bridge"):
@@ -450,40 +551,71 @@ class MainWindow(FramelessWindow):
             self.settings_app_bridge.emit_window_state()
 
     def request_close(self) -> None:
-        """关闭键 / 菜单退出。closeAction 决定是退出还是进托盘（T05）。"""
+        """关闭键 / 菜单退出。closeAction 决定直接退出还是先确认（P1-19/P1-20）。"""
         if self._closing:
             return
-        self._closing = True
-        self._state_timer.stop()
-        self._flush_state()
         action = str(self.settings.get("closeAction", "quit"))
-        if action == "tray":
-            # 托盘在 T05 实装；本轮先隐藏，进程留着
-            self.hide()
-            self._closing = False
-            return
+        if action == "ask":
+            from PySide6.QtWidgets import QMessageBox
+
+            answer = QMessageBox.question(
+                self,
+                config.APP_NAME,
+                "确定要退出乐图吗？未保存的操作可能会丢失。",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        elif action == "tray":
+            # 托盘未实装：hide() 后任务栏/托盘都没有恢复入口，只能杀进程（P1-20）。
+            # 在托盘图标 + 全局恢复热键实装前，显式回退为退出。
+            log.info("closeAction=tray: tray not implemented, fallback to quit")
+        elif action != "quit":
+            log.warning("unknown closeAction %r, fallback to quit", action)
+
+        self._closing = True
+        self._cleanup()
         from PySide6.QtWidgets import QApplication
 
         QApplication.quit()
 
-    def closeEvent(self, event) -> None:  # noqa: N802
+    def _cleanup(self) -> None:
+        """两条关闭路径共用的清理，幂等（P2-24）。"""
+        if self._cleaned_up:
+            return
+        self._cleaned_up = True
+        self._shot_timer.stop()
+        self._settings_route_timer.stop()
         self._state_timer.stop()
+        self._fallback_timer.stop()
         self._flush_state()
         if hasattr(self, "_settings_service"):
             self._settings_service.flush()
         if hasattr(self, "_hotkeys"):
             self._hotkeys.unregister_all()
+        self._unhook_screen_dpi()
         if getattr(self, "_overlay", None) is not None:
-            self._overlay.close()
+            overlay = self._overlay
             self._overlay = None
+            # finished("cancelled") 会回到 _on_screenshot_finished；此时 _closing=True，只清理
+            overlay.close()
+        self._shot_pending = False
         self._images.shutdown()
         self._thumbs.shutdown()
+
+    def closeEvent(self, event) -> None:  # noqa: N802
+        self._closing = True
+        self._cleanup()
         super().closeEvent(event)
 
     def open_paths_from_instance(self, paths: list[str]) -> None:
         """单实例转发进来的路径。"""
         if not paths:
             return
+        # P1-15：必须置位，否则 has_pending_paths() 返回 False，
+        # viewer_bridge.init() 会恢复上次会话而不是打开转发文件。
+        self._cli_mode = True
         if self.isMinimized():
             self.showNormal()
         self.raise_()

@@ -286,7 +286,9 @@ class ShotService(QObject):
         except (OSError, ValueError):
             piece = None
         if piece is not None:
-            canvas.paste(piece, (0, 0))
+            # 用 piece 自身 alpha 作 mask：越界处 PIL 补的是 (0,0,0,0)，
+            # 直接 paste 会把透明带进导出图；以 alpha 作 mask 保留底层不透明黑。
+            canvas.paste(piece, (0, 0), piece)
             piece.close()
         image.close()
         return canvas

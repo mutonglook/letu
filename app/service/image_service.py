@@ -7,6 +7,7 @@ token 机制：新请求让旧 token 失效，结果回来时校验，避免连�
 from __future__ import annotations
 
 import io
+import threading
 import time
 from collections import OrderedDict
 from dataclasses import dataclass
@@ -212,7 +213,7 @@ class _DecodeSignals(QObject):
 class _DecodeTask(QRunnable):
     """后台解码一张图，写出预览 PNG/JPEG 并回报尺寸。"""
 
-    def __init__(self, token: str, path: str, max_edge: int, tmp_dir: Path) -> None:
+    def __init__(self, token: str, path: str, max_edge: int | None, tmp_dir: Path) -> None:
         super().__init__()
         self.setAutoDelete(True)
         self.token = token
@@ -228,13 +229,20 @@ class _DecodeTask(QRunnable):
             payload["decodeMs"] = int(round((time.perf_counter() - started) * 1000.0))
             self.signals.done.emit(payload)
         except BridgeError as err:
+            # token 必须随失败载荷回传，_on_failed 才能丢弃过期失败（P1-6）
             self.signals.failed.emit(
-                {"path": self.path, "code": err.code, "message": err.message}
+                {
+                    "token": self.token,
+                    "path": self.path,
+                    "code": err.code,
+                    "message": err.message,
+                }
             )
         except Exception as exc:  # noqa: BLE001 - worker 绝不抛出
             log.exception("decode failed: %s", self.path)
             self.signals.failed.emit(
                 {
+                    "token": self.token,
                     "path": self.path,
                     "code": "EDECODE",
                     "message": f"无法解码此文件（{type(exc).__name__}）",
@@ -243,7 +251,7 @@ class _DecodeTask(QRunnable):
 
 
 # ------------------------------------------------------------------ decode
-def decode_preview(token: str, path: str, max_edge: int, tmp_dir: Path) -> dict[str, Any]:
+def decode_preview(token: str, path: str, max_edge: int | None, tmp_dir: Path) -> dict[str, Any]:
     """解码 + EXIF 转正 + 缩放到 max_edge + 落盘 temp。返回 wire 字段。"""
     source = Path(path)
     if not source.exists():
@@ -274,13 +282,21 @@ def decode_preview(token: str, path: str, max_edge: int, tmp_dir: Path) -> dict[
         else:
             natural_width, natural_height = file_width, file_height
 
-        target_edge = max(64, int(min(int(max_edge or config.MAX_DECODE_EDGE), config.MAX_DECODE_EDGE)))
+        # max_edge=None：不降采样/原始像素（共享契约，kind="full" 用）
+        target_edge: int | None
+        if max_edge is None:
+            target_edge = None
+        else:
+            target_edge = max(
+                64, int(min(int(max_edge or config.MAX_DECODE_EDGE), config.MAX_DECODE_EDGE))
+            )
 
         # JPEG 先 draft 到 1/2、1/4、1/8，速度快 3-5 倍（arch R4 ④）
-        try:
-            handle.draft("RGB", (target_edge, target_edge))
-        except Exception:  # noqa: BLE001 - 非 JPEG 会忽略
-            pass
+        if target_edge is not None:
+            try:
+                handle.draft("RGB", (target_edge, target_edge))
+            except Exception:  # noqa: BLE001 - 非 JPEG 会忽略
+                pass
 
         try:
             frame = ImageOps.exif_transpose(handle)
@@ -290,7 +306,7 @@ def decode_preview(token: str, path: str, max_edge: int, tmp_dir: Path) -> dict[
         oriented_width, oriented_height = frame.size
         scale = 1.0
         longest = max(oriented_width, oriented_height)
-        if longest > target_edge:
+        if target_edge is not None and longest > target_edge:
             scale = target_edge / float(longest)
         if scale < 1.0:
             resized = (
@@ -399,7 +415,8 @@ class ImageService(QObject):
 
     decoded = Signal(dict)
     failed = Signal(dict)
-    busyChanged = Signal(bool)
+    # 载荷为 {"busy": bool, "reason": "decode"|"scan"|"thumb"}（共享契约）
+    busyChanged = Signal(dict)
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -408,17 +425,22 @@ class ImageService(QObject):
         self._token_seq = 0
         self._latest_token: str | None = None
         self._tasks: dict[str, _DecodeTask] = {}
-        self._cache: OrderedDict[str, Image.Image] = OrderedDict()
+        # key = (path, max_edge|None, mtime_ns)；None 表示不降采样/原始像素
+        self._cache: OrderedDict[tuple[str, int | None, int], Image.Image] = OrderedDict()
+        # worker 线程与主线程都会读写 _cache，整个 check-act 序列必须加锁（P1-8）
+        self._cache_lock = threading.RLock()
         self._rotations: dict[str, RotationState] = {}
         self._tmp = paths.temp_dir()
         self._active = 0
+        self._busy_counts: dict[str, int] = {}
+        self._busy_active = False
 
     # ------------------------------------------------------------ scheduling
     def next_token(self) -> str:
         self._token_seq += 1
         return f"t{self._token_seq}"
 
-    def request(self, path: str, max_edge: int) -> str:
+    def request(self, path: str, max_edge: int | None) -> str:
         """请求预览解码；返回 token。旧 token 结果会被丢弃。"""
         token = self.next_token()
         self._latest_token = token
@@ -428,7 +450,7 @@ class ImageService(QObject):
         self._tasks[token] = task
         self._active += 1
         if self._active == 1:
-            self.busyChanged.emit(True)
+            self._set_busy(True, "decode")
         self._pool.start(task)
         return token
 
@@ -439,15 +461,26 @@ class ImageService(QObject):
         if token != self._latest_token:
             # 过期结果：删临时文件，丢弃（arch R4 ②）
             self._discard_temp(payload.get("url"))
+            self._discard_token_temp(token)
             return
         self.decoded.emit(payload)
 
     def _on_failed(self, payload: dict[str, Any]) -> None:
-        path = str(payload.get("path") or "")
+        token = str(payload.get("token") or "")
+        self._tasks.pop(token, None)
         self._release_busy()
-        for token, task in list(self._tasks.items()):
-            if task.path == path:
-                self._tasks.pop(token, None)
+        if not token:
+            # 兼容旧 worker 载荷：按 path 兜底清理
+            path = str(payload.get("path") or "")
+            for task_token, task in list(self._tasks.items()):
+                if task.path == path:
+                    self._tasks.pop(task_token, None)
+        if token and token != self._latest_token:
+            # 过期失败：只清临时文件，绝不 emit 把错误挂到新图上（P1-6）
+            self._discard_temp(payload.get("url"))
+            self._discard_token_temp(token)
+            log.debug("discard stale decode failure token=%s", token)
+            return
         if payload.get("code") not in ("ENOENT",):
             log.warning("decode failed %s: %s", payload.get("path"), payload.get("message"))
         self.failed.emit(payload)
@@ -455,7 +488,35 @@ class ImageService(QObject):
     def _release_busy(self) -> None:
         self._active = max(0, self._active - 1)
         if self._active == 0:
-            self.busyChanged.emit(False)
+            self._set_busy(False, "decode")
+
+    # --------------------------------------------------------------- busy
+    def _set_busy(self, busy: bool, reason: str) -> None:
+        """按 reason 计数，只有整体忙闲状态翻转时才 emit，避免互相覆盖。"""
+        reason = str(reason or "decode")
+        count = max(0, self._busy_counts.get(reason, 0) + (1 if busy else -1))
+        self._busy_counts[reason] = count
+        active = any(value > 0 for value in self._busy_counts.values())
+        if active != self._busy_active:
+            self._busy_active = active
+            self.busyChanged.emit({"busy": bool(active), "reason": reason})
+
+    def set_busy(self, busy: bool, reason: str = "decode") -> None:
+        """供 bridge 在 scanFolder / 缩略图请求前后成对调用（共享契约）。
+
+        reason 取 "decode" / "scan" / "thumb"；bridge 可直接原样转发本信号载荷。
+        """
+        self._set_busy(bool(busy), reason)
+
+    # ------------------------------------------------------------ temp files
+    def _discard_token_temp(self, token: str | None) -> None:
+        if not token:
+            return
+        for suffix in (".png", ".jpg"):
+            try:
+                (self._tmp / f"preview_{token}{suffix}").unlink(missing_ok=True)
+            except OSError:
+                pass
 
     def _discard_temp(self, url: str | None) -> None:
         if not url:
@@ -464,8 +525,19 @@ class ImageService(QObject):
             from urllib.parse import unquote, urlparse
 
             parsed = urlparse(url)
-            if parsed.scheme == "file":
-                Path(unquote(parsed.path.lstrip("/"))).unlink(missing_ok=True)
+            if parsed.scheme != "file":
+                return
+            path_part = unquote(parsed.path)
+            netloc = unquote(parsed.netloc)
+            if netloc:
+                # UNC: file://server/share/a.png -> //server/share/a.png（P2-09）
+                target = Path(f"//{netloc}{path_part}")
+            else:
+                # 本地 file:///C:/... 或 file:///tmp/...
+                if len(path_part) > 2 and path_part[0] == "/" and path_part[2] == ":":
+                    path_part = path_part[1:]
+                target = Path(path_part)
+            target.unlink(missing_ok=True)
         except (OSError, ValueError):
             pass
 
@@ -495,45 +567,84 @@ class ImageService(QObject):
         return self._rotations[path]
 
     # ----------------------------------------------------------------- pixels
-    def _cache_store(self, path: str, image: Image.Image) -> None:
-        self._cache[path] = image
-        self._cache.move_to_end(path)
-        while len(self._cache) > config.IMAGE_CACHE_SIZE:
-            self._cache.popitem(last=False)
+    def _cache_key(self, path: str, max_edge: int | None) -> tuple[str, int | None, int]:
+        """缓存键含解码边长与 mtime：预热 2048 不再覆盖 4096，替换文件不再读旧图。"""
+        try:
+            mtime_ns = Path(path).stat().st_mtime_ns
+        except OSError:
+            mtime_ns = 0
+        return (path, max_edge, mtime_ns)
 
-    def load_upright(self, path: str, max_edge: int = config.MAX_DECODE_EDGE) -> Image.Image:
-        """按 EXIF 转正并限制最大边，供复制/另存用。带 3 张 LV 缓存。"""
-        cached = self._cache.get(path)
+    def _cache_get(self, key: tuple[str, int | None, int]) -> Image.Image | None:
+        """get + move_to_end 的 check-act 序列整体加锁（P1-8）。"""
+        with self._cache_lock:
+            cached = self._cache.get(key)
+            if cached is not None:
+                self._cache.move_to_end(key)
+            return cached
+
+    def _cache_store(self, key: tuple[str, int | None, int], image: Image.Image) -> None:
+        with self._cache_lock:
+            self._cache[key] = image
+            self._cache.move_to_end(key)
+            while len(self._cache) > config.IMAGE_CACHE_SIZE:
+                self._cache.popitem(last=False)
+
+    def load_upright(
+        self, path: str, max_edge: int | None = config.MAX_DECODE_EDGE
+    ) -> Image.Image:
+        """按 EXIF 转正并限制最大边，供复制/另存用。带 3 张 LRU 缓存。
+
+        共享契约：`max_edge=None` 表示**不降采样**，返回原始像素（导出路径用）。
+        """
+        if max_edge is None:
+            edge: int | None = None
+        else:
+            try:
+                parsed = int(max_edge)
+            except (TypeError, ValueError, OverflowError):
+                parsed = config.MAX_DECODE_EDGE
+            edge = parsed if parsed > 0 else None
+
+        key = self._cache_key(path, edge)
+        cached = self._cache_get(key)
         if cached is not None:
-            self._cache.move_to_end(path)
             return cached
         source = Path(path)
         if not source.exists():
             raise BridgeError("ENOENT", "文件不存在")
         try:
             with Image.open(source) as handle:
-                try:
-                    handle.draft("RGB", (max_edge, max_edge))
-                except Exception:  # noqa: BLE001
-                    pass
+                if edge is not None:
+                    try:
+                        handle.draft("RGB", (edge, edge))
+                    except Exception:  # noqa: BLE001 - 非 JPEG 会忽略
+                        pass
                 frame = ImageOps.exif_transpose(handle)
                 frame = frame.copy()
         except Exception as exc:  # noqa: BLE001
             raise BridgeError("EDECODE", "无法解码此文件", f"{type(exc).__name__}: {exc}") from exc
 
-        longest = max(frame.size)
-        if longest > max_edge:
-            scale = max_edge / float(longest)
-            frame = frame.resize(
-                (max(1, int(round(frame.width * scale))), max(1, int(round(frame.height * scale)))),
-                Image.Resampling.LANCZOS,
-            )
-        self._cache_store(path, frame)
+        if edge is not None:
+            longest = max(frame.size)
+            if longest > edge:
+                scale = edge / float(longest)
+                frame = frame.resize(
+                    (max(1, int(round(frame.width * scale))), max(1, int(round(frame.height * scale)))),
+                    Image.Resampling.LANCZOS,
+                )
+        self._cache_store(key, frame)
         return frame
 
-    def render(self, path: str, rotation: int, flipped: bool) -> Image.Image:
-        """应用旋转/翻转后的最终像素。"""
-        frame = self.load_upright(path)
+    def render(
+        self,
+        path: str,
+        rotation: int,
+        flipped: bool,
+        max_edge: int | None = config.MAX_DECODE_EDGE,
+    ) -> Image.Image:
+        """应用旋转/翻转后的最终像素；max_edge=None 保留原始像素。"""
+        frame = self.load_upright(path, max_edge)
         result = frame
         if rotation % 360:
             # PIL 的 rotate 是逆时针，这里转成顺时针语义
