@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html data-page-node-id="IZ61ck7xKCKcfNGBaOl3NS" lang="zh-CN">
+<head data-page-node-id="nv0Mtw0UYIjpEqXWzIas0U">
+<script data-page-node-id="SEdf5fEbIo1DZFqweBUD8s" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="5pqkHQxtoOXOjUPy3xbTfM" charset="UTF-8">
+<meta data-page-node-id="DurtCMlCczKXKc3509PoM0" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="7oeG2r2HjPOb7XgcjHJVqW" data-pnid-children="twSBzqcwxs3CjJql0iSiWI">乐图 · 设置界面 · 变体二「卡片矩阵」</title>
+<link data-page-node-id="AnOUEyAQE5IGFbdR8no0d2" href="https://fonts.googleapis.com" rel="preconnect">
+<link data-page-node-id="YjK5JnPGbZczJbxbFZ0vFe" crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link data-page-node-id="k4a7AB37ZsH9x7Uba1tcYj" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style data-page-node-id="jBPZcLOBNlxEIWQYU22OpT" data-pnid-children="snIfk63ZF5rFE2i1mZydTE">
+:root{
+  --stage-bg:#E8E9EB;
+  --app-bg:#17191B;
+  --app-surface:#1B1E21;
+  --app-surface-2:#26292D;
+  --app-surface-3:#31353A;
+  --app-line:rgba(255,255,255,.075);
+  --app-line-strong:rgba(255,255,255,.14);
+  --tx-1:#F1F3F4;
+  --tx-2:#9BA1A7;
+  --tx-3:#6A7075;
+  --accent:#F0B429;
+  --accent-dim:rgba(240,180,41,.12);
+  --danger:#E5484D;
+  --r-sm:6px;--r-md:9px;--r-lg:13px;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--stage-bg);color:var(--tx-1);
+  font-family:"Sora","Noto Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:24px;min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:16px 16px}
+
+.demo-bar{position:relative;z-index:5;display:flex;align-items:center;gap:4px;background:#fff;
+  border-radius:999px;padding:5px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px -8px rgba(0,0,0,.18)}
+.demo-bar .seg{border:0;background:transparent;font:inherit;font-size:12.5px;color:#575C61;
+  padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s;}
+.demo-bar .seg.on{background:#1B1D1F;color:#fff}
+.demo-bar .hint{color:#A6ABAF;font-size:11.5px;padding:0 10px 0 4px;border-left:1px solid #EBECEE;margin-left:4px}
+
+.win{
+  position:relative;z-index:2;width:min(1180px,100%);height:min(800px,calc(100vh - 148px));
+  background:var(--app-bg);border-radius:var(--r-lg);display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),0 2px 6px rgba(15,18,20,.18),
+             0 34px 70px -20px rgba(15,18,20,.55),0 80px 120px -60px rgba(15,18,20,.4);
+}
+.titlebar{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:10px;padding:0 6px 0 13px;
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;user-select:none}
+.logo{width:18px;height:18px;border-radius:5px;flex:0 0 18px;position:relative;overflow:hidden;
+  background:conic-gradient(from 210deg,#FF7A45,#F0B429,#3CCB7F,#3AA0FF,#A855F7,#FF7A45);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+.logo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),transparent 60%)}
+.brand-name{font-size:13px;font-weight:500;color:#E7EAEC}
+.brand-sep{width:1px;height:13px;background:var(--app-line-strong)}
+.brand-sub{font-size:11.5px;color:var(--tx-3)}
+.tb-drag{flex:1}
+.win-controls{display:flex;align-items:center}
+.ico-btn{width:40px;height:32px;border:0;background:transparent;border-radius:var(--r-sm);
+  display:grid;place-items:center;cursor:pointer;color:#B4BABF;transition:.16s}
+.ico-btn:hover{background:rgba(255,255,255,.075);color:#F1F3F4}
+.ico-btn.close:hover{background:var(--danger);color:#fff}
+.ico-btn svg{width:15px;height:15px;stroke-width:1.4}
+
+/* 顶部区域：大标题 + 搜索 + 标签 */
+.top{padding:22px 30px 0;flex:0 0 auto}
+.top-line{display:flex;align-items:center;gap:16px}
+.top h1{font-size:22px;font-weight:500;letter-spacing:-.02em;color:#F3F5F6}
+.top .sub{font-size:11.5px;color:var(--tx-3);margin-top:5px}
+.top .spacer{flex:1}
+.search{height:32px;width:212px;display:flex;align-items:center;gap:8px;padding:0 10px;
+  background:var(--app-surface);border:1px solid var(--app-line);border-radius:var(--r-sm);transition:.18s}
+.search:focus-within{border-color:rgba(240,180,41,.45);background:#1F2225;box-shadow:0 0 0 3px rgba(240,180,41,.08)}
+.search svg{width:14px;height:14px;stroke:var(--tx-3);stroke-width:1.6;flex:0 0 14px}
+.search input{flex:1;min-width:0;border:0;background:transparent;outline:none;color:#E4E7E9;
+  font-family:inherit;font-size:12px}
+.search input::placeholder{color:var(--tx-3)}
+
+.tabs{display:flex;gap:2px;margin-top:18px;position:relative}
+.tab{position:relative;height:36px;padding:0 13px;border:0;background:transparent;font-family:inherit;
+  font-size:12.5px;color:#8A9095;cursor:pointer;transition:.16s;border-radius:7px 7px 0 0;display:flex;
+  align-items:center;gap:7px}
+.tab:hover{color:#D3D8DB;background:rgba(255,255,255,.035)}
+.tab svg{width:14px;height:14px;stroke-width:1.5;opacity:.8}
+.tab.on{color:#fff}
+.tab.on svg{opacity:1;color:var(--accent)}
+.tab.on::after{content:"";position:absolute;left:9px;right:9px;bottom:0;height:2px;border-radius:2px;
+  background:var(--accent);box-shadow:0 0 12px rgba(240,180,41,.55)}
+
+/* 内容 */
+.body{flex:1;min-height:0;overflow-y:auto;padding:22px 30px 40px;position:relative}
+.body::before{content:"";position:absolute;left:30px;right:30px;top:0;height:1px;background:var(--app-line)}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;align-content:start}
+.card{
+  background:var(--app-surface);border:1px solid var(--app-line);border-radius:var(--r-lg);
+  padding:15px 17px 13px;position:relative;transition:.24s var(--ease);
+  animation:up .34s var(--ease) both;animation-delay:calc(var(--i)*28ms);
+}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card:hover{border-color:rgba(255,255,255,.16);background:#1D2023}
+.card::after{
+  content:attr(data-no);position:absolute;top:14px;right:16px;font-size:9.5px;color:#3E4348;
+  letter-spacing:.08em;font-variant-numeric:tabular-nums;transition:.2s;
+}
+.card:hover::after{color:#5C6267}
+
+.card-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.card-ic{
+  width:26px;height:26px;border-radius:7px;flex:0 0 26px;display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(240,180,41,.16),rgba(240,180,41,.04));
+  border:1px solid rgba(240,180,41,.18);
+}
+.card-ic svg{width:14px;height:14px;stroke:var(--accent);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card-h .hh{flex:1;min-width:0;padding-right:20px}
+.card-h .ct{font-size:12.5px;font-weight:500;color:#EDF0F1;letter-spacing:.005em;line-height:1.35}
+.card-h .cd{font-size:10.5px;color:#767C82;margin-top:3px;line-height:1.5}
+
+.crow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;
+  border-top:1px solid rgba(255,255,255,.045);margin-top:4px}
+.crow:first-of-type{border-top:0}
+.crow .k{font-size:11.5px;color:#C6CBD0;line-height:1.4}
+.crow .kd{font-size:10px;color:#666D73;margin-top:2px;line-height:1.45}
+.crow .v{flex:0 0 auto;display:flex;align-items:center;gap:7px}
+
+/* 控件 */
+.sw{width:36px;height:20px;border-radius:10px;background:#33383D;border:1px solid rgba(255,255,255,.06);
+  position:relative;cursor:pointer;transition:.24s var(--ease);flex:0 0 36px;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#C9CFD3;transition:.24s var(--ease)}
+.sw.on{background:var(--accent);border-color:rgba(240,180,41,.5)}
+.sw.on::after{left:18px;background:#241A02}
+
+.selwrap{position:relative;display:flex;align-items:center}
+.selwrap svg{position:absolute;right:8px;width:11px;height:11px;stroke:var(--tx-2);stroke-width:1.8;pointer-events:none}
+.sel{height:29px;padding:0 24px 0 10px;border-radius:var(--r-sm);background:var(--app-surface-2);
+  border:1px solid var(--app-line-strong);color:#E4E7E9;font-family:inherit;font-size:11.5px;
+  appearance:none;cursor:pointer;outline:none;transition:.16s;max-width:170px;text-overflow:ellipsis}
+.sel:hover{background:var(--app-surface-3)}
+.sel:focus{border-color:rgba(240,180,41,.5);box-shadow:0 0 0 3px rgba(240,180,41,.1)}
+
+.seg2{display:flex;padding:2px;background:#15181A;border:1px solid var(--app-line);border-radius:7px;gap:1px}
+.seg2 button{height:23px;padding:0 9px;border:0;background:transparent;border-radius:5px;cursor:pointer;
+  font-family:inherit;font-size:10.5px;color:#8E9499;transition:.15s;white-space:nowrap}
+.seg2 button:hover{color:#DDE1E3}
+.seg2 button.on{background:var(--app-surface-3);color:#fff}
+
+.num{display:flex;align-items:center;height:29px;background:var(--app-surface-2);
+  border:1px solid var(--app-line-strong);border-radius:var(--r-sm);overflow:hidden}
+.num input{width:44px;height:100%;border:0;background:transparent;outline:none;text-align:center;
+  color:#E8EAEC;font-family:inherit;font-size:11.5px}
+.num .u{padding:0 9px 0 1px;font-size:10.5px;color:var(--tx-3)}
+
+.btnx{height:28px;padding:0 11px;border-radius:var(--r-sm);border:1px solid var(--app-line-strong);
+  background:var(--app-surface-2);color:#DDE1E3;font-family:inherit;font-size:11px;cursor:pointer;transition:.16s;
+  white-space:nowrap}
+.btnx:hover{background:var(--app-surface-3);color:#fff}
+.btnx.danger{color:#F08A8D;border-color:rgba(229,72,77,.3);background:rgba(229,72,77,.08)}
+.btnx.danger:hover{background:rgba(229,72,77,.16);color:#FFB3B5}
+
+.pathbox{display:flex;align-items:center;gap:6px;max-width:230px}
+.pathbox .p{font-size:10.5px;color:#9BA1A7;background:var(--app-surface-2);border:1px solid var(--app-line);
+  border-radius:var(--r-sm);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.swatches{display:flex;gap:6px}
+.swd{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:.18s}
+.swd.on{border-color:#17191B;box-shadow:0 0 0 2px var(--accent)}
+.swd.gold{background:var(--accent)}.swd.ice{background:#5EC8E8}.swd.moss{background:#8FB573}.swd.rose{background:#E2807F}
+
+.keys{display:flex;gap:4px}
+.keys kbd{font-family:inherit;font-size:9.5px;color:#C3C9CE;background:var(--app-surface-2);
+  border:1px solid var(--app-line-strong);border-bottom-width:2px;border-radius:3px;padding:2px 5px}
+
+.tagline{font-size:10px;letter-spacing:.06em;color:#565C61;margin-top:2px}
+
+.plan-tag{position:relative;z-index:5;display:flex;align-items:center;gap:10px;font-size:11.5px;color:#7C8287}
+.plan-tag b{color:#1B1D1F;font-weight:600;font-size:12.5px}
+.plan-tag i{width:22px;height:1px;background:#C9CBCE}
+
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:padding-box}
+
+@media (max-width:960px){
+  body{padding:13px;gap:11px}
+  .win{height:calc(100vh - 132px);border-radius:11px}
+  .top{padding:18px 20px 0}
+  .body{padding:18px 20px 32px}
+  .grid{grid-template-columns:1fr}
+  .top h1{font-size:19px}
+}
+@media (max-width:640px){
+  .win{height:calc(100vh - 118px)}
+  .search{display:none}
+  .top{padding:14px 14px 0}
+  .top h1{font-size:17px}
+  .top .sub{display:none}
+  .body{padding:14px 14px 28px}
+  .tabs{overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:0 10px;font-size:11.5px;flex:0 0 auto}
+  .card{padding:13px 14px 11px}
+  .crow{flex-wrap:wrap}
+  .crow .v{width:100%;justify-content:flex-start}
+  .demo-bar .hint{display:none}
+}
+</style>
+</head>
+<body data-page-node-id="ZUtJY7WNcJqjKK0UpPWfbQ">
+
+<div data-page-node-id="9aWT8Ws9e6sN9L0c1G7JrK" class="demo-bar">
+  <button data-page-node-id="gq6aWKgLOPoNb7pjiahwZJ" class="seg on"><!--pnid:mJ3x9KM8ZgYRJMkvamf8fx-->设置</button>
+  <span data-page-node-id="J8uO94eJUxPGDncD6qo7vy" class="hint"><!--pnid:hhjROrkbVQLBnkvqGLuFgE-->点标签切换 · 搜索可过滤卡片</span>
+</div>
+
+<div data-page-node-id="meUixegWeiAt2sTroBYC9Z" class="win">
+  <header data-page-node-id="lQVCmiy5xkfzXoPKY8Edfn" class="titlebar">
+    <div data-page-node-id="fiDpNOMbh7L6T69i8xDAWP" class="brand">
+      <span data-page-node-id="WSSVyAWriAXwaHxCyqwOKg" class="logo"></span>
+      <span data-page-node-id="s6q4LeSlwyUwwgjiWWL8Pw" class="brand-name"><!--pnid:4AJLrgFTpksYfogqG8FK6N-->设置</span>
+      <span data-page-node-id="4Adhftcg6uqeTO2wWvrlrA" class="brand-sep"></span>
+      <span data-page-node-id="BsSAxajSDN4mzXqvt7wKz7" class="brand-sub"><!--pnid:N3r9NKazViXmvwWAMXX6yh-->乐图 2.8.0</span>
+    </div>
+    <div data-page-node-id="nX0Dl7WHIqahdDLat4qQXS" class="tb-drag"></div>
+    <div data-page-node-id="YM1QIxVEHPcHsSLP2J9xoQ" class="win-controls">
+      <button data-page-node-id="ZKRXEVh2rHofct3oWxkykm" class="ico-btn" title="最小化">
+        <svg data-page-node-id="krcq8wjf6w2VZ2UGlJxlyI" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="z0pHYtT7Fb2ilSgCs6kCf1" d="M6 12h12"/></svg>
+      </button>
+      <button data-page-node-id="MO7X23koJNyikSE00JxtjL" class="ico-btn" title="最大化">
+        <svg data-page-node-id="dmfqcezs8TQvzoGVQPtLmd" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24"><rect data-page-node-id="cAiP9Sgq44aJKUktMqm8aW" height="11" rx="1.6" width="11" x="6.5" y="6.5"/></svg>
+      </button>
+      <button data-page-node-id="I8lvxiVc1gtq9DWdV2f73t" class="ico-btn close" title="关闭">
+        <svg data-page-node-id="yNvj2bzA4k3rs32o2eFygp" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="QJyNQ6V148PSesgES1MhuL" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div data-page-node-id="brKRpQiNL7pdIUswsAN0vW" class="top">
+    <div data-page-node-id="gAQXps1fmJswc88rdhA2J0" class="top-line">
+      <div data-page-node-id="YOgjleqpsY6TMuP8DLk2Ct">
+        <h1 data-page-node-id="D2qtt5BcDpZ8UQHzpvfY4g"><!--pnid:8G6FZdxGNF4G9HGNJZ7Btu-->设置</h1>
+        <div data-page-node-id="nPKI4nl8ljt10PzajSd0m8" class="sub"><!--pnid:2MoUODm5JRl1nUbsGMau0j-->8 个分组 · 所有更改即时生效</div>
+      </div>
+      <div data-page-node-id="BeNvBPBjHuj8d2JJcEjpJj" class="spacer"></div>
+      <label data-page-node-id="BHIY7DnqtCG0UQArWyQzgU" class="search">
+        <svg data-page-node-id="4anEWLDhiZH0O296LodYgZ" fill="none" stroke-linecap="round" viewBox="0 0 24 24"><circle data-page-node-id="zzu1tylaZnjEBkfdTLOzbd" cx="11" cy="11" r="7"/><path data-page-node-id="QMtc5PkUOC1Z70q9jHwvdk" d="M16.2 16.2L20 20"/></svg>
+        <input data-page-node-id="Zh0PoOdab9QIgBNI0Zj77V" id="q" placeholder="搜索设置项" type="text">
+      </label>
+    </div>
+    <div data-page-node-id="FjMO4iBoFUtGyeJxtc0JkW" class="tabs" id="tabs"></div>
+  </div>
+
+  <div data-page-node-id="2thtIBMzL9zhdh0rc2SdQF" class="body" id="body">
+    <div data-page-node-id="jSTctvARfPMhCyfpnE5oU7" class="grid" id="grid"></div>
+  </div>
+</div>
+
+<div data-page-node-id="bdaGZokrNz8W7LInh3K7JL" class="plan-tag"><i data-page-node-id="NpGmHHrk98rgSjNPJtFmvO"></i><b data-page-node-id="FgDGq7cZ4oBa5Oj9CvoScX"><!--pnid:GkQdkYvrx4gUOtR17p6JjT-->设置 · 变体 2</b><!--pnid:To8jWhPlO9FxR8ZmdvSG2i--> 卡片矩阵 / Card Matrix　·　标签 + 双列卡片，信息密度中等</div>
+
+<script data-page-node-id="vl6fSenujVSwjcLyx67BmB" data-pnid-children="QS0Cj9nUMQsjXNzKbEtPgb">
+const IC = {
+  general:'<circle cx="12" cy="12" r="3"/><path d="M4 8h3M17 8h3M4 16h3M17 16h3"/><circle cx="12" cy="8" r="2"/><circle cx="12" cy="16" r="2"/>',
+  look:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+  img:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.6 17l4.6-5 3.4 3.6 2.6-2.4 6.2 6"/>',
+  perf:'<path d="M13 3L5 13.5h5L10 21l8-10.5h-5L13 3z"/>',
+  act:'<rect x="3" y="6.5" width="18" height="12" rx="2"/><path d="M7 10h3M7 13h5"/>',
+  sys:'<path d="M10 13.5a3.5 3.5 0 005 0l3-3a3.5 3.5 0 10-5-5l-1 1"/><path d="M14 10.5a3.5 3.5 0 00-5 0l-3 3a3.5 3.5 0 105 5l1-1"/>',
+  info:'<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 8.1v.1"/>'
+};
+const CI = {
+  lang:'<path d="M4 6h9M8.5 6c0 4-2 7-4.5 8.5M6 10c1 2 3 3.5 5 4"/>',
+  theme:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v16.8" /><path d="M12 3.6a8.4 8.4 0 010 16.8" fill="currentColor" stroke="none" opacity=".35"/>',
+  power:'<path d="M12 4v8"/><path d="M7.5 6.5a7 7 0 109 0"/>',
+  window:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17"/>',
+  canvas:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 15l4-4 3.5 3.5L15 11l5 5"/>',
+  layer:'<path d="M12 3.5l8 4.5-8 4.5-8-4.5 8-4.5z"/><path d="M4 12.5l8 4.5 8-4.5"/>',
+  grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/>',
+  codec:'<path d="M8 7L4 12l4 5M16 7l4 5-4 5"/>',
+  color:'<circle cx="12" cy="12" r="7.6"/><circle cx="9.4" cy="10" r="1.6"/><circle cx="14.6" cy="10" r="1.6"/><circle cx="12" cy="14.6" r="1.6"/>',
+  meta:'<path d="M5 5h14v14H5z"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+  cache:'<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11"/><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/>',
+  ram:'<rect x="4" y="8" width="16" height="8" rx="1.6"/><path d="M7.5 16v2M12 16v2M16.5 16v2"/>',
+  mouse:'<rect x="7" y="3.5" width="10" height="17" rx="5"/><path d="M12 7.5v3"/>',
+  keys:'<rect x="3" y="6.5" width="18" height="12" rx="2"/><path d="M7 10h3M7 13h5M15.5 10.5h1.5M15.5 13h1.5"/>',
+  scissor:'<path d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5"/><circle cx="12" cy="12" r="3"/>',
+  update:'<path d="M12 4v11M12 15l-4-4M12 15l4-4"/><path d="M5 19h14"/>'
+};
+
+const TABS = [
+  {k:'general',n:'通用',i:'general'},
+  {k:'look',n:'外观',i:'look'},
+  {k:'img',n:'图片',i:'img'},
+  {k:'perf',n:'性能',i:'perf'},
+  {k:'act',n:'动作',i:'act'},
+  {k:'sys',n:'系统',i:'sys'},
+  {k:'about',n:'关于',i:'info'}
+];
+
+const P = {
+  general:[
+    {no:'01',ic:'lang',t:'语言与地区',d:'界面语言与区域格式',rows:[
+      {k:'界面语言',kd:'跟随系统可自动切换',c:'select',v:'跟随系统',o:['跟随系统','简体中文','繁體中文','English']}
+    ]},
+    {no:'02',ic:'theme',t:'主题',d:'配色方案与强调色',rows:[
+      {k:'配色',c:'segment',v:'深色',o:['跟随系统','深色','浅色']},
+      {k:'强调色',kd:'用于激活态与关键数值',c:'swatch',v:'gold'}
+    ]},
+    {no:'03',ic:'power',t:'启动',d:'打开程序时的初始状态',rows:[
+      {k:'恢复上次会话',kd:'重新打开上次浏览的图片与窗口位置',c:'switch',v:true},
+      {k:'启动时全屏',c:'switch',v:false}
+    ]},
+    {no:'04',ic:'window',t:'窗口',d:'标题栏与关闭行为',rows:[
+      {k:'无边框窗口',c:'switch',v:true},
+      {k:'双击标题栏最大化',c:'switch',v:true},
+      {k:'关闭主窗口时',c:'select',v:'退出程序',o:['退出程序','最小化到托盘','每次询问']}
+    ]}
+  ],
+  look:[
+    {no:'01',ic:'canvas',t:'画布',d:'图片周围的底色与边缘处理',rows:[
+      {k:'背景',c:'segment',v:'深黑',o:['深黑','炭灰','取图片主色']},
+      {k:'图片描边',kd:'深色照片边缘更清晰',c:'switch',v:false},
+      {k:'圆角预览',c:'switch',v:true}
+    ]},
+    {no:'02',ic:'layer',t:'浮层',d:'工具栏与菜单的可见性',rows:[
+      {k:'自动隐藏',kd:'鼠标静止 2.6 秒后淡出',c:'switch',v:true},
+      {k:'不透明度',c:'range',v:78,u:'%'},
+      {k:'显示 EXIF',kd:'图片右上角的拍摄参数',c:'switch',v:true}
+    ]},
+    {no:'03',ic:'grid',t:'浏览网格',d:'缩略图墙的排布方式',rows:[
+      {k:'每行数量',c:'segment',v:'4',o:['3','4','5','6']},
+      {k:'显示文件名',c:'switch',v:true},
+      {k:'悬停放大',c:'switch',v:true}
+    ]}
+  ],
+  img:[
+    {no:'01',ic:'codec',t:'解码器',d:'按需启用，占用额外内存',rows:[
+      {k:'HEIC / HEIF',c:'switch',v:true},
+      {k:'AVIF',c:'switch',v:true},
+      {k:'RAW（CR3 / NEF / ARW / RAF）',c:'switch',v:true},
+      {k:'PSD 分层预览',kd:'仅读取合成图，不解析图层',c:'switch',v:false}
+    ]},
+    {no:'02',ic:'color',t:'画质与色彩',d:'重采样算法与色彩管理',rows:[
+      {k:'缩放算法',c:'select',v:'Lanczos',o:['最近邻','双线性','双三次','Lanczos']},
+      {k:'色彩管理',c:'select',v:'跟随显示器',o:['关闭','跟随显示器','强制 sRGB','强制 P3']}
+    ]},
+    {no:'03',ic:'meta',t:'元数据',d:'EXIF 与旋转信息',rows:[
+      {k:'读取 EXIF',c:'switch',v:true},
+      {k:'遵循 EXIF 旋转',c:'switch',v:true}
+    ]}
+  ],
+  perf:[
+    {no:'01',ic:'cache',t:'缓存',d:'缩略图与解码结果',rows:[
+      {k:'缓存位置',c:'path',v:'…\\Roaming\\LeTu\\Cache'},
+      {k:'磁盘上限',c:'number',v:'5',u:'GB'},
+      {k:'当前占用 0 KB',kd:'共 0 个缓存文件',c:'button',v:'清空',danger:true}
+    ]},
+    {no:'02',ic:'ram',t:'内存',d:'解码线程与预载',rows:[
+      {k:'硬件加速 GPU',c:'switch',v:true},
+      {k:'预加载相邻图片',c:'number',v:'3',u:'张'},
+      {k:'多线程解码',c:'switch',v:true}
+    ]}
+  ],
+  act:[
+    {no:'01',ic:'mouse',t:'鼠标',d:'点击与拖放',rows:[
+      {k:'双击图片',c:'select',v:'适应 / 原始切换',o:['适应 / 原始切换','进入全屏','无操作']},
+      {k:'拖入文件时',c:'select',v:'追加到列表',o:['替换当前','追加到列表','新建窗口打开']},
+      {k:'滚轮切换图片',kd:'关闭后滚轮仅用于缩放',c:'switch',v:true}
+    ]},
+    {no:'02',ic:'keys',t:'常用快捷键',d:'可在快捷键页面自定义',rows:[
+      {k:'打开图片',c:'keys',kk:['Ctrl','O']},
+      {k:'上一张 / 下一张',c:'keys',kk:['←','→']},
+      {k:'适应窗口',c:'keys',kk:['0']},
+      {k:'截图标注',c:'keys',kk:['S']}
+    ]}
+  ],
+  sys:[
+    {no:'01',ic:'window',t:'文件关联',d:'已关联 8 种格式',rows:[
+      {k:'默认打开方式',kd:'jpg · png · webp · gif · bmp · tif · heic · avif',c:'button',v:'设为默认'},
+      {k:'右键菜单',c:'switch',v:true},
+      {k:'资源管理器缩略图',c:'switch',v:true}
+    ]},
+    {no:'02',ic:'scissor',t:'截图工具',d:'框选、标注、贴图',rows:[
+      {k:'启用截图',c:'switch',v:true},
+      {k:'截图后',c:'select',v:'复制到剪贴板',o:['复制到剪贴板','保存到文件','两者都做']},
+      {k:'保存位置',c:'path',v:'D:\\Pictures\\Screenshots'}
+    ]}
+  ],
+  about:[
+    {no:'01',ic:'update',t:'版本',d:'2.8.0 · 构建 20261128',rows:[
+      {k:'检查更新',kd:'上次检查：今天 14:20',c:'button',v:'检查'},
+      {k:'参与体验计划',c:'switch',v:false}
+    ]},
+    {no:'02',ic:'info',t:'关于',d:'开源许可与反馈渠道',rows:[
+      {k:'第三方许可',c:'button',v:'查看'},
+      {k:'问题反馈',c:'button',v:'打开'}
+    ]}
+  ]
+};
+
+const tabsEl=document.getElementById('tabs'), gridEl=document.getElementById('grid');
+tabsEl.innerHTML = TABS.map((t,i)=>`<button class="tab ${i===0?'on':''}" data-k="${t.k}">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${IC[t.i]}</svg>${t.n}</button>`).join('');
+
+function ctl(r){
+  switch(r.c){
+    case 'switch':return `<button class="sw ${r.v?'on':''}" data-sw></button>`;
+    case 'select':return `<div class="selwrap"><select class="sel">${r.o.map(o=>`<option ${o===r.v?'selected':''}>${o}</option>`).join('')}</select>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 9.5l6 6 6-6"/></svg></div>`;
+    case 'segment':return `<div class="seg2">${r.o.map(o=>`<button class="${o===r.v?'on':''}">${o}</button>`).join('')}</div>`;
+    case 'number':return `<div class="num"><input value="${r.v}"><span class="u">${r.u}</span></div>`;
+    case 'button':return `<button class="btnx ${r.danger?'danger':''}">${r.v}</button>`;
+    case 'path':return `<div class="pathbox"><span class="p">${r.v}</span><button class="btnx">更改</button></div>`;
+    case 'keys':return `<div class="keys">${r.kk.map(k=>`<kbd>${k}</kbd>`).join('')}</div>`;
+    case 'range':return `<div class="num" style="width:140px;padding:0 8px"><input type="range" min="20" max="100" value="${r.v}" style="width:78px;accent-color:#F0B429"><span class="u">${r.v}${r.u}</span></div>`;
+    case 'swatch':return `<div class="swatches">
+      <span class="swd gold ${r.v==='gold'?'on':''}"></span><span class="swd ice ${r.v==='ice'?'on':''}"></span>
+      <span class="swd moss ${r.v==='moss'?'on':''}"></span><span class="swd rose ${r.v==='rose'?'on':''}"></span></div>`;
+    default:return '';
+  }
+}
+
+function render(k){
+  gridEl.innerHTML = P[k].map((c,i)=>`
+    <div class="card" data-no="${c.no}" style="--i:${i}">
+      <div class="card-h">
+        <div class="card-ic"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${CI[c.ic]}</svg></div>
+        <div class="hh"><div class="ct">${c.t}</div><div class="cd">${c.d}</div></div>
+      </div>
+      ${c.rows.map(r=>`<div class="crow">
+        <div><div class="k">${r.k}</div>${r.kd?`<div class="kd">${r.kd}</div>`:''}</div>
+        <div class="v">${ctl(r)}</div></div>`).join('')}
+    </div>`).join('');
+  document.getElementById('body').scrollTop = 0;
+}
+
+tabsEl.addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  tabsEl.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  render(t.dataset.k);
+});
+
+document.addEventListener('click',e=>{
+  const sw=e.target.closest('[data-sw]'); if(sw) sw.classList.toggle('on');
+  const sg=e.target.closest('.seg2 button');
+  if(sg){sg.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));sg.classList.add('on')}
+  const sd=e.target.closest('.swd');
+  if(sd){sd.parentElement.querySelectorAll('.swd').forEach(x=>x.classList.remove('on'));sd.classList.add('on')}
+});
+
+/* 搜索：过滤卡片标题 */
+document.getElementById('q').addEventListener('input',e=>{
+  const v=e.target.value.trim().toLowerCase();
+  gridEl.querySelectorAll('.card').forEach(c=>{
+    c.style.display = (!v || c.textContent.toLowerCase().includes(v)) ? '' : 'none';
+  });
+});
+
+render('general');
+</script>
+</body>
+</html>

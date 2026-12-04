@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html data-page-node-id="vDr70vItVgikmfD5mCvNFO" lang="zh-CN">
+<head data-page-node-id="T6P2SyiRvvqKepQY2Y3C1J">
+<script data-page-node-id="Hj1iYxbZuBojC6y5fn0TfA" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="4U54zSSeXeH1LjkZJxpU7B" charset="UTF-8">
+<meta data-page-node-id="pa2HU3BUrycSaCTDtEu8mX" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="XjTDWTuTQzOdiTVFreFL88" data-pnid-children="8hFW0Qr4uNX5imxe0TFlIN">乐图 · 截图界面 · 方案 2「浅色浮动条」</title>
+<link data-page-node-id="HfdIEMWRZ8VFox9e5Id1wt" href="https://fonts.googleapis.com" rel="preconnect">
+<link data-page-node-id="NXp9mPPH4bgx9d7wheUNOW" crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link data-page-node-id="iy5sHS14r6kk38nuYAXSoO" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style data-page-node-id="f2nYwRaedQYS4xLhxtt9mz" data-pnid-children="ZDc4sUcUmm80uyt2syfUaS">
+:root{
+  --stage-bg:#E8E9EB;
+  --mask:rgba(8,50,82,.52);
+  --edge:#2E9BFF;
+  --blue:#2E9BFF;
+  --ink:#1B1D1F;
+  --danger:#E5484D;
+  --ease:cubic-bezier(.32,.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--stage-bg);color:#1B1D1F;
+  font-family:"Sora","Noto Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:24px;min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:16px 16px}
+
+.demo-bar{position:relative;z-index:5;display:flex;align-items:center;gap:4px;background:#fff;
+  border-radius:999px;padding:5px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px -8px rgba(0,0,0,.18)}
+.demo-bar .seg{border:0;background:transparent;font:inherit;font-size:12.5px;color:#575C61;
+  padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s}
+.demo-bar .seg:hover{background:#F1F2F3;color:#1B1D1F}
+.demo-bar .seg.on{background:#1B1D1F;color:#fff}
+.demo-bar .hint{color:#A6ABAF;font-size:11.5px;padding:0 10px 0 4px;border-left:1px solid #EBECEE;margin-left:4px}
+
+.screen{
+  position:relative;z-index:2;width:min(1320px,100%);height:min(742px,calc(100vh - 150px));
+  border-radius:11px;overflow:hidden;background:#0B0C0D;
+  border:1px solid rgba(0,0,0,.35);
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 3px 8px rgba(10,12,14,.25),
+             0 40px 80px -24px rgba(10,12,14,.6);
+  touch-action:none;
+}
+.wall{position:absolute;inset:0;background:#101214}
+.wall img{width:100%;height:100%;object-fit:cover;display:block}
+
+.sel{
+  position:absolute;z-index:3;
+  box-shadow:0 0 0 9999px var(--mask);
+  outline:1.5px solid var(--edge);outline-offset:-1.5px;
+  cursor:move;touch-action:none;
+}
+.hd{
+  position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid var(--edge);
+  border-radius:1px;box-shadow:0 1px 3px rgba(0,0,0,.45);z-index:4;
+}
+.hd.nw{left:-5px;top:-5px;cursor:nwse-resize}
+.hd.n{left:calc(50% - 4.5px);top:-5px;cursor:ns-resize}
+.hd.ne{right:-5px;top:-5px;cursor:nesw-resize}
+.hd.e{right:-5px;top:calc(50% - 4.5px);cursor:ew-resize}
+.hd.se{right:-5px;bottom:-5px;cursor:nwse-resize}
+.hd.s{left:calc(50% - 4.5px);bottom:-5px;cursor:ns-resize}
+.hd.sw{left:-5px;bottom:-5px;cursor:nesw-resize}
+.hd.w{left:-5px;top:calc(50% - 4.5px);cursor:ew-resize}
+
+.dims{
+  position:absolute;z-index:5;transform:translateX(-50%);
+  background:#111417;color:#fff;
+  font-family:"Sora",monospace;font-size:11px;letter-spacing:.04em;
+  padding:3px 8px;border-radius:3px;white-space:nowrap;pointer-events:none;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
+}
+
+/* 浅色工具条 */
+.bar{
+  position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:5px;
+  background:#FFFFFF;
+  border:1px solid rgba(15,20,26,.1);border-radius:9px;
+  box-shadow:0 1px 2px rgba(16,24,32,.12),0 10px 30px -6px rgba(16,24,32,.34),
+             0 2px 8px rgba(16,24,32,.08);
+  max-width:calc(100% - 16px);
+}
+.tb{
+  width:32px;height:32px;border:0;background:transparent;border-radius:6px;display:grid;place-items:center;
+  color:#414850;cursor:pointer;transition:.14s;flex:0 0 32px;
+}
+.tb:hover{background:#F1F3F5;color:#0F1519}
+.tb:active{background:#E8EBEE}
+.tb svg{width:16px;height:16px;stroke-width:1.5;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.tb.active{background:#E8F2FF;color:#1479DB}
+.tb.primary{
+  width:auto;padding:0 13px;gap:6px;display:flex;align-items:center;
+  background:var(--ink);color:#fff;font-family:inherit;font-size:11.5px;font-weight:500;
+  margin-left:2px;
+}
+.tb.primary:hover{background:#000;color:#fff}
+.tb.primary svg{stroke-width:2}
+.tb.cl{color:#8A9199}
+.tb.cl:hover{background:#FDECEC;color:var(--danger)}
+.bdiv{width:1px;height:18px;background:#E4E7EA;margin:0 4px;flex:0 0 1px}
+
+.hint-drag{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;
+  font-size:13px;color:#fff;letter-spacing:.04em;pointer-events:none;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);
+  padding:9px 16px;border-radius:6px;backdrop-filter:blur(8px);
+  opacity:0;transition:.25s;
+}
+.hint-drag.on{opacity:1}
+
+.toast{
+  position:absolute;left:50%;bottom:26px;transform:translate(-50%,10px);z-index:9;
+  background:rgba(255,255,255,.97);border:1px solid rgba(15,20,26,.1);
+  color:#1B1D1F;font-size:12px;padding:8px 16px;border-radius:6px;
+  opacity:0;transition:.3s var(--ease);pointer-events:none;
+  box-shadow:0 12px 30px rgba(10,16,22,.3);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.plan-tag{position:relative;z-index:5;display:flex;align-items:center;gap:10px;font-size:11.5px;color:#7C8287}
+.plan-tag b{color:#1B1D1F;font-weight:600;font-size:12.5px}
+.plan-tag i{width:22px;height:1px;background:#C9CBCE}
+
+@media (max-width:1100px){ .tb.opt{display:none} }
+@media (max-width:900px){
+  body{padding:13px;gap:11px}
+  .screen{height:calc(100vh - 132px)}
+  .tb{width:30px;height:30px;flex:0 0 30px}
+  .tb.opt2{display:none}
+}
+@media (max-width:640px){
+  .tb{width:28px;height:28px;flex:0 0 28px}
+  .tb svg{width:14px;height:14px}
+  .tb.primary{padding:0 9px;font-size:11px}
+  .tb.opt3{display:none}
+  .dims{font-size:10px;padding:2px 6px}
+  .demo-bar .hint{display:none}
+  .hd{width:11px;height:11px}
+}
+</style>
+</head>
+<body data-page-node-id="OC53cSOt2IWZPe6zh0Rh38" data-plan="2">
+
+<div data-page-node-id="DigWuGyMiGeddUmINzCBWL" class="demo-bar">
+  <button data-page-node-id="slKPtqMlSMNQnSTLdCvlPV" class="seg on"><!--pnid:0OwtAkWSfLxm9h3cfcyNAV-->截图</button>
+  <button data-page-node-id="qmmJBZKCcTrG8D8WZZJTSK" class="seg" id="resetSel"><!--pnid:KAm4KVQ8bgeILwNaHtP9eb-->重新框选</button>
+  <span data-page-node-id="lErS7fOpFHvH9eC0Vz9uk2" class="hint"><!--pnid:dfDBla4RMMz3DmaojH1drH-->拖拽框选 · 边缘可缩放 · Esc 取消</span>
+</div>
+
+<div data-page-node-id="3hUFhxyRdFyTWSeNKA5NYX" class="screen" id="stage">
+
+  <div data-page-node-id="SqjuZT0ZQYK09zjgJrXzh2" class="wall">
+    <img data-page-node-id="5Bk2WrtqRzeIXYhHmR1Tjz" alt="被截取的画面" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=2200&q=85&auto=format&fit=crop">
+  </div>
+
+  <div data-page-node-id="2FIAraW0tQ6F3n8qDtULf1" class="sel" id="sel">
+    <span data-page-node-id="eA1nInPAfOfpFqKNSEGJ3N" class="hd nw" data-dir="nw"></span>
+    <span data-page-node-id="KOQGjleqzQqWa7yZ8lBi4k" class="hd n" data-dir="n"></span>
+    <span data-page-node-id="rgZTh4aXYOuDyw8KvTEmxD" class="hd ne" data-dir="ne"></span>
+    <span data-page-node-id="fZ9qlUJIp1rM5cKCwsR2f5" class="hd e" data-dir="e"></span>
+    <span data-page-node-id="u5urWq1GKE9ZwSSa1yrTMt" class="hd se" data-dir="se"></span>
+    <span data-page-node-id="QM3NSxMKv61AwkRYArEA3V" class="hd s" data-dir="s"></span>
+    <span data-page-node-id="rG1SsxC3ZBwxybwNXvZrDh" class="hd sw" data-dir="sw"></span>
+    <span data-page-node-id="u1ycaXHfXOWBwNwHNAapn0" class="hd w" data-dir="w"></span>
+  </div>
+
+  <div data-page-node-id="rVqEA1AameL631AOsSL3dn" class="dims" id="dims"><!--pnid:nMBjgbQ0QNA7sXoGNYc36E-->420 × 320</div>
+
+  <div data-page-node-id="5oSFlCpqwgT1hfHeHq306T" class="bar" id="bar">
+    <button data-page-node-id="jTaLl1cOhJstQGBa9Ybbmv" class="tb" data-act="rect" title="矩形">
+      <svg data-page-node-id="lVV0UxGqTpfanUNaRO1O1u" viewBox="0 0 24 24"><rect data-page-node-id="0hPgfI4ncVVpCV2fgzw0Xu" height="13" rx="1.8" width="16" x="4" y="5.5"/></svg>
+    </button>
+    <button data-page-node-id="mMaVnFGzgpkuwDmD2gVvQy" class="tb" data-act="ellipse" title="椭圆">
+      <svg data-page-node-id="rQmKaKwm0RC19g42b2kDzn" viewBox="0 0 24 24"><ellipse data-page-node-id="kRWafo5bPVcXNodTj6ttqJ" cx="12" cy="12" rx="8" ry="6.4"/></svg>
+    </button>
+    <button data-page-node-id="EiYoby9IwhuEbc3lxQGGBH" class="tb" data-act="arrow" title="箭头">
+      <svg data-page-node-id="uBqGIxTd8AtfEaR8N0dsue" viewBox="0 0 24 24"><path data-page-node-id="OMmSXTfbY8bwp06lSfKOnU" d="M5 19L18.5 5.5M18.5 5.5h-5.6M18.5 5.5v5.6"/></svg>
+    </button>
+    <button data-page-node-id="grFwZnfxbLrccOjJZ4Ew9J" class="tb opt" data-act="line" title="直线">
+      <svg data-page-node-id="D63vYWpJ09ldEEFz8HdSGG" viewBox="0 0 24 24"><path data-page-node-id="s4fGJCuSzvDqWMlmsckOW8" d="M5 19L19 5"/></svg>
+    </button>
+    <span data-page-node-id="34DqTaEFYmhcnyAX37VDVq" class="bdiv"></span>
+    <button data-page-node-id="xUyuRTAMJtCbbUzfgX9wkb" class="tb" data-act="marker" title="马克笔">
+      <svg data-page-node-id="kJfXda4z33gPgmUkYQonJ3" viewBox="0 0 24 24"><path data-page-node-id="qaCCCSZOgcjHB7lGa5pgeA" d="M15.5 4.6l3.9 3.9-9.6 9.6-4.6 1 1-4.6 9.3-9.9z"/><path data-page-node-id="tsWaSORcV1u3elLfoxWdjj" d="M13.8 6.3l3.9 3.9"/></svg>
+    </button>
+    <button data-page-node-id="QPE3pcfVkPybweGYBxFJsx" class="tb" data-act="mosaic" title="马赛克">
+      <svg data-page-node-id="2RQQ6FaCiSdZI9S8SnrvbT" viewBox="0 0 24 24"><rect data-page-node-id="aVRhJIZiqeFoXkPszi5YQ2" height="4.6" width="4.6" x="4" y="4"/><rect data-page-node-id="n20wZ1mxvpDLA2ef6xXN1s" height="4.6" width="4.6" x="9.7" y="9.7"/><rect data-page-node-id="p0mY1lvM6H57NGPeGvM0tZ" height="4.6" width="4.6" x="15.4" y="4"/><rect data-page-node-id="iYm2cdnEiB1A66IRc2WOl4" height="4.6" width="4.6" x="4" y="15.4"/><rect data-page-node-id="rABB7KKmV4GoXgFy10o8WD" height="4.6" width="4.6" x="15.4" y="15.4"/></svg>
+    </button>
+    <button data-page-node-id="y1Q2VQo1pEvqriTCda2unu" class="tb" data-act="text" title="文字">
+      <svg data-page-node-id="fcYRGfzmlzJPIWmy6EcFLT" viewBox="0 0 24 24"><path data-page-node-id="m5kIRCQcFJZTyC3YrgBoDW" d="M5 6h14M12 6v13"/></svg>
+    </button>
+    <button data-page-node-id="mgZ4jLIeN21m2nZdRexsJw" class="tb opt" data-act="num" title="编号">
+      <svg data-page-node-id="MKCTSa3CTJzBeEYTbMPYef" viewBox="0 0 24 24"><circle data-page-node-id="UHKKvwIUrNqxDk3oosNvFE" cx="12" cy="12" r="8.2"/><path data-page-node-id="bBMhGvdSa5KOTkZvSLCghG" d="M11 9.6l1.5-.9v6.6"/></svg>
+    </button>
+    <span data-page-node-id="wchGGrXTDEvk6egpOBote3" class="bdiv"></span>
+    <button data-page-node-id="YCGT1rkqM0ndnPbv8EjFfl" class="tb opt" data-act="zoom" title="放大镜">
+      <svg data-page-node-id="uqnhyQ2mTHT2MK09CUp4Cd" viewBox="0 0 24 24"><circle data-page-node-id="M2LhR08tCOTHFeGxFSF6nI" cx="11" cy="11" r="6.2"/><path data-page-node-id="WyUNLcFyFQwN5gvgDacNVh" d="M15.6 15.6L20 20M11 8.4v5.2M8.4 11h5.2"/></svg>
+    </button>
+    <button data-page-node-id="q23zVmo06h1Itvd6Sh4cci" class="tb opt" data-act="crop" title="裁剪">
+      <svg data-page-node-id="mBvENkBpuc0T1HsF6Zmde6" viewBox="0 0 24 24"><path data-page-node-id="biLY0WhPFuVBdo3DHzomD9" d="M6 3v14a3 3 0 003 3h12"/><path data-page-node-id="ve3jH3eEwiOlvlYQkqFOl7" d="M3 6h14a3 3 0 013 3v12"/></svg>
+    </button>
+    <button data-page-node-id="fv2Mo8KLDNV7iIorst8ffD" class="tb opt" data-act="undo" title="撤销">
+      <svg data-page-node-id="pjir7JLGWm3gyelqSBaurf" viewBox="0 0 24 24"><path data-page-node-id="3qlylkyudqh2a1mMikqWEB" d="M4 9h6M4 9V3"/><path data-page-node-id="QaNLCvGXhKImXjc1fMJ5E3" d="M4.6 9.2A8 8 0 1112 20"/></svg>
+    </button>
+    <button data-page-node-id="wmRI9k4L7lf6SMkaSD6EA6" class="tb opt3" data-act="redo" title="重做">
+      <svg data-page-node-id="6Ahdv3vgAczHDEAFynn4WB" viewBox="0 0 24 24"><path data-page-node-id="jbp0dvn04Mt1a2b0F1gvQW" d="M20 9h-6M20 9V3"/><path data-page-node-id="5NP5h9hxDEklzgqH2PUJw4" d="M19.4 9.2A8 8 0 1012 20"/></svg>
+    </button>
+    <span data-page-node-id="wuDlVTxO54bAcaUtgQCjPw" class="bdiv"></span>
+    <button data-page-node-id="iTnyTFGwVUyUwj68n4JsnJ" class="tb" data-act="pin" title="贴图到屏幕">
+      <svg data-page-node-id="JPNGSAW7iUvomXbTbAE640" viewBox="0 0 24 24"><path data-page-node-id="2Hi8otHys5IUF4YpORUArm" d="M9.4 4h5.2l-1 5.6 4 3v2.2H6.4v-2.2l4-3L9.4 4z"/><path data-page-node-id="Pujm6GTjgjM1cbG0DpIVry" d="M12 15v5"/></svg>
+    </button>
+    <button data-page-node-id="A5OlhaGQ1sfHv43iEmE8ED" class="tb" data-act="copy" title="复制">
+      <svg data-page-node-id="R88CzM02h57E6sKKa64PPe" viewBox="0 0 24 24"><rect data-page-node-id="Yi5jhL1GDYxMo2hJTKkX3c" height="11" rx="2" width="11" x="8.5" y="8.5"/><path data-page-node-id="ThP9D6xBjWAnG5O2b6QJ5H" d="M15.5 8.5V5.8A1.8 1.8 0 0013.7 4H5.8A1.8 1.8 0 004 5.8v7.9A1.8 1.8 0 005.8 15.5h2.7"/></svg>
+    </button>
+    <button data-page-node-id="XLmWvqm702coFm2Am4nLyP" class="tb opt2" data-act="save" title="保存">
+      <svg data-page-node-id="Vnn0ZvQ4bbDrveK5L5sYvL" viewBox="0 0 24 24"><path data-page-node-id="2gaBf4tZZp97ft3hv3Me4i" d="M12 4v10M12 14l-3.4-3.4M12 14l3.4-3.4"/><path data-page-node-id="eehPKslNgJh3d3LSRQTOxw" d="M5 19h14"/></svg>
+    </button>
+    <button data-page-node-id="Y87eLLeFMibRZKSH9JUbkD" class="tb cl" data-act="close" title="取消">
+      <svg data-page-node-id="jslOkfMRdsBJaiBM8JT9Cs" viewBox="0 0 24 24"><path data-page-node-id="ig6s2iPWeC2VXgbe2BtQ40" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+    </button>
+    <button data-page-node-id="4hGxtGT2ueckonVJf6vUvt" class="tb primary" data-act="ok" title="完成">
+      <svg data-page-node-id="RyIcv6PeafEQlMcmSCeics" viewBox="0 0 24 24"><path data-page-node-id="vEeirIUjwhI02iLGWamjsY" d="M5 12.5l4.5 4.5L19 7.5"/></svg><!--pnid:ZJji9MltD5bdvQpE3zXc9L-->
+      完成
+    </button>
+  </div>
+
+  <div data-page-node-id="AAh31EuwQirvLUF9gEEczH" class="hint-drag" id="hint"><!--pnid:Xp9SLkS0w4PL44Id3BrxSZ-->按住拖拽框选区域</div>
+  <div data-page-node-id="RtxZkMzsxnya3J0L063ggX" class="toast" id="toast"></div>
+</div>
+
+<div data-page-node-id="qQqOmE1xHWQVEdV4HFBo7D" class="plan-tag"><i data-page-node-id="2gR40Ia0EyVZmDuvMkbRYM"></i><b data-page-node-id="gYyWXm7C66uu1uSM5CICnI"><!--pnid:bPJMBxRc52rivKfKCOlZBH-->截图 · 方案 2</b><!--pnid:mTfOvz4VjQxEWBrYuFQD5v--> 浅色浮动条 / Light Float　·　沿用参考图的蓝色选区与白色工具条，圆角与图标换成乐图制式</div>
+
+<script data-page-node-id="RFdpyFqms6S3dq8SvixVAf" src="shot-core.js"></script>
+</body>
+</html>

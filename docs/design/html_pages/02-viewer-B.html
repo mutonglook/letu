@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html data-page-node-id="SycFtu9YINhqHlTXP8vYB9" lang="zh-CN">
+<head data-page-node-id="GLc95vOK2iqxfOm07XoCR1">
+<script data-page-node-id="OQqp84nQkJlTloilxWxKo1" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="NzdhjMNY8RqBbb5dnzWD1d" charset="UTF-8">
+<meta data-page-node-id="xhAUhVqogJBQCY6URsjTjs" content="width=device-width, initial-scale=1" name="viewport">
+<title data-page-node-id="56Y3IMF9KuDeasq4ifJh02" data-pnid-children="jfGZDfqVzsuXvOwoXLjLue">乐图 · 看图界面 · 方案 B「暗房相纸」</title>
+<link data-page-node-id="82OOydA6o2dmTXi3Or4r4J" href="https://fonts.googleapis.com" rel="preconnect">
+<link data-page-node-id="AaZZp9fCXT1ryCcljd6jUw" crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link data-page-node-id="RNE4PHgI35sL8IVaRqwIBy" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@300;400&display=swap" rel="stylesheet">
+<style data-page-node-id="JDkhCteXQICof718l26MG9" data-pnid-children="ylxYJIWFVhLwr2K7cW8tUi">
+:root{
+  --stage-bg:#E6E4E0;
+
+  /* 暖黑：不是灰黑，是像显影液里捞出来的那层黑 */
+  --bg:#0C0B09;
+  --bg-deep:#080706;
+  --surface:#16130F;
+  --surface-2:#1E1A15;
+  --line:rgba(245,235,215,.085);
+  --line-2:rgba(245,235,215,.16);
+
+  --tx1:#F3EDE1;
+  --tx2:#A79E8E;
+  --tx3:#6E6659;
+
+  --gold:#C9A227;
+  --gold-soft:rgba(201,162,39,.14);
+  --ember:#D4573B;
+
+  --paper:#EDE7DA;      /* 相纸白，不是纯白 */
+  --paper-ink:#7A7263;
+
+  --tb-h:46px;
+  --ease:cubic-bezier(.32,.72,0,1);
+  --mono:"JetBrains Mono","Consolas","Menlo",monospace;
+  --serif:"Noto Serif SC","Songti SC","SimSun",serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--stage-bg);
+  font-family:"Noto Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--tx1);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;padding:24px;min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(0,0,0,.055) 1px,transparent 1px);background-size:15px 15px;
+}
+
+/* 演示条 */
+.demo-bar{
+  position:relative;z-index:5;display:flex;align-items:center;gap:3px;background:#fff;
+  border-radius:999px;padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 26px -8px rgba(0,0,0,.2);
+}
+.demo-bar .seg{border:0;background:transparent;font:inherit;font-size:12.5px;color:#5A5751;
+  padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s var(--ease)}
+.demo-bar .seg:hover{background:#F2F1EE;color:#141210}
+.demo-bar .seg.on{background:#1A1713;color:#F3EDE1}
+.demo-bar .hint{font-size:11.5px;color:#A9A49C;padding:0 10px 0 6px;border-left:1px solid #ECEAE6;margin-left:3px}
+
+/* 窗口 */
+.win{
+  position:relative;z-index:2;width:min(1360px,100%);height:min(858px,calc(100vh - 148px));
+  background:var(--bg);border-radius:8px;display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(255,244,225,.11);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 5px rgba(20,14,8,.25),
+             0 36px 74px -22px rgba(28,20,10,.6),0 90px 130px -70px rgba(28,20,10,.45);
+}
+/* 胶片颗粒：决定这个方案的"手作"质地 */
+.win::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:70;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 标题栏 */
+.titlebar{height:var(--tb-h);flex:0 0 var(--tb-h);display:flex;align-items:center;gap:10px;
+  padding:0 6px 0 14px;position:relative;z-index:40;border-bottom:1px solid transparent;transition:.35s}
+.win.ui .titlebar{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:9px;user-select:none}
+.logo{width:17px;height:17px;border-radius:2px;flex:0 0 17px;position:relative;
+  background:linear-gradient(145deg,#E8B45C,#C9862F 55%,#8C4A1E);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.logo::after{content:"";position:absolute;inset:4px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFF6E2,#E8B45C 55%,#9A5A22);opacity:.95}
+.brand-name{font-family:var(--serif);font-size:13.5px;font-weight:500;letter-spacing:.06em;color:#EFE7D8}
+.brand-en{font-family:var(--mono);font-size:9px;color:var(--tx3);letter-spacing:.14em;margin-left:1px;padding-top:2px}
+.tb-drag{flex:1;height:100%}
+.win-controls{display:flex;align-items:center}
+.ico-btn{width:40px;height:32px;border:0;background:transparent;border-radius:4px;display:grid;place-items:center;
+  cursor:pointer;color:#A9A192;transition:.16s}
+.ico-btn:hover{background:rgba(255,240,215,.07);color:#F3EDE1}
+.ico-btn.close:hover{background:var(--ember);color:#fff}
+.ico-btn svg{width:15px;height:15px;stroke-width:1.35}
+.ico-btn.spark:hover{color:var(--gold)}
+
+/* 画布 */
+.canvas{position:relative;flex:1;min-height:0;background:var(--bg-deep);overflow:hidden}
+/* 安全灯：右上角一团极弱的暖光，暗房的味道就在这里 */
+.canvas::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(70% 55% at 88% -6%,rgba(212,87,59,.14),transparent 62%),
+    radial-gradient(60% 50% at 6% 106%,rgba(201,162,39,.07),transparent 66%);
+}
+.pane{position:absolute;inset:0;display:none;z-index:1}
+.pane.on{display:block}
+
+/* ============ 空状态 ============ */
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:26px;text-align:center}
+.print-empty{
+  width:288px;aspect-ratio:4/3;background:var(--paper);padding:13px 13px 34px;border-radius:1px;
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.9),0 2px 6px rgba(0,0,0,.5);
+  transform:rotate(-1.1deg);transition:.5s var(--ease);position:relative;
+}
+.print-empty:hover{transform:rotate(0) translateY(-3px)}
+.print-empty .inner{
+  width:100%;height:100%;border:1px dashed rgba(90,80,64,.36);border-radius:1px;
+  display:grid;place-items:center;background:rgba(120,105,80,.05);
+}
+.print-empty .inner svg{width:34px;height:34px;stroke:rgba(90,80,64,.5);stroke-width:1.2;fill:none;stroke-linecap:round}
+.print-empty .mark{
+  position:absolute;left:0;right:0;bottom:9px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.16em;color:var(--paper-ink);display:flex;justify-content:space-between;padding:0 14px;
+}
+.empty h1{margin-top:34px;font-family:var(--serif);font-size:25px;font-weight:500;letter-spacing:.02em;color:#EFE7D8}
+.empty .lat{margin-top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:var(--tx3)}
+.empty p{margin-top:16px;font-size:12.5px;font-weight:300;color:var(--tx2)}
+.empty p b{font-weight:400;color:#CFC5B2}
+.btn{
+  height:38px;padding:0 22px;border-radius:2px;cursor:pointer;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;border:1px solid rgba(245,235,215,.22);background:transparent;color:#EDE5D5;
+  transition:.2s var(--ease);display:inline-flex;align-items:center;gap:10px;
+}
+.btn:hover{background:rgba(201,162,39,.12);border-color:var(--gold);color:#F7EFDF;letter-spacing:.18em}
+.btn svg{width:14px;height:14px;stroke-width:1.4}
+.empty .btn{margin-top:24px}
+.empty .tip{margin-top:15px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--tx3)}
+.empty .tip kbd{font-family:inherit;border:1px solid var(--line-2);border-radius:2px;padding:1px 5px;color:var(--tx2);margin:0 2px}
+
+/* ============ 看图 ============ */
+.viewer{
+  height:100%;display:grid;grid-template-columns:54px 1fr;grid-template-rows:1fr 96px;
+  grid-template-areas:"rail stage" "film film";
+}
+
+/* 左侧工具栏 */
+.rail{
+  grid-area:rail;border-right:1px solid var(--line);background:rgba(12,11,9,.9);
+  display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:2px;z-index:5;
+}
+.ra{width:34px;height:34px;border:0;background:transparent;border-radius:3px;display:grid;place-items:center;
+  color:#8E8778;cursor:pointer;transition:.15s}
+.ra:hover{background:rgba(255,240,215,.07);color:#EFE7D8}
+.ra.on{color:var(--gold);background:var(--gold-soft)}
+.ra svg{width:16px;height:16px;stroke-width:1.35}
+.rail .div{width:18px;height:1px;background:var(--line-2);margin:7px 0}
+
+/* 舞台 */
+.stage{grid-area:stage;position:relative;display:flex;align-items:center;justify-content:center;padding:26px 30px;overflow:hidden}
+.print{
+  padding:11px 11px 30px;background:var(--paper);border-radius:1px;position:relative;
+  box-shadow:0 2px 5px rgba(0,0,0,.45),0 26px 56px -14px rgba(0,0,0,.85);
+  max-height:100%;display:flex;flex-direction:column;animation:rise .5s var(--ease) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.print img{max-width:100%;max-height:calc(100vh - 380px);object-fit:contain;display:block;background:#2a241c}
+.print .mark{
+  position:absolute;left:11px;right:11px;bottom:8px;display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;color:var(--paper-ink);
+}
+.print.nophoto{width:min(680px,84%)}
+.print.nophoto .ph{
+  width:100%;aspect-ratio:3/2;
+  background:
+    radial-gradient(58% 48% at 76% 16%,rgba(255,214,150,.5),transparent 62%),
+    radial-gradient(70% 60% at 18% 92%,rgba(20,32,40,.9),transparent 70%),
+    linear-gradient(168deg,#3C3229 0%,#6B5C4A 40%,#B99B70 70%,#4A3E31 100%);
+}
+
+/* 顶部信息 */
+.top-meta{
+  position:absolute;top:0;left:0;right:0;padding:12px 18px 26px;display:flex;align-items:baseline;gap:14px;
+  background:linear-gradient(180deg,rgba(8,7,6,.9),transparent);pointer-events:none;
+  opacity:0;transition:.35s var(--ease);z-index:6;
+}
+.win.ui .top-meta{opacity:1}
+.top-meta .fn{font-family:var(--serif);font-size:13px;color:#E5DCCB;letter-spacing:.03em}
+.top-meta .ex{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--tx3)}
+
+/* 底部胶片条 */
+.film{
+  grid-area:film;position:relative;background:#0A0907;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;padding:0 18px;z-index:8;
+}
+.film::before,.film::after{
+  content:"";position:absolute;left:0;right:0;height:6px;
+  background-image:repeating-linear-gradient(90deg,rgba(245,235,215,.16) 0 7px,transparent 7px 20px);
+  opacity:.7;
+}
+.film::before{top:3px}
+.film::after{bottom:3px}
+.rolls{display:flex;gap:9px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}
+.rolls::-webkit-scrollbar{display:none}
+.roll{
+  flex:0 0 auto;position:relative;padding:2px;border:1px solid transparent;border-radius:1px;cursor:pointer;
+  transition:.2s var(--ease);background:rgba(255,255,255,.03);
+}
+.roll img{width:78px;height:50px;object-fit:cover;display:block;opacity:.62;transition:.25s;filter:saturate(.75)}
+.roll:hover img{opacity:.92;filter:none}
+.roll.on{border-color:var(--gold);background:rgba(201,162,39,.1)}
+.roll.on img{opacity:1;filter:none}
+.roll .no{
+  position:absolute;top:-11px;left:0;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--tx3);
+}
+.roll.on .no{color:var(--gold)}
+.film-side{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.fb{
+  height:30px;min-width:30px;padding:0 8px;border:1px solid transparent;background:transparent;border-radius:3px;
+  color:#9A9282;cursor:pointer;display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.06em;transition:.16s;
+}
+.fb:hover{background:rgba(255,240,215,.07);color:#F3EDE1}
+.fb.on{border-color:rgba(201,162,39,.34);color:var(--gold)}
+.fb svg{width:15px;height:15px;stroke-width:1.4}
+.fb-sep{width:1px;height:16px;background:var(--line-2);margin:0 4px}
+
+/* ============ 浏览：接触印相表 ============ */
+.sheet{padding:24px 28px 34px;height:100%;overflow:auto}
+.sheet-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-family:var(--serif);font-size:19px;font-weight:500;letter-spacing:.04em}
+.sheet-head .sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--tx3);margin-top:6px}
+.sheet-tools{display:flex;gap:6px;align-items:center}
+.schip{height:26px;padding:0 11px;border-radius:2px;border:1px solid var(--line);background:transparent;
+  color:var(--tx2);font-family:var(--mono);font-size:10px;letter-spacing:.1em;cursor:pointer;transition:.18s}
+.schip:hover{border-color:var(--line-2);color:#EFE7D8}
+.schip.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+
+.csgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.cs{background:var(--paper);padding:5px 5px 20px;border-radius:1px;cursor:pointer;position:relative;
+  transition:.25s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.cs img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:saturate(.85) contrast(.97);transition:.3s}
+.cs:hover{transform:translateY(-3px);box-shadow:0 12px 26px -10px rgba(0,0,0,.9)}
+.cs:hover img{filter:none}
+.cs .no{position:absolute;left:7px;bottom:5px;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:var(--paper-ink)}
+.cs .fz{position:absolute;right:7px;bottom:5px;font-family:var(--mono);font-size:8px;color:var(--paper-ink);opacity:.75}
+
+/* 菜单 */
+.menu{
+  position:absolute;top:2px;right:6px;width:236px;background:rgba(24,20,16,.96);
+  backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,240,215,.12);border-radius:6px;
+  padding:5px;z-index:60;transform-origin:top right;opacity:0;transform:scale(.97) translateY(-5px);
+  pointer-events:none;transition:.2s var(--ease);
+  box-shadow:0 26px 60px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,240,215,.06);
+}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.mi{height:35px;display:flex;align-items:center;gap:11px;padding:0 9px;border-radius:3px;font-size:12.5px;
+  color:#D8CFBE;cursor:pointer;transition:.13s;position:relative}
+.mi:hover{background:rgba(255,240,215,.07);color:#FFF8EA}
+.mi svg{width:15px;height:15px;stroke-width:1.35;color:#9A9282;flex:0 0 15px}
+.mi:hover svg{color:var(--gold)}
+.mi .arr{margin-left:auto;width:12px;height:12px;color:var(--tx3)}
+.mi .esc{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--tx3);letter-spacing:.1em}
+.mi-sep{height:1px;background:var(--line);margin:5px 8px}
+.submenu{position:absolute;left:calc(100% + 5px);top:-5px;width:146px;background:rgba(24,20,16,.97);
+  backdrop-filter:blur(26px);border:1px solid rgba(255,240,215,.12);border-radius:6px;padding:5px;
+  opacity:0;transform:translateX(-5px);pointer-events:none;transition:.18s var(--ease);
+  box-shadow:0 26px 60px -12px rgba(0,0,0,.9)}
+.mi.has-sub:hover .submenu{opacity:1;transform:none;pointer-events:auto}
+.submenu .mi .dot{width:9px;height:9px;border-radius:50%;border:1px solid var(--line-2);flex:0 0 9px}
+.submenu .mi.on .dot{background:var(--gold);border-color:var(--gold)}
+.submenu .mi.on{color:#FFF8EA}
+
+.plan-tag{position:relative;z-index:5;display:flex;align-items:center;gap:10px;font-size:11.5px;color:#7C7870;letter-spacing:.02em}
+.plan-tag b{color:#1A1713;font-weight:600;font-size:12.5px}
+.plan-tag i{width:22px;height:1px;background:#C7C3BB}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(245,235,215,.14);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(245,235,215,.24);background-clip:padding-box}
+
+@media (max-width:1100px){
+  body{padding:13px;gap:11px}
+  .csgrid{grid-template-columns:repeat(4,1fr)}
+  .win{height:calc(100vh - 132px)}
+  .print img{max-height:calc(100vh - 400px)}
+}
+@media (max-width:820px){
+  .viewer{grid-template-columns:44px 1fr;grid-template-rows:1fr 84px}
+  .ra{width:30px;height:30px}
+  .roll img{width:64px;height:42px}
+  .csgrid{grid-template-columns:repeat(3,1fr)}
+  .sheet{padding:18px 14px 26px}
+  .stage{padding:14px 10px}
+  .print-empty{width:230px}
+  .empty h1{font-size:20px}
+  .empty p{font-size:11.5px;padding:0 20px}
+  .film-side .fb.hide-sm{display:none}
+  .demo-bar .hint{display:none}
+  .brand-en{display:none}
+}
+@media (max-width:560px){
+  .csgrid{grid-template-columns:repeat(2,1fr)}
+  .print{padding:7px 7px 24px}
+  .top-meta .ex{display:none}
+  .film{padding:0 10px;gap:8px}
+}
+</style>
+</head>
+<body data-page-node-id="Crg4aY03FttiWJAcvxxqes">
+
+<div data-page-node-id="aFADrZmfA7tAUwgM8pC0iB" class="demo-bar">
+  <button data-page-node-id="XQXgQB60MFrwpll3n1s6yy" class="seg on" data-state="empty"><!--pnid:HJMMutQkfindLGCASn1alU-->空状态</button>
+  <button data-page-node-id="CuRRnTl9vqw3a1paZbG0KN" class="seg" data-state="viewer"><!--pnid:URyJ1RIl4RZd3i7m6nRERn-->看图</button>
+  <button data-page-node-id="OwnMeGW6PiOnDX6OyXxUK7" class="seg" data-state="gallery"><!--pnid:pfWyYvAwKAEQoRsQWL6QML-->印相表</button>
+  <span data-page-node-id="gPOP0pbaCZvuFfpeMth2TO" class="hint"><!--pnid:LIK0FcA2ZnAKaKL0fsoiKf-->移动鼠标唤出控件</span>
+</div>
+
+<div data-page-node-id="ALtI29Bf7WE5qzEd4srMZb" class="win ui" id="win">
+
+  <header data-page-node-id="r0k9uYkLVKhfQ8L02dxkwU" class="titlebar">
+    <div data-page-node-id="txu0WGGpAnrWKF5ow1lr07" class="brand">
+      <span data-page-node-id="C6w5Ai4uBFYAtOTeLWJbBG" class="logo"></span>
+      <span data-page-node-id="iDpD7S0zVxcgXD6FMiW3tK" class="brand-name"><!--pnid:QLg77zimpkrur1VrDnmkWp-->乐图</span>
+      <span data-page-node-id="MLfxYzuj00ux3NuGNRZW1N" class="brand-en"><!--pnid:P6gl8WbZnfoSOAjpKNgiI9-->LETU</span>
+    </div>
+    <div data-page-node-id="iqMl83s0jiSSOxdPz2XndA" class="tb-drag"></div>
+    <div data-page-node-id="2KeGq3O1cZ5IBRg8UtBlsF" class="win-controls">
+      <button data-page-node-id="mMncapfZi3xBG2xCU6jzWc" class="ico-btn spark" title="增强">
+        <svg data-page-node-id="UnFEOXxli8nV1OUAP55eTz" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="AW8tEdVkzQl3pmfiy4mjdz" d="M12 3.5l1.85 4.95L18.8 10.3l-4.95 1.85L12 17.1l-1.85-4.95L5.2 10.3l4.95-1.85L12 3.5z"/><path data-page-node-id="SHrTzh9Apvt1tXADk9lYZF" d="M18.4 15.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7.7-1.9z"/></svg>
+      </button>
+      <button data-page-node-id="XuAUjlZa2dd32IuRSojsAC" class="ico-btn" id="menuBtn" title="菜单">
+        <svg data-page-node-id="vfzvQqUkoUPT3HhbjcMvbv" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="PZiZ27XF2qWL6Vy9IrTilt" d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button data-page-node-id="Qo93ZVhKEGRbzQ0LpEhx6h" class="ico-btn" title="最小化">
+        <svg data-page-node-id="zR6K3Taa6n09SNXIP5lTDs" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="aTDIy7ByjuENUOs4IjOnRk" d="M6 12h12"/></svg>
+      </button>
+      <button data-page-node-id="ObhttKyBw1FwNs8gUcJaNh" class="ico-btn" title="最大化">
+        <svg data-page-node-id="gFCwAy7jIdKFJ1WoVX7WGa" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect data-page-node-id="gOZeC2PwDZuHJOHqHXUngn" height="11" rx="1" width="11" x="6.5" y="6.5"/></svg>
+      </button>
+      <button data-page-node-id="pwTiHGfkXU2sI3vI9155dJ" class="ico-btn close" title="关闭">
+        <svg data-page-node-id="y2jOXwLUvYqyXlYe5O8N8C" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="b3FUCFxF3HCnCLaZwv8EW4" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main data-page-node-id="WAX63awA703iqKgUsRwBE6" class="canvas" id="canvas">
+
+    <!--pnid:9oYraQQdMIDJiWsGsGTLOa--><!-- 空 -->
+    <section data-page-node-id="44xKmIvN2RCixuL1YekZhA" class="pane on" id="pane-empty">
+      <div data-page-node-id="OG8tvU6geax2A4KoecQnA7" class="empty">
+        <div data-page-node-id="F1PIGBkwIrLQPtMKE6t964" class="print-empty">
+          <div data-page-node-id="UAT0xOVr7vM7bFiBy6dlWh" class="inner">
+            <svg data-page-node-id="pPHFU853ja3zDR1Ssg6bql" viewBox="0 0 24 24"><rect data-page-node-id="L6nhL5GsZUe1ggruq92mh7" height="15" rx="1" width="18" x="3" y="4.5"/><circle data-page-node-id="lGbqBdsFBdKcAvmH6Eup7c" cx="8.6" cy="10" r="1.5"/><path data-page-node-id="1eotWQIf0B8uy2Bph9nm2Z" d="M3.4 17.2l4.7-5.1 3.3 3.5 2.7-2.4 6 5.6"/></svg>
+          </div>
+          <div data-page-node-id="xy7BtVsUTL8oxqp2l3yaOu" class="mark"><span data-page-node-id="RCYG9lQnHYIenFmTSUkZQl"><!--pnid:fPMPXbF30c7S6VuepHQLV9-->LETU · BLANK</span><span data-page-node-id="v9UXrl48bBKnSepwFq6t6l"><!--pnid:Yu0E3UIn8a8S3BluCa67wI-->— / —</span></div>
+        </div>
+        <h1 data-page-node-id="m8EUdA15Bphwrx70E1JFTn"><!--pnid:zsmgtvhdiCWCAL4sLtp8a0-->等待一张底片</h1>
+        <div data-page-node-id="1arTWrlc1Wo0paaI5Hnp8S" class="lat"><!--pnid:Innq4jbTVCMllG1F4smN3z-->DROP  ·  TO  ·  DEVELOP</div>
+        <p data-page-node-id="WmAy8HNLPrz7KAEUTGq73N"><!--pnid:lubGlUwPyxKHepSGWjHLmX-->支持 <b data-page-node-id="tqkCMcSmp6gmww9uVNxiEm"><!--pnid:3wiKSkw8UpaGl8hlfhy4QR-->HEIC / AVIF / TIFF / RAW</b><!--pnid:It8HdOtlhOMJ7QNrl8bxbk--> 等格式，右键进入设置</p>
+        <button data-page-node-id="Lfn6o6WyEDYoMbO8jqFKsI" class="btn" id="openBtn">
+          <svg data-page-node-id="aGW5jFVyvrt9pVNESCkPZb" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="HZ550E7QqLXkkIa8ApCf6l" d="M4 7.5A1.5 1.5 0 015.5 6h3.2l1.8 2h8A1.5 1.5 0 0120 9.5v8A1.5 1.5 0 0118.5 19h-13A1.5 1.5 0 014 17.5v-10z"/></svg><!--pnid:CsKOyRaOyzAI4VxV8XEysD-->
+          打开图片
+        </button>
+        <div data-page-node-id="zIL22aZm18qDqTCtpZGGqP" class="tip"><!--pnid:16FNv74jhBU3Jv0sA9pIIO-->CTRL + O · 支持拖入文件夹</div>
+      </div>
+    </section>
+
+    <!--pnid:z2rTlrWYTOHMUQAUV5DuKm--><!-- 看图 -->
+    <section data-page-node-id="TgZaaN4ONmmzVFaUhuBAW6" class="pane" id="pane-viewer">
+      <div data-page-node-id="o4EGkxkQnnovvopmTiK7xI" class="viewer">
+        <nav data-page-node-id="Q5iq1GtELnNHzEThdZsGAv" class="rail">
+          <button data-page-node-id="5HeutQLSgcSfcOdpKkmL6Y" class="ra on" title="适应窗口">
+            <svg data-page-node-id="mP3Y6vaR63OzmPFErt0ALP" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="Op5Man9qwsfhZch6BspJ4t" d="M9 4H5.5A1.5 1.5 0 004 5.5V9M15 4h3.5A1.5 1.5 0 0120 5.5V9M20 15v3.5a1.5 1.5 0 01-1.5 1.5H15M9 20H5.5A1.5 1.5 0 014 18.5V15"/></svg>
+          </button>
+          <button data-page-node-id="CLdTm9PJraaL2n13A7cSnW" class="ra" title="原始尺寸">
+            <svg data-page-node-id="dhND8JArsw2oj31i1tinmd" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle data-page-node-id="RldlJFkr9uzb5fC3NSUsSn" cx="11" cy="11" r="6.4"/><path data-page-node-id="gW9EwqKXmGL8QucAdhIKOB" d="M15.8 15.8L20 20M11 8.6v4.8M8.6 11h4.8"/></svg>
+          </button>
+          <span data-page-node-id="MpxM4bA2IU4gG3Dw9VRat4" class="div"></span>
+          <button data-page-node-id="e1iOqa2lbvCXFbCwe40bW1" class="ra" title="向左旋转">
+            <svg data-page-node-id="E84zlCr7X6d9SZjKPeAHNU" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="ve2GgxDTnKUrXv9ZtjCtti" d="M4 9h6M4 9V3"/><path data-page-node-id="zj9LfGZvH4caFK4XFVCyDN" d="M4.6 9.2A8 8 0 1112 20"/></svg>
+          </button>
+          <button data-page-node-id="A94wwbAKJ5zWMaui0y39KM" class="ra" title="水平翻转">
+            <svg data-page-node-id="j2jx5bK40jzKLpiLJOP14g" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="xwstcIsAsKlIX4bRDu53Bf" d="M12 3v18"/><path data-page-node-id="V0W4HIpIaVAsmlHAggrpp0" d="M8.5 7L4 12l4.5 5V7zM15.5 7L20 12l-4.5 5V7z"/></svg>
+          </button>
+          <span data-page-node-id="R0Mlfn7pt7ggBEkXXTBzBx" class="div"></span>
+          <button data-page-node-id="vtJrEvAQd1lcSdDy5QjP5m" class="ra" title="截图">
+            <svg data-page-node-id="DM81o7prryu7GHzoHb0fp6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="Lr89ng9nESWTyBGvxWg3Kj" d="M4 8.5V6a2 2 0 012-2h2.5M15.5 4H18a2 2 0 012 2v2.5M20 15.5V18a2 2 0 01-2 2h-2.5M8.5 20H6a2 2 0 01-2-2v-2.5"/><circle data-page-node-id="liBeiiBSGL85VeHoFF2LVf" cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button data-page-node-id="YGMe3nv6dUZDSPdXBFKaX6" class="ra" title="全屏">
+            <svg data-page-node-id="RG61Q70FmJ1hiCeQgSSYHN" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="EjN5zH26Sp4E8wdklGcNKK" d="M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5"/></svg>
+          </button>
+          <span data-page-node-id="KYU8k8ArHKHlALjutElEDF" class="div"></span>
+          <button data-page-node-id="ylHZzxrcGnRKmCTkNA4DCv" class="ra" title="信息">
+            <svg data-page-node-id="MZSFt59wV2i2qAxP3GHIK4" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><circle data-page-node-id="WAaLqXgEOOIJEWGtA964vt" cx="12" cy="12" r="8.2"/><path data-page-node-id="b2omNJpOjoSy3yiCl4pNVW" d="M12 11v5.2M12 8.4v.1"/></svg>
+          </button>
+        </nav>
+
+        <div data-page-node-id="R9j6xHl4T4xHQPAIgGYGnC" class="stage">
+          <div data-page-node-id="n67t7dCEK602dIdI3kOc0u" class="top-meta">
+            <span data-page-node-id="8GcR47PoQYEjYmzensBRDT" class="fn"><!--pnid:DT3yRjAUwjUZu2FBKML2LX-->山脊日出 · DSCF4821</span>
+            <span data-page-node-id="UaBSxqQPyeu9HqsTxwqmFO" class="ex"><!--pnid:eWolbPv5ygDfJBBBeYSZpY-->03 / 128　·　6016 × 4016　·　P3　·　14.2 MB</span>
+          </div>
+          <div data-page-node-id="D0yBf8yJu38pl15uIWGXPf" class="print" id="print">
+            <img data-page-node-id="6hIvyaCziN4ZIimLw1CADn" alt="山脊日出照片" id="mainPhoto" onerror="this.remove();document.getElementById('print').classList.add('nophoto');const d=document.createElement('div');d.className='ph';document.getElementById('print').prepend(d);" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1700&q=85&auto=format&fit=crop">
+            <div data-page-node-id="aseVhbUJsrF0te2rZjz6Ay" class="mark"><span data-page-node-id="PnySBESMiifM2lvpKRH2Fk"><!--pnid:9rZRVQZWnI4JJHurODSfXh-->LETU · 003/128</span><span data-page-node-id="EPDjIPtNtcy6g6guoJpfUl"><!--pnid:bS70Aqju7pzio01RwNLL71-->6016×4016 · 300dpi</span></div>
+          </div>
+        </div>
+
+        <div data-page-node-id="r6pETxNea0JiOj0A1TpNox" class="film">
+          <div data-page-node-id="LeZVfuZt1DfZ8VrhvjOLjz" class="rolls" id="rolls"></div>
+          <div data-page-node-id="aAQF1pUP1w7U9yj1aSjfWx" class="film-side">
+            <button data-page-node-id="yRTpbjFQtTqPkxhAo6hB6c" class="fb" title="上一张">
+              <svg data-page-node-id="WCsQAXlsZZJUTK5u2DsPo6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="nBkWtjOegHvLNAGj60VcKd" d="M14.5 6l-6 6 6 6"/></svg>
+            </button>
+            <button data-page-node-id="psXJ8E45Saad78yRFgr5oc" class="fb" title="下一张">
+              <svg data-page-node-id="AexvqhlNZKKHY8kb5vlaJa" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="qSImBCdQOfIZP8RLi85VHh" d="M9.5 6l6 6-6 6"/></svg>
+            </button>
+            <span data-page-node-id="5rkOIPhweKRWFlP03DdNqq" class="fb-sep"></span>
+            <button data-page-node-id="UihicChMPrsYn4tn1qWRBY" class="fb on" title="适应窗口"><!--pnid:ZkwZmW536ttcHFnYsnIqP8-->100%</button>
+            <button data-page-node-id="1bfngLS6liJ1qhBWOOkbqU" class="fb hide-sm" title="裁剪">
+              <svg data-page-node-id="2Kdc3bq9xg64lCxo7cfCe3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="xxjALbjrraLuXoGVegX0XJ" d="M6 3v14a3 3 0 003 3h12"/><path data-page-node-id="caLJNL2oEoW8G1K6SgfEgD" d="M3 6h14a3 3 0 013 3v12"/></svg>
+            </button>
+            <button data-page-node-id="Js18lhRxZzr8cQP4YGeSw3" class="fb hide-sm" title="打印">
+              <svg data-page-node-id="cOFSmPvWmi1QlPqVnZYD8V" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="pQtAr5LH7TiHbiFiMihNiV" d="M7 9V4h10v5"/><rect data-page-node-id="wxomSuvKzYThsiCOO2ZfzL" height="7" rx="1.5" width="16" x="4" y="9"/><path data-page-node-id="sfeKYwDd0F5Y4zNNwtrDBy" d="M7 14h10v6H7z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!--pnid:JhsKYuywGeiBSvHVltMCJ8--><!-- 印相表 -->
+    <section data-page-node-id="urGjp38k5WKV6sMeyTyRr4" class="pane" id="pane-gallery">
+      <div data-page-node-id="kuvcFvl7xmWe8mSGF2Gg0I" class="sheet">
+        <div data-page-node-id="eBIBmsEfnmM6is1dUlStp3" class="sheet-head">
+          <div data-page-node-id="T2ZxyYNqC8Stn0KGyFLJU7">
+            <h2 data-page-node-id="3KRO6OLquW6mH2Jvbxj8nZ"><!--pnid:Exn3Rn6fT0ojPEG3bKt7r7-->接触印相</h2>
+            <div data-page-node-id="cIDGDzCqAedYNpT1k7BN6D" class="sub"><!--pnid:VKfvC0npu40vsbMdvNVLun-->CONTACT SHEET · 128 EXPOSURES · 2.4 GB</div>
+          </div>
+          <div data-page-node-id="lEDIHTdLTKRRXAtbauicqH" class="sheet-tools">
+            <button data-page-node-id="ojKjX4a5vfuG4moMArOLYM" class="schip on"><!--pnid:fmBqZ1VuDDC8lMj0C1nzc2-->ALL</button>
+            <button data-page-node-id="wE0BNqjMPbcARYXfgcWtfP" class="schip"><!--pnid:LdnuJ6WdEqSikgsB6uSgqJ-->RAW</button>
+            <button data-page-node-id="NF4Lwwjiiwd4WvYH5sTgch" class="schip"><!--pnid:kbaJ0NZ8CdYiUnBNvYXfZp-->HEIC</button>
+            <button data-page-node-id="AOj4VxaNWuIUzPle3QrpGM" class="schip"><!--pnid:mwn3vtc7px9RJyZ66q3cdk-->TIME ↓</button>
+          </div>
+        </div>
+        <div data-page-node-id="1qHIXphbifxl5quAL4kcxY" class="csgrid" id="csgrid"></div>
+      </div>
+    </section>
+
+    <!--pnid:586wZcxK5eLnxZhWE1BSu4--><!-- 菜单 -->
+    <div data-page-node-id="jkf5aiv2sdeqRWFfYoUi8f" class="menu" id="menu">
+      <div data-page-node-id="eark8rMdcKRT2U5TzZIl7b" class="mi has-sub">
+        <svg data-page-node-id="4qbj4XTLWXmZDYbllPOqVh" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><circle data-page-node-id="YPQUCW5CVPzQYVk1rWMr17" cx="12" cy="12" r="8.2"/><path data-page-node-id="cELl3sJHPExlUMP0iALtgd" d="M12 4.2v7.8h7.8"/></svg><!--pnid:SUllSBtUDlEXkHkOMxe3CE-->
+        主题
+        <svg data-page-node-id="3kCfvcqzkzT9TcuNq1EwC1" class="arr" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><path data-page-node-id="VC30fH3z4YJZgoGHrSO0zV" d="M9.5 6l6 6-6 6"/></svg>
+        <div data-page-node-id="dTcYt4c63wneN525t1SLY2" class="submenu">
+          <div data-page-node-id="dYHxALFZwl0r1XuEFPbrnq" class="mi"><span data-page-node-id="1UitHsLbGr1LqC01cze0cR" class="dot"></span><!--pnid:JECuj4DKwTSuy2JkR4d0e9-->跟随系统</div>
+          <div data-page-node-id="8K009dJHhNlnYJoKjszDdx" class="mi on"><span data-page-node-id="6bYj6rlhqOBe1JC6vr0E6T" class="dot"></span><!--pnid:9VvsFrlqYgaasmXGZSuVFg-->暗房</div>
+          <div data-page-node-id="cKf1LrANfVNWNzSQj9DICY" class="mi"><span data-page-node-id="mgurZet48rohWCfmHR7vLZ" class="dot"></span><!--pnid:2lB44zdBHeKWsdTlggoUft-->相纸</div>
+        </div>
+      </div>
+      <div data-page-node-id="EDOdSKCggvzYt15XNawUMy" class="mi">
+        <svg data-page-node-id="rMO9pmAjbPhnTZSe9ce2xN" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><circle data-page-node-id="N4lp2kssOLE097pEGzP6DX" cx="12" cy="12" r="3"/><path data-page-node-id="jFdxXx3SRqAI7TwJpN3eqL" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2 2 2 0 11-4 0 1.7 1.7 0 00-2.9-1.2l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003.5 15a2 2 0 110-4 1.7 1.7 0 001.2-2.9l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 009.5 4.1a2 2 0 114 0 1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1A1.7 1.7 0 0020.5 11a2 2 0 110 4z"/></svg><!--pnid:P3ix2s2ScmbYFiWPl66sSy-->
+        设置
+      </div>
+      <div data-page-node-id="xJi2DpgRVZnBNDKS9SiR7p" class="mi">
+        <svg data-page-node-id="1qTlRMCVtxVFsyQL5pWMkM" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect data-page-node-id="kE33pgH7rhnv4QYLD8a9oS" height="14" rx="1.5" width="16" x="4" y="5"/><path data-page-node-id="AGEW7iA2qxQog81812eBzQ" d="M8 5V3.6M16 5V3.6M8 19v1.4M16 19v1.4"/></svg><!--pnid:gnp07hRzzUUW7EszdsGFGQ-->
+        无边框模式
+      </div>
+      <div data-page-node-id="ZDyVQRHeGdUdTkk8692vZ7" class="mi">
+        <svg data-page-node-id="siltwhprR815HoumQGRb0B" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="D5u6yrYlGcEJKkCWgW22pH" d="M12 4v11M12 15l-4-4M12 15l4-4"/><path data-page-node-id="M83muMhxIQ8cB4U1O0c5IA" d="M5 19h14"/></svg><!--pnid:ISPwnhlcLtR9ouYvUbnzDt-->
+        检查更新
+      </div>
+      <div data-page-node-id="WQkpVrg3aHsj0LpwkEaQNN" class="mi">
+        <svg data-page-node-id="CcoBhFDpi058PeGYELTSu3" fill="none" stroke="currentColor" stroke-linecap="round" viewBox="0 0 24 24"><circle data-page-node-id="IwydivdhM3QCbOVGGcaZfK" cx="12" cy="12" r="8.2"/><path data-page-node-id="Novm7l3OGouwXzVq3EBBRF" d="M9.8 9.4a2.3 2.3 0 114 1.6c-.9.8-1.8 1.3-1.8 2.6M12 16.6v.1"/></svg><!--pnid:IJzZO44o58UxL8BGtNmoKt-->
+        关于
+      </div>
+      <div data-page-node-id="aZWs2ed56R5odjOrbCa2Fx" class="mi-sep"></div>
+      <div data-page-node-id="ppbFS5P72C9Uvhvhjsko8Z" class="mi">
+        <svg data-page-node-id="ulKWyqKwZECs0hbbZR0DU7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path data-page-node-id="YCe2MPE3XnfDnAdcchmbMB" d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3"/><path data-page-node-id="4zpsQjU4bBItScjnsEBfCu" d="M10 8l-4 4 4 4M6 12h9"/></svg><!--pnid:x9gTvrY0ibfr1UvRBDSWWZ-->
+        退出
+        <span data-page-node-id="ZwZrcnZRLlFP3VGKxwk8Z2" class="esc"><!--pnid:l6trvxQVgmtAwPONtYtFpj-->ESC</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div data-page-node-id="VUkUElkljhgI2y0QF1PioI" class="plan-tag"><i data-page-node-id="qumeCMoGg3sOBEJmiQNIeM"></i><b data-page-node-id="wpNb6aw2viNLxd62z2nrkx"><!--pnid:NIdHSKHtM8DnZ37JcIyChH-->方案 B</b><!--pnid:NSJqkoAzgoDOPjqxNUcMsa--> 暗房相纸 / Darkroom　·　暖黑 #0C0B09　暖金 #C9A227　思源宋 + JetBrains Mono</div>
+
+<script data-page-node-id="omngDxDIIky0PirAHIlmBh" data-pnid-children="Jhn4bVTMpEgOYELDhy7VWY">
+const win = document.getElementById('win');
+const panes = {empty:'pane-empty', viewer:'pane-viewer', gallery:'pane-gallery'};
+function setState(s){
+  Object.entries(panes).forEach(([k,id])=>document.getElementById(id).classList.toggle('on',k===s));
+  document.querySelectorAll('.demo-bar .seg').forEach(b=>b.classList.toggle('on',b.dataset.state===s));
+}
+document.querySelectorAll('.demo-bar .seg').forEach(b=>b.addEventListener('click',()=>setState(b.dataset.state)));
+document.getElementById('openBtn').addEventListener('click',()=>setState('viewer'));
+
+const menu = document.getElementById('menu');
+document.getElementById('menuBtn').addEventListener('click',e=>{e.stopPropagation();menu.classList.toggle('open')});
+document.addEventListener('click',()=>menu.classList.remove('open'));
+
+let idle;
+function wake(){
+  win.classList.add('ui');clearTimeout(idle);
+  idle=setTimeout(()=>{if(!menu.classList.contains('open'))win.classList.remove('ui')},2600);
+}
+win.addEventListener('mousemove',wake);
+win.addEventListener('mouseenter',wake);
+wake();
+
+const pics=['photo-1506905925346-21bda4d32df4','photo-1470071459604-3b5ec3a7fe05',
+'photo-1441974231531-c6227db76b6e','photo-1501785888041-af3ef285b470',
+'photo-1433086966358-54859d0ed716','photo-1518495973542-4542c06a5843',
+'photo-1447752875215-b2761acb3c5d','photo-1465146344425-f00d5f5c8f07'];
+const names=['山脊日出','松林晨雾','林间小径','湖畔黄昏','溪流长曝','藤蔓光影','林道','野花'];
+
+/* 胶片条 */
+document.getElementById('rolls').innerHTML = pics.map((p,i)=>`
+  <div class="roll ${i===2?'on':''}" data-i="${i}">
+    <span class="no">${String(i+1).padStart(2,'0')}</span>
+    <img src="https://images.unsplash.com/${p}?w=200&q=60&auto=format&fit=crop" alt="${names[i]}">
+  </div>`).join('');
+
+/* 印相表 */
+document.getElementById('csgrid').innerHTML = pics.concat(pics.slice(0,4)).map((p,i)=>`
+  <div class="cs" data-i="${i%pics.length}">
+    <img src="https://images.unsplash.com/${p}?w=420&q=65&auto=format&fit=crop" alt="${names[i%pics.length]}">
+    <span class="no">${String(i+1).padStart(3,'0')}</span>
+    <span class="fz">${(2+i*0.6).toFixed(1)}M</span>
+  </div>`).join('');
+
+function pick(i){
+  const p = document.getElementById('print');
+  p.classList.remove('nophoto');
+  p.querySelector('.ph')?.remove();
+  let img = p.querySelector('img');
+  if(!img){
+    img = document.createElement('img');
+    img.id='mainPhoto';img.alt='照片';
+    img.onerror = ()=>{img.remove();p.classList.add('nophoto');
+      const d=document.createElement('div');d.className='ph';p.prepend(d)};
+    p.prepend(img);
+  }
+  img.style.display='';
+  img.src = `https://images.unsplash.com/${pics[i]}?w=1700&q=85&auto=format&fit=crop`;
+  document.querySelectorAll('.roll').forEach(r=>r.classList.toggle('on',+r.dataset.i===i));
+  setState('viewer');
+}
+document.getElementById('rolls').addEventListener('click',e=>{
+  const r=e.target.closest('.roll'); if(r) pick(+r.dataset.i);
+});
+document.getElementById('csgrid').addEventListener('click',e=>{
+  const c=e.target.closest('.cs'); if(c) pick(+c.dataset.i);
+});
+</script>
+</body>
+</html>
