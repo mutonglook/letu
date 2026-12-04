@@ -1,0 +1,100 @@
+688 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+689 INFO: Python: 3.13.14
+775 INFO: Platform: Windows-10-10.0.19044-SP0
+776 INFO: Python environment: C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12
+5835 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\Administrator\\WorkBuddy\\2026-12-01-16-54-59\\letu3',
+ 'C:\\软件\\WorkBuddy\\resources\\app.asar.unpacked\\cli\\vendor\\sandbox-center-runtime-kit\\shim',
+ 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\python313.zip',
+ 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\DLLs',
+ 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib',
+ 'C:\\软件\\WorkBuddy\\resources\\vendor\\python',
+ 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12',
+ 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages',
+ 'C:\\Users\\Administrator\\WorkBuddy\\2026-12-01-16-54-59\\letu3']
+8001 INFO: Appending 'datas' from .spec
+8021 INFO: checking Analysis
+8022 INFO: Building Analysis because Analysis-00.toc is non existent
+8022 INFO: Looking for Python shared library...
+8022 INFO: Using Python shared library: C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\python313.dll
+8022 INFO: Running Analysis Analysis-00.toc
+8022 INFO: Target bytecode optimization level: 0
+8022 INFO: Initializing module dependency graph...
+8027 INFO: Initializing module graph hook caches...
+8098 INFO: Analyzing modules for base_library.zip ...
+13229 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+14860 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+17183 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+18925 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+19907 INFO: Caching module dependency graph...
+19975 INFO: Analyzing C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\main.py
+19992 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+20962 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+21310 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+26815 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+33292 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+59703 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+65527 INFO: Processing standard module hook 'hook-PySide6.QtWebEngineWidgets.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+67614 INFO: Processing standard module hook 'hook-PySide6.QtPrintSupport.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+69422 INFO: Processing standard module hook 'hook-PySide6.QtWebEngineCore.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+72897 INFO: Processing standard module hook 'hook-PySide6.QtWebChannel.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+74763 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+74834 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+74847 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+75160 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+75358 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+76787 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+77495 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+77504 INFO: SetuptoolsInfo: initializing cached setuptools info...
+80637 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+80856 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+84037 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+86623 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+87165 INFO: Processing standard module hook 'hook-psutil.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+88375 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+88756 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+90141 INFO: Analyzing hidden import 'PySide6.QtSvg'
+90160 INFO: Processing standard module hook 'hook-PySide6.QtSvg.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+91664 INFO: Analyzing hidden import 'pillow_heif.HeifImagePlugin'
+91666 INFO: Processing module hooks (post-graph stage)...
+92266 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+92476 INFO: Performing binary vs. data reclassification (249 entries)
+92870 INFO: Looking for ctypes DLLs
+93096 INFO: Analyzing run-time hooks ...
+93100 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+93107 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+93114 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+93121 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+93126 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+93132 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\PyInstaller\\hooks'
+93162 INFO: Creating base_library.zip...
+93199 INFO: Looking for dynamic libraries
+95856 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\软件\\WorkBuddy\\resources\\vendor\\python\\Lib\\site-packages\\shiboken6', 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages\\numpy.libs', 'C:\\Users\\Administrator\\.workbuddy\\binaries\\python\\versions\\3.13.12\\Lib\\site-packages']
+95856 INFO: Extra DLL search directories (PATH): ['C:\\软件\\WorkBuddy\\resources\\vendor\\python\\Lib\\site-packages\\PySide6']
+104605 INFO: Warnings written to C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\build\_work\letu\warn-letu.txt
+104693 INFO: Graph cross-reference written to C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\build\_work\letu\xref-letu.html
+104782 INFO: checking PYZ
+104782 INFO: Building PYZ because PYZ-00.toc is non existent
+104782 INFO: Building PYZ (ZlibArchive) C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\build\_work\letu\PYZ-00.pyz
+105518 INFO: Building PYZ (ZlibArchive) C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\build\_work\letu\PYZ-00.pyz completed successfully.
+105556 INFO: checking PKG
+105557 INFO: Building PKG because PKG-00.toc is non existent
+105557 INFO: Building PKG (CArchive) 乐图.pkg
+105600 INFO: Building PKG (CArchive) 乐图.pkg completed successfully.
+105608 INFO: Bootloader C:\Users\Administrator\.workbuddy\binaries\python\versions\3.13.12\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+105608 INFO: checking EXE
+105608 INFO: Building EXE because EXE-00.toc is non existent
+105608 INFO: Building EXE from EXE-00.toc
+105609 INFO: Copying bootloader EXE to C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\build\_work\letu\乐图.exe
+105642 INFO: Copying icon to EXE
+105948 INFO: Copying version information to EXE
+106199 INFO: Copying 0 resources to EXE
+106200 INFO: Embedding manifest in EXE
+106442 INFO: Appending PKG archive to EXE
+106451 INFO: Fixing EXE headers
+106583 INFO: Building EXE from EXE-00.toc completed successfully.
+106595 INFO: checking COLLECT
+106595 INFO: Building COLLECT because COLLECT-00.toc is non existent
+106597 INFO: Building COLLECT COLLECT-00.toc
+113718 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+113737 INFO: Build complete! The results are available in: C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\dist

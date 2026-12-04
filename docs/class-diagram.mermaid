@@ -1,0 +1,270 @@
+```mermaid
+classDiagram
+    direction TB
+
+    %% ---------- models ----------
+    class ImageItem {
+        +str path
+        +str name
+        +str ext
+        +int sizeBytes
+        +int width
+        +int height
+        +float mtime
+        +str format
+        +str colorSpace
+        +bool isRaw
+        +bool ok
+        +str error
+        +to_wire() dict
+    }
+    class FolderInfo {
+        +str path
+        +str name
+        +int total
+        +int totalBytes
+        +str sort
+        +bool recursive
+    }
+    class ImageInfo {
+        +str path
+        +dict exif
+        +str colorSpace
+    }
+    class Rect {
+        +int x
+        +int y
+        +int w
+        +int h
+        +to_wire() dict
+    }
+    class Annotation {
+        +str id
+        +str type
+        +list points
+        +str color
+        +float width
+        +float opacity
+        +bool fill
+        +str text
+        +int fontSize
+        +int value
+        +dict extra
+    }
+    class ShotState {
+        +Rect virtualRect
+        +float scale
+        +Rect selectionLogical
+        +Rect selectionPhysical
+        +float bgLuma
+        +str toolbarTheme
+        +list annotations
+        +str action
+    }
+    class Settings {
+        +int schemaVersion
+        +dict values
+        +dict ENUMS
+        +load() Settings
+        +validate(key,value) value
+        +to_json() dict
+        +migrate(old) Settings
+    }
+    class WindowState {
+        +str route
+        +Rect viewer
+        +Rect settings
+        +bool maximized
+        +str lastFile
+        +int lastIndex
+        +dict viewState
+    }
+
+    %% ---------- services ----------
+    class ImageService {
+        +decode(path,maxEdge) Image
+        +probe(path) ImageInfo
+        +rotate(dir) int
+        +flip() bool
+        +copy_pixels(path,rotation,flipped) Image
+        -_cache TokenCache
+    }
+    class FolderService {
+        +scan(folder,recursive,exts,sort) ImageItem[]
+        +natural_key(name)
+    }
+    class ThumbnailService {
+        +get(paths,size,offset,limit) ThumbList
+        -_lru LRU
+    }
+    class SettingsService {
+        +load() Settings
+        +set(key,value) effects
+        +set_many(patch) effects
+        +reset(scope,page) Settings
+        +flush()
+        +export(path)
+        +import_(path) Settings
+        -_debounce_timer
+    }
+    class ShotService {
+        +grab() VirtualScreen
+        +to_physical(sel,scale) Rect
+        +sample_luma(rect) float
+        +toolbar_theme(luma) str
+    }
+    class AnnotateService {
+        +rasterize(base,annotations,scale) Image
+        +draw_rect()
+        +draw_ellipse()
+        +draw_arrow()
+        +draw_marker()
+        +draw_mosaic()
+        +draw_text()
+        +draw_number()
+    }
+    class ClipboardService {
+        +set_image(img)
+        +set_text(text)
+    }
+    class CacheService {
+        +usage() tuple
+        +enforce_limit(limitBytes) int
+        +clear() int
+    }
+
+    %% ---------- bridges ----------
+    class AppBridge {
+        +windowControl(action) str
+        +startDrag() str
+        +startResize(edges) str
+        +setFullscreen(on) str
+        +openSettings(page) str
+        +pickFiles(payload) str
+        +pickFolder(payload) str
+        +pickSave(payload) str
+        +setTheme(value) str
+        +getAppInfo() str
+        +confirm(payload) str
+        +notify(payload) str
+        +log(payload) str
+    }
+    class ViewerBridge {
+        +init(payload) str
+        +openPaths(payload) str
+        +scanFolder(payload) str
+        +getImageData(payload) str
+        +getOriginalSize(payload) str
+        +getInfo(payload) str
+        +goTo(payload) str
+        +getThumbnails(payload) str
+        +rotate(payload) str
+        +flip() str
+        +setViewState(payload) str
+        +copyCurrent() str
+        +saveAs(payload) str
+        +preloadNeighbors(payload) str
+        +enterGallery() str
+        +clearSession() str
+    }
+    class SettingsBridge {
+        +load() str
+        +set(payload) str
+        +setMany(payload) str
+        +reset(payload) str
+        +pickDirectory(payload) str
+        +getCacheUsage() str
+        +clearCache() str
+        +setDefaultApps(payload) str
+        +exportConfig(payload) str
+        +importConfig(payload) str
+        +checkUpdate() str
+        +beginHotkeyRecord(payload) str
+    }
+    class ShotBridge {
+        +beginSession(payload) str
+        +updateSelection(payload) str
+        +getToolbarTheme(payload) str
+        +commit(payload) str
+        +cancel(payload) str
+        +pickSavePath(payload) str
+        +closePin(payload) str
+    }
+
+    %% ---------- shell ----------
+    class FramelessWindow {
+        +startSystemMove()
+        +startSystemResize(edges)
+        +applyDwmRound()
+        +changeEvent(e)
+    }
+    class MainWindow {
+        +show_viewer()
+        +show_settings(page)
+        +save_state()
+        +restore_state()
+    }
+    class OverlayWindow {
+        +open(trigger)
+        +close_session(reason)
+    }
+    class WebHost {
+        +profile QWebEngineProfile
+        +view DropWebView
+        +channel QWebChannel
+        +register(name,obj)
+        +load(page)
+    }
+    class DropWebView {
+        +dragEnterEvent(e)
+        +dropEvent(e)
+    }
+    class Tray {
+        +show()
+        +menu()
+        +onActivated(reason)
+    }
+    class SingleInstance {
+        +try_lock() bool
+        +forward(argv)
+    }
+    class Hotkey {
+        +register(combo,id) bool
+        +unregister(id)
+        +onTriggered(id)
+    }
+    class WindowStateMgr {
+        +load() WindowState
+        +save(state)
+    }
+
+    %% ---------- relations ----------
+    FramelessWindow <|-- MainWindow
+    FramelessWindow <|-- OverlayWindow
+    MainWindow *-- WebHost : viewerHost + settingsHost
+    OverlayWindow *-- WebHost
+    WebHost *-- DropWebView
+    WebHost o-- AppBridge
+    WebHost o-- ViewerBridge
+    WebHost o-- SettingsBridge
+    WebHost o-- ShotBridge
+
+    ViewerBridge --> ImageService
+    ViewerBridge --> FolderService
+    ViewerBridge --> ThumbnailService
+    ViewerBridge --> SettingsService
+    SettingsBridge --> SettingsService
+    SettingsBridge --> CacheService
+    ShotBridge --> ShotService
+    ShotBridge --> AnnotateService
+    ShotBridge --> ClipboardService
+    AppBridge --> MainWindow
+
+    ImageService ..> ImageItem
+    FolderService ..> ImageItem : creates
+    FolderService ..> FolderInfo
+    SettingsService ..> Settings
+    ShotService ..> ShotState
+    AnnotateService ..> Annotation
+    ViewerBridge ..> ImageInfo
+```

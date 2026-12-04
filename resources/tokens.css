@@ -1,0 +1,58 @@
+:root{
+/* ---------- 色板 ---------- */
+  --canvas:    #0E0F10;   /* 图片舞台 */
+  --bg:        #17191B;   /* 窗口主体 */
+  --surface:   #1B1E21;   /* 卡片 / 分组 */
+  --surface-2: #26292D;   /* 按钮 / hover */
+  --surface-3: #31353A;   /* 按下 / 选中 */
+  --line:        rgba(255,255,255,.075);
+  --line-strong: rgba(255,255,255,.14);
+  --accent:      #F0B429;   /* 唯一强调色 */
+  --accent-dim:  rgba(240,180,41,.14);
+  --accent-ink:  #241A02;   /* 琥珀底上的字 */
+  --danger:      #E5484D;
+  --ok:          #3CCB7F;
+
+/* ---------- 文字 ---------- */
+  --tx-1: #F1F3F4;
+  --tx-2: #9BA1A7;
+  --tx-3: #6A7075;
+
+/* ---------- 圆角 ---------- */
+  --r-xs:    4px;
+  --r-sm:    6px;
+  --r-md:    9px;
+  --r-float: 12px;
+  --r-lg:    13px;
+  --r-pill:  999px;
+
+/* ---------- 间距 ---------- */
+  --sp-1: 2px;   --sp-2: 4px;   --sp-3: 6px;
+  --sp-4: 9px;   --sp-5: 13px;  --sp-6: 18px;
+  --sp-7: 26px;  --sp-8: 34px;  --sp-9: 64px;
+
+/* ---------- 字阶 ---------- */
+  --fs-display: 23px;   --fs-h1:    19px;   --fs-h2:  17px;
+  --fs-body:    13px;   --fs-label: 12.5px;
+  --fs-meta:    11.5px; --fs-meta-s: 11px;
+  --fs-micro:   10.5px; --fs-nano:  9.5px;
+
+/* ---------- 浮层 ---------- */
+  --glass-bg:     rgba(24,26,28,.90);
+  --glass-blur:   blur(26px) saturate(170%);
+  --glass-border: 1px solid rgba(255,255,255,.13);
+
+/* ---------- 阴影 ---------- */
+  --sh-win: 0 0 0 1px rgba(255,255,255,.06),
+  0 3px 8px rgba(10,12,14,.25),
+  0 40px 80px -24px rgba(10,12,14,.60);
+  --sh-float: inset 0 1px 0 rgba(255,255,255,.07),
+  0 16px 44px -10px rgba(0,0,0,.85);
+  --sh-menu: inset 0 1px 0 rgba(255,255,255,.05),
+  0 22px 54px -10px rgba(0,0,0,.85);
+
+/* ---------- 动效 ---------- */
+  --ease: cubic-bezier(.32,.72,0,1);
+  --t-color: 140ms; --t-move: 240ms; --t-fade: 300ms;
+  --tb-h: 46px; --ctl-h: 32px;
+}

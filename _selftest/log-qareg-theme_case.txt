@@ -1,0 +1,108 @@
+=== theme_case ===
+2026-12-03 14:24:34 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-03 14:24:34 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-03 14:24:34 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-03 14:24:34 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-03 14:24:34 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-03 14:24:34 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-03 14:24:34 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-03 14:24:34 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[15700:12016:1203/142435.046:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[15700:12016:1203/142435.046:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[15700:12016:1203/142435.156:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[15700:12016:1203/142435.156:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[15700:12016:1203/142435.156:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[15700:12016:1203/142435.156:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-03 14:24:35 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=1.5 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.2 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.1 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.1 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.0 ok=True
+2026-12-03 14:24:35 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-03 14:24:35 INFO  letu.folder scan folder=images files=12 recursive=False sort=name
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=132 ms=5.3 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.4 ok=True
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=143 ms=0.3 ok=True
+2026-12-03 14:24:35 INFO  letu.image [image] decode name=ridge-sunrise.jpg src=4000x3000 dst=716x537 fmt=JPEG ms=78 token=t1
+2026-12-03 14:24:35 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=517 ms=0.2 ok=True
+2026-12-03 14:24:36 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-03 14:24:36 INFO  letu.service.settings set theme='light' (was 'dark') origin=ui effects=['theme']
+2026-12-03 14:24:36 INFO  letu.shell.main_window theme changed -> light (resolved=light)
+2026-12-03 14:24:36 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=18 ms=10.5 ok=True
+2026-12-03 14:24:37 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:24:37 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.4 ok=True
+2026-12-03 14:24:37 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=144 ms=0.3 ok=True
+2026-12-03 14:24:37 INFO  letu.image [image] decode name=ridge-sunrise.jpg src=4000x3000 dst=1335x1001 fmt=JPEG ms=85 token=t2
+2026-12-03 14:24:38 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-03 14:24:38 INFO  letu.bridge [bridge] ViewerBridge.enterGallery bytes=2 ms=0.0 ok=True
+2026-12-03 14:24:38 INFO  letu.bridge [bridge] ViewerBridge.getThumbnails bytes=1257 ms=0.2 ok=True
+2026-12-03 14:24:42 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=175
+2026-12-03 14:24:42 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-03 14:24:42 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-03 14:24:42 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-03 14:24:43 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-03 14:24:43 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-03 14:24:43 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-03 14:24:43 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796279082683.png
+2026-12-03 14:24:43 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.3 ok=True
+2026-12-03 14:24:43 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-03 14:24:43 INFO  letu.bridge.shot selection logical={'x': 260, 'y': 150, 'w': 660, 'h': 420} physical={'x': 260, 'y': 150, 'w': 660, 'h': 420} luma=0.818 theme=dark px=660x420
+2026-12-03 14:24:43 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+2026-12-03 14:24:44 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-03 14:24:44 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-03 14:24:44 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-03 14:24:46 INFO  letu.service.settings set theme='dark' (was 'light') origin=ui effects=['theme']
+2026-12-03 14:24:46 INFO  letu.shell.main_window theme changed -> dark (resolved=dark)
+2026-12-03 14:24:46 INFO  letu.bridge [bridge] SettingsBridge.set bytes=49 ms=7.6 ok=True
+2026-12-03 14:24:46 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:24:47 INFO  letu.bridge [bridge] ViewerBridge.enterGallery bytes=2 ms=0.0 ok=True
+2026-12-03 14:24:47 INFO  letu.bridge [bridge] ViewerBridge.getThumbnails bytes=1257 ms=1.1 ok=True
+2026-12-03 14:24:51 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=125
+2026-12-03 14:24:51 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-03 14:24:51 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-03 14:24:51 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-03 14:24:51 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-03 14:24:51 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-03 14:24:51 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.4 ok=True
+2026-12-03 14:24:51 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796279091301.png
+2026-12-03 14:24:51 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.4 ok=True
+2026-12-03 14:24:52 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-03 14:24:52 INFO  letu.bridge.shot selection logical={'x': 260, 'y': 150, 'w': 660, 'h': 420} physical={'x': 260, 'y': 150, 'w': 660, 'h': 420} luma=0.818 theme=dark px=660x420
+2026-12-03 14:24:52 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.6 ok=True
+2026-12-03 14:24:53 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-03 14:24:53 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-03 14:24:53 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-03 14:24:54 INFO  letu.service.settings set theme='system' (was 'dark') origin=ui effects=['theme']
+2026-12-03 14:24:54 INFO  letu.shell.main_window theme changed -> system (resolved=light)
+2026-12-03 14:24:54 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=19 ms=6.6 ok=True
+2026-12-03 14:24:55 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:24:55 INFO  letu.service.settings set theme='light' (was 'system') origin=ui effects=['theme']
+2026-12-03 14:24:55 INFO  letu.shell.main_window theme changed -> light (resolved=light)
+2026-12-03 14:24:55 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=18 ms=6.6 ok=True
+2026-12-03 14:24:55 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:24:56 INFO  letu.service.settings settings.json flushed
+[theme] resolve(system) 可执行: True (期望 True) OK
+[theme] resolve(light): 'light' (期望 'light') OK
+[theme] resolve(dark): 'dark' (期望 'dark') OK
+[theme] 初始 viewer 主题: 'dark' (期望 'dark') OK
+[theme] 初始 settings 主题: 'dark' (期望 'dark') OK
+[theme] 浅色 viewer 即时生效: 'light' (期望 'light') OK
+[theme] 浅色 settings 即时生效: 'light' (期望 'light') OK
+[theme] getEnvInfo.theme: 'light' (期望 'light') OK
+[theme] getEnvInfo.resolved: 'light' (期望 'light') OK
+[theme] lightSupported: True (期望 True) OK
+[theme] light viewer state {"img":true,"w":1335,"photo":"ready","wrap":"photo-wrap"}
+[theme] 覆盖层浅色令牌: 'light' (期望 'light') OK
+[theme] settings.set(theme=dark) {'ok': True, 'data': {'key': 'theme', 'value': 'dark', 'effects': ['theme']}, 'error': None}
+[theme] 深色 viewer 即时生效: 'dark' (期望 'dark') OK
+[theme] 深色 settings 即时生效: 'dark' (期望 'dark') OK
+[theme] 覆盖层深色令牌: 'dark' (期望 'dark') OK
+[theme] system viewer 解析: 'light' (期望 'light') OK
+[theme] system settings 解析: 'light' (期望 'light') OK
+[theme] settings.json theme=light: 'light' (期望 'light') OK
+[theme] 重启后仍是 light: 'light' (期望 'light') OK
+[theme] 原 settings.json 已还原
+{"failures": []}
+PASS 浅色主题

@@ -1,0 +1,985 @@
+{
+  "general": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "语言、主题与启动行为。修改后立即生效，无需重启。",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "界面",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "行为",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 10
+  },
+  "look": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "画布氛围、浮层与信息显示。此处只影响呈现，不改变图片",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "画布",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "浮层",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 10
+  },
+  "img": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "解码器、缩放算法与色彩管理。RAW 与 HEIC 需",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "解码支持",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "画质",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 10
+  },
+  "perf": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "u",
+        "text": "张",
+        "ratio": 3.5,
+        "need": 4.5,
+        "fs": 11,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(232,234,236)"
+      },
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "缓存、内存与 GPU 加速。数值过高可能影响低配置设",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "缓存",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "内存",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 11
+  },
+  "act": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "hint",
+        "text": "点击录制",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "hint",
+        "text": "点击录制",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "hint",
+        "text": "点击录制",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "hint",
+        "text": "点击录制",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "鼠标与键盘的操作映射。",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "鼠标",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "常用快捷键",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 14
+  },
+  "link": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "让乐图成为默认看图工具，并在资源管理器中提供右键与缩",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "系统集成",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 9
+  },
+  "ext": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "可选模块，按需启用。",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "截图",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 9
+  },
+  "about": {
+    "theme": "light",
+    "bad": [
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "badge",
+        "text": "3.0.0",
+        "ratio": 3.5,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(232,234,236)"
+      },
+      {
+        "tag": "kbd",
+        "id": "",
+        "cls": "",
+        "text": "Ctrl K",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "copy",
+        "text": "© 2026 乐图 Letu. 保留所有权利。",
+        "ratio": 3.87,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(244,245,246)"
+      },
+      {
+        "tag": "span",
+        "id": "",
+        "cls": "brand-tag",
+        "text": "3.0",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "偏好",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "系统",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "nav-label",
+        "text": "其他",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 9.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "sideFoot",
+        "cls": "side-foot",
+        "text": "所有更改即时生效",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "p",
+        "id": "pageDesc",
+        "cls": "",
+        "text": "版本 3.0.0 · 构建 20261201",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 11.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "版本",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "维护",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      },
+      {
+        "tag": "div",
+        "id": "",
+        "cls": "gtitle",
+        "text": "许可",
+        "ratio": 4.22,
+        "need": 4.5,
+        "fs": 10.5,
+        "fg": "rgb(118, 124, 130)",
+        "bg": "rgb(255,255,255)"
+      }
+    ],
+    "count": 12
+  }
+}

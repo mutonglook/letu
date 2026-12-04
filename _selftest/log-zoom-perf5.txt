@@ -1,0 +1,42 @@
+2026-12-02 14:23:59 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:23:59 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:23:59 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:23:59 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:23:59 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:23:59 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:23:59 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:23:59 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[11016:9544:1202/142359.608:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[11016:9544:1202/142359.608:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[11016:9544:1202/142359.733:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[11016:9544:1202/142359.733:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[11016:9544:1202/142359.733:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[11016:9544:1202/142359.733:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=2.3 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.1 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-02 14:24:00 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:24:00 INFO  letu.folder scan folder=images files=11 recursive=False sort=name
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=128 ms=4.5 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.4 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=139 ms=0.4 ok=True
+2026-12-02 14:24:00 INFO  letu.image [image] decode name=huge-48mp.jpg src=8000x6000 dst=716x537 fmt=JPEG ms=73 token=t1
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=620 ms=0.2 ok=True
+2026-12-02 14:24:00 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-02 14:24:08 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=137 ms=0.3 ok=True
+2026-12-02 14:24:08 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=58 ms=0.1 ok=True
+2026-12-02 14:24:09 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=56 ms=0.1 ok=True
+2026-12-02 14:24:09 INFO  letu.image [image] decode name=huge-48mp.jpg src=8000x6000 dst=3674x2756 fmt=JPEG ms=955 token=t2
+2026-12-02 14:24:09 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=56 ms=0.1 ok=True
+[perf] 等待页面就绪: ''
+[perf] 等待页面就绪: ''
+[perf] 首帧预览 {'img': True, 'w': 716, 'zoom': 0.09733333333333333}
+[perf] applyZoom 调用 60 次 / P50 0.900 ms / P95 1.500 ms / max 1.600 ms
+[perf] 锚点漂移 0.0000 px / 结束 zoom 0.3993 / 解码边 716
+[perf] 预热调用 1 次 / decode 2 次
+{"p50": 0.9, "p95": 1.5, "drift": 0.0, "preload": 1, "decode": 2, "failures": []}
+PASS 看图缩放性能

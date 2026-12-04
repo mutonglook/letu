@@ -1,0 +1,94 @@
+2026-12-02 14:12:07 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:12:07 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:12:07 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:12:07 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:12:07 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:12:07 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:12:07 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:12:07 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[6796:3832:1202/141207.942:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6796:3832:1202/141207.942:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[6796:3832:1202/141207.983:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6796:3832:1202/141207.983:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[6796:3832:1202/141207.983:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[6796:3832:1202/141207.983:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:12:08 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.3 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.9 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.1 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.3 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-02 14:12:08 INFO  letu.folder scan folder=images files=11 recursive=False sort=name
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=132 ms=6.1 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:12:08 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=6.4 ok=True
+2026-12-02 14:12:08 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
+2026-12-02 14:12:13 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-02 14:12:15 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=50 ms=0.1 ok=True
+2026-12-02 14:12:17 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=46 ms=0.1 ok=True
+2026-12-02 14:12:18 INFO  letu.service.settings settings.json flushed
+2026-12-02 14:12:18 INFO  letu.shell.hotkey hotkey unregistered all
+[b8-zoom min] value=0 zoom=0.25 w=70 thumbCenter=5.0 expectedFill=5.00 delta=0.0 gap=None overshoot=None
+[b8-zoom 50] value=50 zoom=1.41 w=70 thumbCenter=35.0 expectedFill=35.00 delta=0.0 gap=None overshoot=None
+[b8-zoom max] value=100 zoom=8.00 w=70 thumbCenter=65.0 expectedFill=65.00 delta=0.0 gap=None overshoot=None
+
+[
+  {
+    "w": 82,
+    "h": 14,
+    "thumb_found": true,
+    "thumb_left": 1,
+    "thumb_right": 9,
+    "thumb_center": 5.0,
+    "amber_pixels": 0,
+    "gap_left": null,
+    "overshoot_right": null,
+    "tag": "min",
+    "value": "0",
+    "zoom": 0.25,
+    "css_w": 70.0,
+    "percent": 0.0,
+    "expected_fill": 5.0,
+    "fill_vs_thumb": 0.0
+  },
+  {
+    "w": 82,
+    "h": 14,
+    "thumb_found": true,
+    "thumb_left": 31,
+    "thumb_right": 39,
+    "thumb_center": 35.0,
+    "amber_pixels": 0,
+    "gap_left": null,
+    "overshoot_right": null,
+    "tag": "50",
+    "value": "50",
+    "zoom": 1.414,
+    "css_w": 70.0,
+    "percent": 50.0,
+    "expected_fill": 35.0,
+    "fill_vs_thumb": 0.0
+  },
+  {
+    "w": 82,
+    "h": 14,
+    "thumb_found": true,
+    "thumb_left": 61,
+    "thumb_right": 69,
+    "thumb_center": 65.0,
+    "amber_pixels": 0,
+    "gap_left": null,
+    "overshoot_right": null,
+    "tag": "max",
+    "value": "100",
+    "zoom": 8.0,
+    "css_w": 70.0,
+    "percent": 100.0,
+    "expected_fill": 65.0,
+    "fill_vs_thumb": 0.0
+  }
+]
+FAIL
+  - 50: 琥珀离滑块有 Nonepx 缺口
+  - max: 琥珀离滑块有 Nonepx 缺口

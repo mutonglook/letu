@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乐图 · 截图</title>
+<link rel="stylesheet" href="../common/tokens.css">
+<link rel="stylesheet" href="shot.css">
+</head>
+<body class="shot-body">
+
+<div class="shot" id="shot">
+  <!-- 底图：整屏物理像素 PNG，由 Python 落盘后走 file:// 加载（arch R6） -->
+  <img class="base" id="base" alt="" draggable="false">
+
+  <!-- 蒙版 + 标注画在同一张整屏 canvas 上：
+       WebEngine 里「多个绝对定位层 + 大 box-shadow」会被合成器丢层，
+       实测蒙版和标注会时隐时现，所以只留一层，自己在 2D 上下文里裁。 -->
+  <canvas class="surface" id="surface"></canvas>
+
+  <!-- 选区：1px 白描边（内描）+ 四角括号 + 三等分辅助线 -->
+  <div class="sel" id="sel" hidden>
+    <span class="hd nw" data-dir="nw"></span>
+    <span class="hd ne" data-dir="ne"></span>
+    <span class="hd se" data-dir="se"></span>
+    <span class="hd sw" data-dir="sw"></span>
+  </div>
+
+  <div class="dims" id="dims" hidden>0 × 0</div>
+
+  <div class="bar" id="bar" hidden>
+    <!-- 展开态：绘制工具 -->
+    <button class="tb ex" data-act="rect" title="矩形（Shift 正方形）" data-icon="rect"></button>
+    <button class="tb ex" data-act="ellipse" title="椭圆（Shift 正圆）" data-icon="ellipse"></button>
+    <button class="tb ex" data-act="arrow" title="箭头（Shift 水平/垂直）" data-icon="arrow"></button>
+    <button class="tb ex" data-act="line" title="直线（Shift 水平/垂直）" data-icon="line"></button>
+    <span class="bdiv ex"></span>
+
+    <button class="tb ex" data-act="marker" title="马克笔" data-icon="marker"></button>
+    <button class="tb ex" data-act="mosaic" title="马赛克" data-icon="mosaic"></button>
+    <button class="tb ex" data-act="text" title="文字" data-icon="text"></button>
+    <button class="tb ex" data-act="number" title="编号（R 重置）" data-icon="number"></button>
+    <span class="bdiv ex"></span>
+
+    <button class="tb ex" data-act="zoom" title="放大镜" data-icon="zoom-lens"></button>
+    <button class="tb ex" data-act="crop" title="裁剪" data-icon="crop"></button>
+    <button class="tb ex" data-act="undo" title="撤销（Ctrl+Z）" data-icon="undo"></button>
+    <button class="tb ex" data-act="redo" title="重做（Ctrl+Shift+Z）" data-icon="redo"></button>
+    <button class="tb ex wide" data-act="pin" title="贴图到屏幕">
+      <span data-icon="pin"></span>贴图
+    </button>
+    <span class="bdiv ex"></span>
+
+    <!-- 两态常驻 -->
+    <button class="tb wide" data-act="save" title="保存到文件">
+      <span data-icon="save"></span>保存
+    </button>
+    <button class="tb wide only-min" data-act="expand" title="展开标注工具">
+      <span data-icon="pen"></span>标注
+    </button>
+    <button class="tb primary only-min" data-act="copy" title="复制到剪贴板">
+      <span data-icon="copy"></span>复制
+    </button>
+    <button class="tb cl" data-act="close" title="取消（Esc）" data-icon="x"></button>
+    <button class="tb primary ex" data-act="ok" title="完成（复制并关闭）">
+      <span data-icon="copy"></span>完成
+    </button>
+  </div>
+
+  <div class="hint" id="hint">按住拖拽框选要截取的区域 · Esc 退出</div>
+  <div class="toast" id="toast"></div>
+
+  <input class="txt" id="txt" type="text" hidden maxlength="120"
+         placeholder="输入文字，回车确认" spellcheck="false">
+</div>
+
+<script src="../common/vendor/qwebchannel.js"></script>
+<script src="../common/bridge.js"></script>
+<script src="../common/icons.js"></script>
+<script src="shot.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+2026-12-02 14:18:49 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-02 14:18:49 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-02 14:18:49 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-02 14:18:49 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-02 14:18:49 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-02 14:18:49 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-02 14:18:49 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-02 14:18:49 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[10620:1884:1202/141849.915:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[10620:1884:1202/141849.915:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[10620:1884:1202/141850.017:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[10620:1884:1202/141850.017:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[10620:1884:1202/141850.017:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[10620:1884:1202/141850.017:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-02 14:18:50 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=1.5 ok=True
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.9 ok=True
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.1 ok=True
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.0 ok=True
+2026-12-02 14:18:50 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-02 14:18:50 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-02 14:18:50 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.1 ok=True
+2026-12-02 14:18:51 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
+2026-12-02 14:18:53 INFO  letu.bridge [bridge] AppBridge.windowControl bytes=27 ms=34.0 ok=True
+2026-12-02 14:18:54 INFO  letu.bridge [bridge] AppBridge.windowControl bytes=27 ms=2.8 ok=True
+2026-12-02 14:18:54 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.3 ok=True
+2026-12-02 14:18:54 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.2 ok=True
+2026-12-02 14:18:55 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.3 ok=True
+2026-12-02 14:18:55 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.2 ok=True
+2026-12-02 14:18:55 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=14 ms=0.2 ok=True
+2026-12-02 14:18:55 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=12 ms=0.2 ok=True
+2026-12-02 14:18:56 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.3 ok=True
+2026-12-02 14:18:56 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=12 ms=0.2 ok=True
+2026-12-02 14:18:56 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=14 ms=0.3 ok=True
+2026-12-02 14:18:57 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=12 ms=0.2 ok=True
+2026-12-02 14:18:57 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.2 ok=True
+2026-12-02 14:18:58 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.4 ok=True
+2026-12-02 14:18:59 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=6.4 ok=True
+2026-12-02 14:19:02 INFO  letu.bridge [bridge] AppBridge.setPageZoom bytes=0 ms=0.3 ok=True
+2026-12-02 14:19:04 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.4 ok=True
+[geom] settings clamp RouteGeometry(x=600, y=270, w=720, h=500, maximized=False) viewer clamp RouteGeometry(x=530, y=240, w=860, h=560, maximized=False)
+[max] dblclick sideFoot -> True
+[zoom] 最大化后 btnMax 标题: '向下还原' (期望 '向下还原') OK
+[max] dblclick again -> False
+[zoom] 初始 zoom: 1.0 (期望 1.0) OK
+[zoom] setPageZoom(1.2) 返回: 1.2 (期望 1.2) OK
+[zoom] setPageZoom(1.2) 生效: 1.2 (期望 1.2) OK
+[zoom] setPageZoom(2.7) 返回: 2.0 (期望 2.0) OK
+[zoom] setPageZoom(2.7) 生效: 2.0 (期望 2.0) OK
+[zoom] setPageZoom(0.1) 返回: 0.5 (期望 0.5) OK
+[zoom] setPageZoom(0.1) 生效: 0.5 (期望 0.5) OK
+[zoom] setPageZoom(1.0) 返回: 1.0 (期望 1.0) OK
+[zoom] setPageZoom(1.0) 生效: 1.0 (期望 1.0) OK
+[zoom] Ctrl+=: 1.1 (期望 1.1) OK
+[zoom] Ctrl+-: 1.0 (期望 1.0) OK
+[zoom] Ctrl+0 复位: 1.0 (期望 1.0) OK
+[zoom] Ctrl+滚轮放大: 1.1 (期望 1.1) OK
+[zoom] 裸滚轮不缩放: 1.1 (期望 1.1) OK
+[zoom] Ctrl+滚轮缩小: 1.0 (期望 1.0) OK
+[zoom] 持久化 pageZoom: 1.4 (期望 1.4) OK
+[zoom] from_wire pageZoom: 1.4 (期望 1.4) OK
+[zoom] from_wire 越界钳制: 2.0 (期望 2.0) OK
+[shot] 完成 80 % 8 页截图
+[shot] 完成 150 % 8 页截图
+[zoom] viewer page zoomFactor = 1.0
+{"failures": []}
+PASS 设置页最大化与缩放

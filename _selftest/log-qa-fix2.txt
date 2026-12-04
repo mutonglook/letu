@@ -1,0 +1,62 @@
+2026-12-03 14:23:25 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-03 14:23:25 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-03 14:23:25 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+2026-12-03 14:23:26 INFO  letu.bridge.web_host registered channel object py.app on route=settings
+2026-12-03 14:23:26 INFO  letu.bridge.web_host registered channel object py.settings on route=settings
+2026-12-03 14:23:26 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/settings/settings.html
+2026-12-03 14:23:26 INFO  letu.shell.hotkey hotkey registered action=screenshot combo=Ctrl+Shift+S id=0xa100
+2026-12-03 14:23:26 INFO  letu.shell.main_window screenshot hotkey Ctrl+Shift+S -> {'Ctrl+Shift+S': True}
+[13832:172:1203/142326.318:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[13832:172:1203/142326.319:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[13832:172:1203/142326.442:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[13832:172:1203/142326.442:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[13832:172:1203/142326.442:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[13832:172:1203/142326.442:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=1.6 ok=True
+2026-12-03 14:23:26 INFO  letu.bridge.web_host loadFinished=True route=settings
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] SettingsBridge.load bytes=2 ms=11.4 ok=True
+2026-12-03 14:23:26 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] SettingsBridge.hotkeyLabels bytes=2 ms=0.0 ok=True
+2026-12-03 14:23:26 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(0, 0, 1180, 760)
+2026-12-03 14:23:26 INFO  letu.shell.main_window pending paths ready for viewer: 1
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.0 ok=True
+2026-12-03 14:23:26 INFO  letu.folder scan folder=images files=11 recursive=False sort=name
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] ViewerBridge.openPaths bytes=132 ms=4.3 ok=True
+2026-12-03 14:23:26 INFO  letu.bridge [bridge] SettingsBridge.getCacheUsage bytes=2 ms=5.7 ok=True
+2026-12-03 14:23:27 INFO  letu.bridge [bridge] ViewerBridge.getImageData bytes=143 ms=0.4 ok=True
+2026-12-03 14:23:27 INFO  letu.image [image] decode name=ridge-sunrise.jpg src=4000x3000 dst=716x537 fmt=JPEG ms=86 token=t1
+2026-12-03 14:23:27 INFO  letu.bridge [bridge] ViewerBridge.preloadNeighbors bytes=514 ms=0.3 ok=True
+2026-12-03 14:23:27 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=49 ms=0.1 ok=True
+2026-12-03 14:23:28 INFO  letu.service.settings set theme='dark' (was 'light') origin=ui effects=['theme']
+2026-12-03 14:23:28 INFO  letu.shell.main_window theme changed -> dark (resolved=dark)
+2026-12-03 14:23:28 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=17 ms=6.8 ok=True
+2026-12-03 14:23:29 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:23:29 INFO  letu.service.settings set theme='light' (was 'dark') origin=ui effects=['theme']
+2026-12-03 14:23:29 INFO  letu.shell.main_window theme changed -> light (resolved=light)
+2026-12-03 14:23:29 INFO  letu.bridge [bridge] AppBridge.setTheme bytes=18 ms=6.5 ok=True
+2026-12-03 14:23:29 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:23:32 INFO  letu.service.shot grab 1920x1080 virtual={'x': 0, 'y': 0, 'w': 1920, 'h': 1080} scale=1.00 ms=139
+2026-12-03 14:23:32 INFO  letu.bridge.web_host registered channel object py.app on route=shot
+2026-12-03 14:23:32 INFO  letu.bridge.web_host registered channel object py.shot on route=shot
+2026-12-03 14:23:32 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/shot/shot.html
+2026-12-03 14:23:32 INFO  letu.bridge.web_host loadFinished=True route=shot
+2026-12-03 14:23:32 INFO  letu.shell.overlay overlay shown geom=1920x1080 scale=1.00
+2026-12-03 14:23:32 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-03 14:23:32 INFO  letu.bridge.shot beginSession trigger=hotkey url=file:///C:/Users/Administrator/AppData/Local/Temp/Letu/shot-1796279012228.png
+2026-12-03 14:23:32 INFO  letu.bridge [bridge] ShotBridge.beginSession bytes=20 ms=0.1 ok=True
+2026-12-03 14:23:33 INFO  letu.bridge.shot selection logical={'x': 260, 'y': 110, 'w': 660, 'h': 520} physical={'x': 260, 'y': 110, 'w': 660, 'h': 520} luma=0.504 theme=dark px=660x520
+2026-12-03 14:23:33 INFO  letu.bridge [bridge] ShotBridge.updateSelection bytes=33 ms=0.4 ok=True
+C:\Users\Administrator\WorkBuddy\2026-12-01-16-54-59\letu3\_selftest\qa_fix_case.py:178: DeprecationWarning: mss.mss is deprecated and will be removed in a future release; use mss.MSS instead
+  with mss.mss() as mss_obj:
+2026-12-03 14:23:34 INFO  letu.bridge [bridge] ShotBridge.cancel bytes=24 ms=0.1 ok=True
+2026-12-03 14:23:35 INFO  letu.shell.overlay overlay finish reason=cancelled
+2026-12-03 14:23:35 INFO  letu.shell.main_window screenshot finished reason=cancelled
+2026-12-03 14:23:36 INFO  letu.service.settings settings.json flushed
+2026-12-03 14:23:36 INFO  letu.shell.hotkey hotkey unregistered all
+[qa-fix] 浅色 computedStyle {'chipOn': 'rgb(154, 107, 0)', 'submenuMiOn': 'rgb(154, 107, 0)'}
+[qa-fix] 深色 computedStyle {'chipOn': 'rgb(240, 180, 41)', 'submenuMiOn': 'rgb(255, 255, 255)'}
+[qa-fix] ui-light-shot.png (1920, 1080)
+[qa-fix] 配置已还原
+[qa-fix] RESULT {"light": {"chipOn": "rgb(154, 107, 0)", "submenuMiOn": "rgb(154, 107, 0)"}, "dark": {"chipOn": "rgb(240, 180, 41)", "submenuMiOn": "rgb(255, 255, 255)"}}
+PASS QA 两处对比度修复

@@ -1,0 +1,14 @@
+{
+  "D": [
+    {
+      "name": "D1-smoke-flow",
+      "ok": false,
+      "evidence": "smoke={\"loaded\": {\"items\": 11, \"idx\": 8, \"w\": 0}, \"next\": {\"idx\": 8, \"path\": \"C:\\\\Users\\\\Administrator\\\\WorkBuddy\\\\2026-12-01-16-54-59\\\\letu3\\\\_selftest\\\\images\\\\ridge-sunrise.jpg\"}, \"prev\": {\"idx\": 8}, \"rotate\": {\"rot\": 0}, \"gallery\": {\"pane\": \"gallery\"}, \"info\": {\"info\": false}}"
+    },
+    {
+      "name": "D2-log-clean",
+      "ok": true,
+      "evidence": "新增日志 Traceback=0, ok=False=0, errLines=[]"
+    }
+  ]
+}

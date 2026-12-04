@@ -1,0 +1,26 @@
+{
+  "BUG-L1-submenu-selected-white-on-white": {
+    "ok": true,
+    "evidence": "submenu={\"found\": true, \"label\": \"主题\\n        \\n        \\n         \", \"submenuDisplay\": \"block\", \"submenuBg\": \"rgba(255, 255, 255, 0.9)\", \"onText\": \"浅色\", \"onColor\": \"rgb(255, 255, 255)\", \"onBg\": \"rgba(0, 0, 0, 0)\", \"onRect\": {\"x\": 238, \"y\": 114, \"w\": 152, \"h\": 35}, \"onOpacity\": \"1\"}, shot=C:\\Users\\Administrator\\WorkBuddy\\2026-12-01-16-54-59\\letu3\\_selftest\\qa-light-submenu-open.png"
+  },
+  "BUG-L1-submenu-rect": {
+    "ok": true,
+    "evidence": "选中项屏幕矩形={'x': 244, 'y': 114, 'w': 152, 'h': 35}（截图 qa-light-submenu-open.png 可目视核对）"
+  },
+  "A5-settings-page-correctly-lit": {
+    "ok": true,
+    "evidence": "theme=light, tokens={'--tx-1': '#17191B', '--tx-2': '#53595F', '--tx-3': '#767C82', '--accent': '#F0B429', '--accent-fg': '#9A6B00', '--surface-2': '#E8EAEC'}, segItems=[{'t': '跟随系统', 'cls': 'seg-item', 'color': 'rgb(83, 89, 95)', 'bg': 'rgba(0, 0, 0, 0)'}, {'t': '深色', 'cls': 'seg-item', 'color': 'rgb(83, 89, 95)', 'bg': 'rgba(0, 0, 0, 0)'}, {'t': '浅色', 'cls': 'seg-item on', 'color': 'rgb(23, 25, 27)', 'bg': 'rgb(240, 180, 41)'}], shot=C:\\Users\\Administrator\\WorkBuddy\\2026-12-01-16-54-59\\letu3\\_selftest\\qa-light-settings-general-real.png"
+  },
+  "A4-rapid-theme-persist-FIXED": {
+    "ok": true,
+    "evidence": "settings.json values.theme=light, 文件=C:\\Users\\Administrator\\AppData\\Roaming\\Letu\\settings.json"
+  },
+  "A2-overlay-luma-FIXED": {
+    "ok": true,
+    "evidence": "全局light: dom=light, initially={'t': 'dark'}, bright={'t': 'dark'}, darkRegion={'t': 'dark'}; 全局dark: dom=dark, shot.theme={'t': 'dark'}"
+  },
+  "A5-gallery-accent-text": {
+    "ok": false,
+    "evidence": "图库'全部'标签样式={'cls': '', 'color': 'rgb(240, 180, 41)', 'bg': 'rgba(240, 180, 41, 0.2)', 'parentCls': 'chip on'}（accent=#F0B429 在浅底上对比约 1.5:1，应走 --accent-fg）"
+  }
+}

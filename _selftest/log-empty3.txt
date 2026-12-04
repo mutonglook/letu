@@ -1,0 +1,15 @@
+2026-12-01 19:09:17 INFO  letu.main 乐图 3.0.0 (build 20261201) starting
+2026-12-01 19:09:19 INFO  letu.bridge.web_host registered channel object py.app on route=viewer
+2026-12-01 19:09:19 INFO  letu.bridge.web_host registered channel object py.viewer on route=viewer
+2026-12-01 19:09:19 INFO  letu.bridge.web_host loading file:///C:/Users/Administrator/WorkBuddy/2026-12-01-16-54-59/letu3/ui/viewer/viewer.html
+[21392:25312:1201/190919.350:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[21392:25312:1201/190919.351:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[21392:25312:1201/190919.372:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[21392:25312:1201/190919.372:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+[21392:25312:1201/190919.372:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:920] Failed to create GLES3 context, fallback to GLES2.
+[21392:25312:1201/190919.372:ERROR:../../../qtwebengine/src/3rdparty/chromium/gpu/ipc/service/gpu_channel_manager.cc:931] ContextResult::kFatalFailure: Failed to create shared context for virtualization.
+2026-12-01 19:09:19 INFO  letu.bridge.web_host loadFinished=True route=viewer
+2026-12-01 19:09:19 INFO  letu.shell.main_window window revealed route=viewer geometry=PySide6.QtCore.QRect(370, 140, 1180, 760)
+2026-12-01 19:09:19 INFO  letu.bridge [bridge] AppBridge.getEnvInfo bytes=2 ms=0.2 ok=True
+2026-12-01 19:09:19 INFO  letu.bridge [bridge] ViewerBridge.init bytes=23 ms=0.1 ok=True
+2026-12-01 19:09:20 INFO  letu.bridge [bridge] ViewerBridge.setViewState bytes=45 ms=0.1 ok=True
