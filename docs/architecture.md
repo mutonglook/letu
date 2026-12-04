@@ -2,7 +2,7 @@
 
 > 版本：v1.0（实施依据）
 > 规格来源：`letu-redesign/10-design-spec.html`（唯一权威）、`01-viewer-A.html`、`04-settings-A1.html`、`09-shot-C.html`、`shot-core.js`
-> 目标产物：`乐图_v3.0.0/乐图.exe`（PyInstaller onedir / `--noconsole`）
+> 目标产物：`乐图_v3.1.0/乐图.exe`（PyInstaller onedir / `--noconsole`）
 > 本文不写实现代码，只出方案；但所有接口契约精确到字段名，可直接照着编码。
 
 ---
@@ -95,7 +95,7 @@
 | `main.py` | 极薄入口：设置环境变量 → 建 QApplication（DPI 策略）→ 单实例 → 建 MainWindow → `app.exec()` | 40 |
 | `requirements.txt` | PySide6 6.12.0 / Pillow 13.0.0 / pillow-heif 1.9.0 / mss 10.2.0 / pyinstaller 6.22.3 | 8 |
 | `app/__init__.py` | 包标记 + `__version__` | 6 |
-| `app/config.py` | 常量：APP_NAME="乐图"、APP_ID、VERSION="3.0.0"、BUILD、默认窗口尺寸、RESIZE_BAND=6、路径常量 | 60 |
+| `app/config.py` | 常量：APP_NAME="乐图"、APP_ID、VERSION="3.1.0"、BUILD、默认窗口尺寸、RESIZE_BAND=6、路径常量 | 60 |
 | `app/paths.py` | `resource_path()`（`sys._MEIPASS` vs 开发根）、`user_data_dir()`、`settings_file()`、`log_dir()`、`cache_dir()`、`temp_dir()`、`ui_url(name)`、`ensure_dirs()` | 90 |
 | `app/logging_setup.py` | RotatingFileHandler、`install_excepthook()`、`faulthandler`、`log_call` 装饰器（方法名+耗时+payload 字节数） | 80 |
 | `app/models.py` | 全部 dataclass + `to_wire()`：`ImageItem` `FolderInfo` `ImageInfo` `Settings` `WindowState` `ShotRequest` `ShotState` `Annotation` `Rect` `BridgeError` | 320 |
@@ -170,7 +170,7 @@
 | `resources/logo.svg` | 标题栏品牌标记（conic 渐变方块） | 20 |
 | `resources/fonts/Sora-*.woff2`、`JetBrainsMono-*.woff2`、`NotoSansSC-Subset.woff2` | 见 §9.5 字体策略 | 二进制 |
 | `build/letu.spec` | onedir、`--noconsole`、datas 收集 ui/resources/fonts/qwebchannel、`collect-binaries('pillow_heif')`、hiddenimports | 120 |
-| `build/build.ps1` | 一键构建 + 产物改名 `乐图_v3.0.0/` | 40 |
+| `build/build.ps1` | 一键构建 + 产物改名 `乐图_v3.1.0/` | 40 |
 | `build/version_info.txt` | 文件版本/产品版本/公司名（exe 属性面板） | 40 |
 | `README.md` | 开发态运行、构建、目录说明 | 60 |
 | `docs/architecture.md` | 本文 | — |
@@ -804,7 +804,7 @@ sequenceDiagram
   3. 窗口状态记忆：位置/大小/最大化/最后路由/上次文件索引，重启后一致；跨 DPI 显示器恢复不跑到屏幕外（clamp 到可用区）。
   4. 主题跟随：切系统主题 → 应用实时跟随（非启动读一次）。
   5. 缓存：缩略图落 `%APPDATA%\Letu\Cache`，超上限按 mtime 清最旧，「当前占用」数字与实际目录一致（±1MB）。
-  6. 打包：`build\build.ps1` 一条命令产出 `乐图_v3.0.0\乐图.exe`；双击运行**无控制台窗口**；冷启动 <3s（SSD）；EXE 属性面板显示 3.0.0 与图标。
+  6. 打包：`build\build.ps1` 一条命令产出 `乐图_v3.1.0\乐图.exe`；双击运行**无控制台窗口**；冷启动 <3s（SSD）；EXE 属性面板显示 3.1.0 与图标。
   7. 产物自检：干净机器（无 Python）可运行；HEIC/AVIF/大图/GIF 均能打开；截图全流程可用；设置能落盘到 `%APPDATA%\Letu`。
   8. 崩溃兜底：`faulthandler` 写 `crash.log`；任何桥异常不导致白屏（有错误 Toast 或行内提示）。
   9. README 写清开发态运行、构建、目录结构、已知限制。
@@ -1027,7 +1027,7 @@ exe = EXE(..., console=False, icon="resources/icon.ico", version="build/version_
 coll = COLLECT(exe, a.binaries, a.datas, name="乐图")
 ```
 - **必须 onedir**：WebEngine 的 `QtWebEngineProcess.exe`、`resources/*.pak`、`icudtl.dat` 在 onefile 下解包极慢且易被杀软误杀。
-- `--collect-all PySide6.QtWebEngineCore` 保险；产物目录改名 `乐图_v3.0.0`。
+- `--collect-all PySide6.QtWebEngineCore` 保险；产物目录改名 `乐图_v3.1.0`。
 - 排除：`PySide6.Qt3D*`、`QtQuick*`、`QtMultimedia`、`QtDesigner` 可减 150MB+。
 
 ### 9.3 启动顺序（`main.py`）

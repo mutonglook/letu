@@ -1430,7 +1430,7 @@
         Letu.toast('已是最新版本');
         break;
       case 'about':
-        Letu.toast('乐图 3.0.0 · 本地看图工具');
+        Letu.toast('乐图 3.1.0 · 本地看图工具');
         break;
       case 'quit':
         Py.call('app', 'windowControl', { action: 'close' }).catch(function () {});

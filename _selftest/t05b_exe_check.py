@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = Path(__file__).resolve().parent
-EXE = ROOT / "dist" / "乐图_v3.0.0" / "乐图.exe"
+EXE = ROOT / "dist" / "乐图_v3.1.0" / "乐图.exe"
 PHOTO = SHOTS / "images" / "ridge-sunrise.jpg"
 APP_DATA = Path(os.environ.get("APPDATA", "")) / "Letu"
 SETTINGS = APP_DATA / "settings.json"
