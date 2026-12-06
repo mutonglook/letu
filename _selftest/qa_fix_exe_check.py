@@ -18,7 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUNDLE = ROOT / "dist" / "乐图_v3.1.0"
+BUNDLE = ROOT / "dist" / "乐图_v3.1.1"
 
 failures: list[str] = []
 base_css = None

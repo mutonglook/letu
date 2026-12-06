@@ -378,9 +378,14 @@ class ViewState:
     def from_wire(cls, data: dict[str, Any] | None) -> "ViewState":
         # 非数字/NaN/Inf 字段逐个回落默认值，不让脏会话数据冒泡成 EINTERNAL（P2-16）。
         data = data if isinstance(data, dict) else {}
+        raw_zoom = data.get("zoom")
+        # 0/None/空串回落到 1.0（0 不是合法缩放），其余钳到与前端 clampZoom
+        # 一致的区间，避免脏 settings.json 把视图带进负数/超限缩放（v3.1.1）。
+        zoom = _safe_float(raw_zoom if raw_zoom else 1.0, 1.0)
+        zoom = min(config.ZOOM_MAX, max(config.ZOOM_MIN, zoom))
         return cls(
             zoom_mode=str(data.get("zoomMode") or "fit"),
-            zoom=_safe_float(data.get("zoom") or 1.0, 1.0),
+            zoom=zoom,
             pan_x=_safe_float(data.get("panX"), 0.0),
             pan_y=_safe_float(data.get("panY"), 0.0),
         )
@@ -409,7 +414,9 @@ class WindowState:
 
     @classmethod
     def from_wire(cls, data: dict[str, Any] | None) -> "WindowState":
-        data = data or {}
+        # data 可能来自被手工编辑/旧版本写坏的 settings.json：非 dict 一律当空，
+        # 否则 data.get() 抛 AttributeError 穿透 Settings.load 的异常网导致启动崩溃（v3.1.1）。
+        data = data if isinstance(data, dict) else {}
         route = str(data.get("route") or "viewer")
         if route not in ("viewer", "settings"):
             route = "viewer"
@@ -497,8 +504,10 @@ class Settings:
             instance.window_state = WindowState.from_wire(data.get("windowState"))
             instance.schema_version = schema_version
             return instance
-        except (OSError, ValueError, TypeError, OverflowError):
+        except (OSError, ValueError, TypeError, OverflowError, AttributeError):
             # R8：解析/转换任一步失败 → 备份坏文件 + 默认值启动，不弹错、不抛异常。
+            # AttributeError：settings.json 是不可信输入，任何层级结构损坏（如
+            # windowState 为标量）都不能让启动路径崩溃（v3.1.1）。
             _backup_bad_settings(target, raw)
             return cls.defaults()
 

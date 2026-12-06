@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File build\build.ps1
 #   powershell -ExecutionPolicy Bypass -File build\build.ps1 -Clean
 #
-# 产物：dist\乐图_v3.1.0\乐图.exe（onedir，无控制台窗口）
+# 产物：dist\乐图_v3.1.1\乐图.exe（onedir，无控制台窗口）
 
 param(
     [switch]$Clean,
@@ -40,7 +40,7 @@ Write-Host "-- PyInstaller 开始（onedir / noconsole）"
     --workpath "build\_work"
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller 失败（exit $LASTEXITCODE）" }
 
-$exe = Join-Path $root "dist\乐图_v3.1.0\乐图.exe"
+$exe = Join-Path $root "dist\乐图_v3.1.1\乐图.exe"
 if (-not (Test-Path $exe)) { throw "没找到产物：$exe" }
 
 $size = (Get-ChildItem -Recurse -File (Split-Path $exe) | Measure-Object -Property Length -Sum).Sum

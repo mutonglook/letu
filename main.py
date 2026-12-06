@@ -39,14 +39,28 @@ log = logging_setup.get_logger("main")
 
 
 def _parse_args(argv: list[str]) -> tuple[list[str], bool]:
-    """返回 (待打开路径列表, 是否开发态)。"""
+    """返回 (待打开路径列表, 是否开发态)。
+
+    `--` 之后的 token 一律当作路径，避免以 '-' 开头的合法文件名被误吞（v3.1.1）。
+    """
     open_paths: list[str] = []
     dev = False
+    literal = False
     for arg in argv[1:]:
+        if literal:
+            open_paths.append(arg)
+            continue
+        if arg == "--":
+            literal = True
+            continue
         if arg in ("--dev", "--debug"):
             dev = True
             continue
         if arg.startswith("-"):
+            # 未知 '-' token：若磁盘上确有其文件则视为路径（合法文件名可以 '-'
+            # 开头），否则才当未知开关忽略（v3.1.1）。
+            if os.path.exists(arg):
+                open_paths.append(arg)
             continue
         open_paths.append(arg)
     return open_paths, dev

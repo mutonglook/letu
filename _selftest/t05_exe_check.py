@@ -1,4 +1,4 @@
-"""T05：打包产物（dist/乐图_v3.1.0/乐图.exe）实测。
+"""T05：打包产物（dist/乐图_v3.1.1/乐图.exe）实测。
 
 测的都是「用户双击之后会看到什么」，不测源码：
   1. PE 子系统必须是 GUI（=2），否则会弹控制台窗口；
@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHOTS = Path(__file__).resolve().parent
-EXE = ROOT / "dist" / "乐图_v3.1.0" / "乐图.exe"
+EXE = ROOT / "dist" / "乐图_v3.1.1" / "乐图.exe"
 PHOTO = SHOTS / "images" / "ridge-sunrise.jpg"
 SETTINGS = Path(os.environ.get("APPDATA", "")) / "Letu" / "settings.json"
 LOGS = Path(os.environ.get("APPDATA", "")) / "Letu" / "logs"

@@ -161,7 +161,7 @@
   function pageDescText(page) {
     var info = appInfo();
     return String(page.desc || '')
-      .replace('{version}', info.version || '3.1.0')
+      .replace('{version}', info.version || '3.1.1')
       .replace('{build}', info.build || '—');
   }
 
@@ -179,7 +179,7 @@
       '  <div class="logo-lg"></div>' +
       '  <div class="meta">' +
       '    <div class="name">乐图 Letu</div>' +
-      '    <div class="ver">版本 ' + esc(info.version || '3.1.0') +
+      '    <div class="ver">版本 ' + esc(info.version || '3.1.1') +
       ' · 构建 ' + esc(info.build || '—') + '</div>' +
       '    <div class="copy">© 2026 乐图 Letu. 保留所有权利。</div>' +
       '  </div>' +
@@ -305,7 +305,7 @@
           '<span class="ic">' + Letu.icon(page.icon, 15) + '</span>' +
           '<span>' + esc(page.label) + '</span>' +
           (page.id === 'about'
-            ? '<span class="badge">' + esc(appInfo().version || '3.1.0') + '</span>'
+            ? '<span class="badge">' + esc(appInfo().version || '3.1.1') + '</span>'
             : '') +
           '</div>';
       });

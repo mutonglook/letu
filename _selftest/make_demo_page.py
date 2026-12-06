@@ -87,7 +87,7 @@ def main() -> int:
     # 底部细线，方便看出选区边界与马赛克块
     draw.line((300, 820, 1120, 820), fill="#E8EAED", width=2)
     small = ImageFont.truetype(FONT, 14)
-    draw.text((300, 836), "乐图 v3.1.0 · 本地看图与截图工具 · 无需联网", font=small, fill="#8A9098")
+    draw.text((300, 836), "乐图 v3.1.1 · 本地看图与截图工具 · 无需联网", font=small, fill="#8A9098")
 
     TARGET.parent.mkdir(parents=True, exist_ok=True)
     image.save(TARGET)

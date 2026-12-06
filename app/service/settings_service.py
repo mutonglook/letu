@@ -454,10 +454,15 @@ class SettingsService(QObject):
             raise BridgeError("EUNSUPPORTED", "仅支持 Windows", str(exc)) from exc
 
         exe = sys.executable
-        script = paths.app_root() / "main.py"
+        # frozen（PyInstaller）态 app_root()=_MEIPASS 下并无 main.py，附加该参数只会
+        # 让 exe 启动时把不存在的脚本当路径扫一遍；直接让 exe 接 "%1" 即可（v3.1.1）。
+        if getattr(sys, "frozen", False):
+            command = f'"{exe}" "%1"'
+        else:
+            script = paths.app_root() / "main.py"
+            command = f'"{exe}" "{script}" "%1"'
         try:
             if enable:
-                command = f'"{exe}" "{script}" "%1"'
                 prog = rf"Software\Classes\{PROG_ID}"
                 with winreg.CreateKeyEx(
                     winreg.HKEY_CURRENT_USER, rf"{prog}\shell\open\command", 0, winreg.KEY_WRITE

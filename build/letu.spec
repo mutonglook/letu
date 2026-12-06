@@ -21,7 +21,7 @@ from PyInstaller.utils.hooks import collect_all, collect_dynamic_libs
 
 ROOT = Path(SPECPATH).parent          # build/ -> 项目根
 APP_NAME = "乐图"
-BUNDLE_DIR = "乐图_v3.1.0"
+BUNDLE_DIR = "乐图_v3.1.1"
 
 datas = [
     (str(ROOT / "ui"), "ui"),

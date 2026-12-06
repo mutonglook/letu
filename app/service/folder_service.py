@@ -18,13 +18,23 @@ log = logging_setup.get_logger("folder")
 _NATURAL_RE = re.compile(r"(\d+)")
 
 
+# Python 3.11+ 默认限制十进制整数不超过 4300 位；超长数字文件名会让 int() 抛
+# ValueError，进而使整目录扫描失败。这里为自然排序保留一个足够大的安全上限，
+# 超限段用「长度 + 原文」比较，仍能稳定排序且不崩（v3.1.1）。
+_MAX_SORT_DIGITS = 4000
+
+
 def natural_key(text: str) -> tuple:
     """把字符串切成「文本/数字」交替的元组，实现自然排序。"""
     parts = _NATURAL_RE.split(str(text).lower())
     key: list[object] = []
     for index, part in enumerate(parts):
         if index % 2 == 1:
-            key.append((1, int(part), ""))
+            if len(part) > _MAX_SORT_DIGITS:
+                # 超长数字串：用 (长度, 原文) 作为代理键，避免 int() 溢出上限。
+                key.append((1, len(part), part))
+            else:
+                key.append((1, int(part), ""))
         else:
             key.append((0, 0, part))
     return tuple(key)
@@ -59,7 +69,13 @@ def scan(
     # 前端传了 exts 过滤器时取交集：过滤器只能变窄，不能把设置关掉的格式放回来。
     active = ext_policy.active_set()
     if exts:
-        requested = {ext.lower().lstrip(".") for ext in exts if str(ext).strip()}
+        # exts 来自前端 filter，元素可能是 None/数字/对象：先转字符串再归一化，
+        # 避免 None.lower() 抛 AttributeError 冒泡（v3.1.1）。
+        requested = {
+            str(ext).lower().lstrip(".")
+            for ext in exts
+            if ext is not None and str(ext).strip()
+        }
         allowed = active & requested
     else:
         allowed = set(active)

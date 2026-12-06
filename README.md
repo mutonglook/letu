@@ -2,7 +2,12 @@
 
 PySide6 + QtWebEngine 打造的 Windows 桌面看图 / 截图 / 翻译工具，**免安装绿色版**，解压即用。
 
-当前版本：**v3.1.0**（在 v3.0.0 全新架构基础上修复 Bug 并升级版本号）
+当前版本：**v3.1.1**（在 v3.1.0 基础上全面 Bug 检测与修复：启动崩溃、脏数据防御、缓存一致性等 6 项）
+
+## 下载
+
+- **v3.1.1（最新）**：[乐图 v3.1.1 win64 绿色版](https://github.com/mutonglook/letu/releases/tag/v3.1.1)（解压即用，无需安装）
+- 历史版本与更新说明：[GitHub Releases](https://github.com/mutonglook/letu/releases)
 
 ## 功能特性
 
@@ -65,11 +70,12 @@ python main.py
 pyinstaller --noconfirm --onedir --noconsole main.py
 ```
 
-产物位于 `dist/` 下（如 `dist/乐图_v3.1.0/乐图.exe`）。
+产物位于 `dist/` 下（如 `dist/乐图_v3.1.1/乐图.exe`）。
 
 ## 版本历史
 
 | 版本 | 说明 |
 |---|---|
+| v3.1.1 | 全面 Bug 治理（6 项，均已复现并回归验证）：①[P0] 修复 settings.json 中 windowState 结构损坏导致启动崩溃；②[P2] ViewState zoom 钳制到 5%–800% 并拒绝非有限数；③[P2] 目录扫描 exts 脏元素不再崩溃；④[P3] 超长数字文件名自然排序不再溢出；⑤[P2] 缩略图缓存改用纳秒 mtime，内容变更即时刷新（磁盘+内存双层）；⑥[P3] 命令行支持 `--` 与 '-' 开头文件路径、frozen 文件关联不再附加失效的 main.py 参数。新增回归用例 `_selftest/v311_regress.py`（9/9 通过）。 |
 | v3.1.0 | 修复代码审查发现的 P0/P1/P2 问题（2+26+25 项）后升级版本号 |
 | v3.0.0 | 全新架构：PySide6 + QtWebEngine 重写，视觉 1:1 还原设计稿 |

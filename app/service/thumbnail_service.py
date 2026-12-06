@@ -20,8 +20,10 @@ from app import config, logging_setup, paths
 log = logging_setup.get_logger("thumb")
 
 
-def _cache_key(path: str, size: int, mtime: float) -> str:
-    raw = f"{path}|{size}|{int(mtime)}".encode("utf-8", errors="ignore")
+def _cache_key(path: str, size: int, mtime_ns: int) -> str:
+    # 用纳秒时间戳而非 int(秒)：同一秒内改写图片内容时秒级 key 不变，
+    # 会命中旧缩略图。mtime_ns 保证内容变更后 key 一定变化（v3.1.1）。
+    raw = f"{path}|{size}|{int(mtime_ns)}".encode("utf-8", errors="ignore")
     return hashlib.sha1(raw).hexdigest()
 
 
@@ -29,16 +31,24 @@ def _thumb_file(key: str) -> Path:
     return paths.thumb_dir() / f"{key}.jpg"
 
 
+def _path_mtime_ns(path: str) -> int:
+    """读取源文件纳秒时间戳；不可读时返回 0（让缓存永远 miss，安全降级）。"""
+    try:
+        return Path(path).stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
 def make_thumb(path: str, size: int) -> dict[str, Any]:
     """生成（或读缓存）单张缩略图的 dataUrl。失败返回 failed=True。"""
     source = Path(path)
     name = source.name
     try:
-        mtime = source.stat().st_mtime
+        mtime_ns = source.stat().st_mtime_ns
     except OSError:
         return {"path": path, "dataUrl": "", "width": 0, "height": 0, "failed": True}
 
-    key = _cache_key(path, size, mtime)
+    key = _cache_key(path, size, mtime_ns)
     disk = _thumb_file(key)
     if disk.exists():
         try:
@@ -184,7 +194,8 @@ class ThumbnailService(QObject):
         for position, path in enumerate(window):
             absolute = offset + position
             entry = self._memory.get(path)
-            if entry is not None and entry.get("size") == size:
+            # 校验 mtime_ns：图片被同路径替换后必须重新生成，不能返回旧图（v3.1.1）。
+            if entry is not None and entry.get("size") == size and entry.get("mtime_ns") == _path_mtime_ns(path):
                 self._memory.move_to_end(path)
                 cached.append((absolute, entry["thumb"]))
             else:
@@ -218,7 +229,11 @@ class ThumbnailService(QObject):
         for thumb in thumbs:
             path = thumb.get("path")
             if path and not thumb.get("failed"):
-                self._memory[path] = {"size": size, "thumb": thumb}
+                self._memory[path] = {
+                    "size": size,
+                    "thumb": thumb,
+                    "mtime_ns": _path_mtime_ns(path),
+                }
                 self._memory.move_to_end(path)
         while len(self._memory) > config.THUMB_CACHE_SIZE:
             self._memory.popitem(last=False)

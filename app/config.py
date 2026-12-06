@@ -12,8 +12,8 @@ APP_NAME = "乐图"
 APP_NAME_EN = "Letu"
 APP_ID = "Letu.Desktop.3"
 ORG_NAME = "Letu"
-VERSION = "3.1.0"
-BUILD = "20261204"
+VERSION = "3.1.1"
+BUILD = "20261206"
 
 # ---------------------------------------------------------------- 结构尺寸
 TITLEBAR_H = 46

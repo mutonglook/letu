@@ -21,12 +21,12 @@ VSVersionInfo(
           [
             StringStruct(u'CompanyName', u'乐图'),
             StringStruct(u'FileDescription', u'乐图 · 本地看图与截图工具'),
-            StringStruct(u'FileVersion', u'3.1.0.0'),
+            StringStruct(u'FileVersion', u'3.1.1.0'),
             StringStruct(u'InternalName', u'Letu'),
             StringStruct(u'LegalCopyright', u'Copyright (C) 2026'),
             StringStruct(u'OriginalFilename', u'乐图.exe'),
             StringStruct(u'ProductName', u'乐图'),
-            StringStruct(u'ProductVersion', u'3.1.0.0')
+            StringStruct(u'ProductVersion', u'3.1.1.0')
           ]
         )
       ]
